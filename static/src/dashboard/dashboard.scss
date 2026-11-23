@@ -26,6 +26,12 @@
         .btn-light {
             background: var(--lm-surface);
         }
+        .btn-primary,
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            color: #fff;
+        }
         .btn:focus-visible {
             outline: 2px solid var(--bs-primary, #8a6a2f);
             outline-offset: 1px;
