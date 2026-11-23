@@ -28,7 +28,7 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
   - A second daily job **suspends members with an overdue loan** (even without an email), and marking a book as lost suspends the member who had it. The reason is logged in the member's chatter, and a suspension notice email is queued when the member has an email address (manual suspensions also send this notice). A suspended member cannot borrow but can still return books.
   - **Reactivation is always manual** (*Activate* button): recovering a book does not reactivate the member, since a replacement copy does not forgive the member. When a member is reactivated, a notice email is queued if they have an email address. If a member is reactivated while still holding an overdue loan, the next run suspends them again.
 - **PDF report** (QWeb): author sheet with their books.
-- **Home dashboard** (OWL client action, with SCSS): counters for books, members and loans (including overdue loans). Each card opens the matching list, already filtered.
+- **Home dashboard** (OWL client action, with SCSS): counters for books, members and loans (including overdue loans). Each card opens the matching list, already filtered. Four user-selectable themes (*Editorial*, *Ocean*, *Desert*, *Forest*) can be switched with buttons in the dashboard header; the choice is remembered in the browser and reapplied on the next backend load, affecting the dashboard and library views.
 - **Statistics** (read-only SQL-view model `library.loan.report`, graph and pivot views): loans per month, most borrowed books, most read authors, most active readers, loans by status and a pivot analysis. Popularity reports default to the top 10 and offer Top 5 / 10 / 20 / 50 filters.
 - **Menus** as top-bar tabs: Home, Books, Authors, Members, Loans, Statistics and a Configuration dropdown (Categories and, for librarians, Open Library Refreshes).
 - **Settings screen** (*Settings > Library*): Gemini API key and model, default loan period and days of grace before suspending. The key and model keep the same system-parameter names, so existing installations need no migration.
@@ -58,7 +58,7 @@ library_manager/
 ├── security/      groups and access rules
 ├── data/          sequences, scheduled jobs (overdue emails, suspensions, Open Library queue), mail template and demo data
 ├── i18n/          translations (Spanish: `es.po`)
-├── static/src/    dashboard (OWL component, template, styles), fields ("NA" field widgets) and scss (theme)
+├── static/src/    dashboard (OWL component, template, styles), fields ("NA" field widgets), js (theme service) and scss (theme styles)
 ├── docs/          functional specification
 └── tests/         automated tests
 ```

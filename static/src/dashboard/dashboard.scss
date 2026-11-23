@@ -17,6 +17,21 @@
         margin-bottom: 0.55rem !important;
     }
 
+    .o_library_theme_selector {
+        .btn {
+            border-color: var(--lm-border);
+            color: var(--lm-ink);
+            font-weight: 600;
+        }
+        .btn-light {
+            background: var(--lm-surface);
+        }
+        .btn:focus-visible {
+            outline: 2px solid var(--bs-primary, #8a6a2f);
+            outline-offset: 1px;
+        }
+    }
+
     .o_library_eyebrow,
     .o_library_hero_kicker {
         color: #9a7634;

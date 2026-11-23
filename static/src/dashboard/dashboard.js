@@ -4,6 +4,11 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { Component, onWillStart, useState } from "@odoo/owl";
+import {
+    LIBRARY_THEMES,
+    applyLibraryTheme,
+    getStoredLibraryTheme,
+} from "@library_manager/js/library_theme_service";
 
 // Modelos cuya acción de menú tiene vista kanban (kanban,tree,form)
 const KANBAN_MODELS = ["library.book", "library.author", "library.member"];
@@ -22,17 +27,26 @@ export class LibraryDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.themes = LIBRARY_THEMES.map((theme) => ({ ...theme, label: _t(theme.label) }));
+        this.themesAriaLabel = _t("Library themes");
+        this.refreshLabel = _t("Refresh");
         this.state = useState({
             sections: [],
             canCreateLoan: false,
             canCreateBook: false,
+            theme: getStoredLibraryTheme(),
             heroTitle: _t("Your library, in good company."),
             heroSubtitle: _t("A thoughtful overview of books, readers and loans."),
             heroKicker: _t("A library in motion"),
             heroMessage: _t("Good stories always find their next reader."),
             heroDetail: _t("Your collection, members and everyday activity — at a glance."),
         });
+        applyLibraryTheme(this.state.theme);
         onWillStart(() => this.loadStats());
+    }
+
+    setTheme(themeId) {
+        this.state.theme = applyLibraryTheme(themeId);
     }
 
     // Definicion de las tarjetas: que contar y con que filtro

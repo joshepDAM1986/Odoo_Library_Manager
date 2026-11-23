@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Module** | `library_manager` |
-| **Version described** | 17.0.2.24.0 |
+| **Version described** | 17.0.2.26.0 |
 | **Platform** | Odoo 17.0 (Community), PostgreSQL |
 | **Dependencies** | `base`, `mail`; Python library `requests` |
 | **License** | LGPL-3 |
@@ -358,6 +358,7 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 
 - **RF-PAN-01** Each card shows the number of records that meet its filter, and clicking it opens the matching list with that same filter applied.
 - **RF-PAN-02** The *New Loan* and *New Book* shortcuts are only shown to users who have create permission on the model, so a reader is not offered buttons that would end in an error.
+- **RF-PAN-03** The dashboard header lets the user switch between four themes (*Editorial*, the default; *Ocean*, *Desert* and *Forest*). The selected theme is saved in the browser (`localStorage`, key `library_manager.theme`), applied to `document.body` as `o_library_theme_<id>` so library views keep the same look, and restored automatically whenever the backend is loaded.
 
 ## 11. Statistics
 
@@ -446,7 +447,7 @@ Where each group of requirements lives, so a change can start from the right fil
 | **AI suggestion** (`RF-IA`) | `models/book.py::action_suggest_categories` (key and model lookup, prompt, HTTP call, error handling and matching all live in this one method) | Button in `views/library_book_views.xml` | `tests/test_ai.py` |
 | **Book autofill** (`RF-ISBN`) | `models/book.py`: `_normalize_isbn`, `_normalize_openlibrary_book_key`, `_is_valid_isbn`, `_extract_publication_year`, `_check_isbn_access`, `_get_or_create_author`, `_fetch_open_library_data`, `_fetch_open_library_record`, `_prepare_openlibrary_key_data`, `_fetch_cover_image`, `_merge_openlibrary_book_data`, `_prepare_isbn_values`, `_openlibrary_changed_values`, `_openlibrary_local_fields_without_source`, `_post_openlibrary_refresh_note`, `_openlibrary_lookup_failure`, `action_fill_from_isbn`; author API helpers and unique key in `models/author.py` | Button and Open Library ID field and chatter in `views/library_book_views.xml`; author identifier in `views/library_author_views.xml` | `tests/test_isbn.py` (ISBN lookup only) |
 | **Bulk Open Library refresh** (`RF-ISBN-14/15`, `RF-AUT-06`) | `models/metadata_refresh.py` (queue model, `_cron_process_pending`, `_process_refresh_job`, `_compute_estimated_at`), `models/book.py::action_queue_openlibrary_refresh`, `models/author.py::action_queue_openlibrary_refresh` | List buttons in book/author views; queue view and cron in `views/library_metadata_refresh_views.xml`, `data/library_metadata_refresh_cron.xml` | none (not covered) |
-| **Dashboard** (`RF-PAN`) | `static/src/dashboard/dashboard.js` (cards, counters, permission checks) | `static/src/dashboard/dashboard.xml`, `dashboard.scss`, `views/library_dashboard_views.xml` | none (JavaScript is not covered) |
+| **Dashboard** (`RF-PAN`) | `static/src/dashboard/dashboard.js` (cards, counters, permission checks, theme selection), `static/src/js/library_theme_service.js` (theme registry, persistence and body class) | `static/src/dashboard/dashboard.xml`, `dashboard.scss`, `static/src/scss/library_theme.scss`, `views/library_dashboard_views.xml` | none (JavaScript is not covered) |
 | **Empty-value display** (`RF-AUT`) | `static/src/fields/na_field.js` (widgets `library_na_char`, `library_na_integer`, `library_na_text`, `library_na_date`) | `static/src/fields/na_field.xml`; used in `views/library_author_views.xml` | none (JavaScript is not covered) |
 | **Statistics** (`RF-EST`) | `models/loan_report.py`: `_query` (the SQL view, including the rankings) and `init` | `views/library_report_views.xml`, `views/library_menus.xml` | `tests/test_report.py` |
 | **PDF report** (`RF-INF`) | `models/author.py::action_print_report` | `report/library_author_report.xml` | — |

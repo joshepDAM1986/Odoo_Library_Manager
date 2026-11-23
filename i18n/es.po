@@ -1796,6 +1796,48 @@ msgid "Your collection, members and everyday activity — at a glance."
 msgstr "Tu catálogo, tus socios y la actividad diaria, de un vistazo."
 
 #. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Desert"
+msgstr "Desierto"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Editorial"
+msgstr "Editorial"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Forest"
+msgstr "Bosque"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Library themes"
+msgstr "Temas de biblioteca"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Ocean"
+msgstr "Océano"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Refresh"
+msgstr "Actualizar"
+
+#. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_book__pages
 #: model_terms:ir.ui.view,arch_db:library_manager.report_library_author_document
 msgid "Pages"

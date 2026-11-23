@@ -8,14 +8,24 @@
                     <h1 class="mb-1" t-esc="state.heroTitle"/>
                     <p class="text-muted mb-0" t-esc="state.heroSubtitle"/>
                 </div>
-                <div class="o_library_dashboard_actions mt-2 mt-md-0">
-                    <button t-if="state.canCreateLoan" class="btn btn-primary me-2" t-on-click="newLoan">
+                <div class="o_library_dashboard_actions mt-2 mt-md-0 d-flex flex-wrap align-items-center gap-2">
+                    <div class="o_library_theme_selector btn-group" role="group" t-att-aria-label="this.themesAriaLabel">
+                        <t t-foreach="this.themes" t-as="theme" t-key="theme.id">
+                            <button type="button"
+                                    t-attf-class="btn btn-sm {{ state.theme === theme.id ? 'btn-primary' : 'btn-light' }}"
+                                    t-att-title="theme.label"
+                                    t-on-click="() => this.setTheme(theme.id)">
+                                <i t-attf-class="fa {{theme.icon}} me-1"/><t t-esc="theme.label"/>
+                            </button>
+                        </t>
+                    </div>
+                    <button t-if="state.canCreateLoan" class="btn btn-primary" t-on-click="newLoan">
                         <i class="fa fa-plus me-1"/>New loan
                     </button>
-                    <button t-if="state.canCreateBook" class="btn btn-secondary me-2" t-on-click="newBook">
+                    <button t-if="state.canCreateBook" class="btn btn-secondary" t-on-click="newBook">
                         <i class="fa fa-plus me-1"/>New book
                     </button>
-                    <button class="btn btn-light" t-on-click="loadStats">
+                    <button class="btn btn-light" t-on-click="loadStats" t-att-title="this.refreshLabel" t-att-aria-label="this.refreshLabel">
                         <i class="fa fa-refresh"/>
                     </button>
                 </div>

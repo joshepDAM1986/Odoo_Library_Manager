@@ -176,3 +176,100 @@
     display: block;
     width: 100%;
 }
+
+/* Library user-selectable themes */
+body.o_library_theme_ocean {
+    --lm-theme-accent: #1f7a8c;
+    --lm-theme-accent-soft: rgba(31, 122, 140, 0.14);
+    --lm-theme-surface: #f5fbfd;
+    --lm-theme-paper: #e8f4f8;
+    --lm-theme-ink: #18323d;
+    --lm-theme-muted: #5b7280;
+    --lm-theme-border: #cfe0e8;
+}
+body.o_library_theme_desert {
+    --lm-theme-accent: #c0472e;
+    --lm-theme-accent-soft: rgba(192, 71, 46, 0.15);
+    --lm-theme-surface: #fffaf4;
+    --lm-theme-paper: #fae4d1;
+    --lm-theme-ink: #3f2418;
+    --lm-theme-muted: #7b5845;
+    --lm-theme-border: #e7c09f;
+}
+body.o_library_theme_forest {
+    --lm-theme-accent: #4f7a57;
+    --lm-theme-accent-soft: rgba(79, 122, 87, 0.15);
+    --lm-theme-surface: #f7faf5;
+    --lm-theme-paper: #e8efe3;
+    --lm-theme-ink: #243329;
+    --lm-theme-muted: #627366;
+    --lm-theme-border: #ccd8ce;
+}
+
+body.o_library_theme_ocean,
+body.o_library_theme_desert,
+body.o_library_theme_forest {
+    .o_library_dashboard {
+        --lm-ink: var(--lm-theme-ink);
+        --lm-muted: var(--lm-theme-muted);
+        --lm-surface: var(--lm-theme-surface);
+        --lm-paper: var(--lm-theme-paper);
+        --lm-border: var(--lm-theme-border);
+        background: var(--lm-theme-paper);
+
+        .o_library_eyebrow, .o_library_hero_kicker { color: var(--lm-theme-accent); }
+        .o_library_hero {
+            background: linear-gradient(135deg, color-mix(in srgb, var(--lm-theme-surface) 92%, var(--lm-theme-accent) 8%) 0%, var(--lm-theme-paper) 55%, color-mix(in srgb, var(--lm-theme-paper) 80%, var(--lm-theme-accent) 20%) 100%);
+            border-color: var(--lm-theme-border);
+        }
+        .o_library_stat_grid_item { border-color: var(--lm-theme-border); }
+        .o_library_card { background: var(--lm-theme-surface); }
+        .o_library_card_count, .o_library_section_title, .o_library_hero_copy h2, .o_library_dashboard_heading h1 { color: var(--lm-theme-ink); }
+        .o_library_card_label, .o_library_hero_copy p, .o_library_dashboard_heading p { color: var(--lm-theme-muted); }
+        .o_library_card_icon--primary { color: var(--lm-theme-accent); background: var(--lm-theme-accent-soft); }
+        .o_library_theme_selector .btn-primary { background: var(--lm-theme-accent); border-color: var(--lm-theme-accent); }
+    }
+
+    .o_kanban_view.o_library_book_kanban,
+    .o_kanban_view.o_library_author_kanban,
+    .o_kanban_view.o_library_member_kanban {
+        --lm-view-border: var(--lm-theme-border);
+        --lm-view-surface: var(--lm-theme-surface);
+        --lm-view-ink: var(--lm-theme-ink);
+        --lm-view-muted: var(--lm-theme-muted);
+
+        .o_library_book_card, .o_library_author_card, .o_library_member_card {
+            background: var(--lm-theme-surface);
+            border-color: var(--lm-theme-border) !important;
+            color: var(--lm-theme-ink);
+        }
+        .o_library_title, .o_library_author_body strong, .o_library_member_body strong { color: var(--lm-theme-ink); }
+        .o_library_author, .o_library_meta, .o_library_author_body, .o_library_member_body { color: var(--lm-theme-muted); }
+    }
+
+    .o_form_view:has(.o_library_form_sheet) {
+        --lm-form-bg: var(--lm-theme-surface);
+        --lm-form-border: var(--lm-theme-border);
+        --lm-form-ink: var(--lm-theme-ink);
+        --lm-form-muted: var(--lm-theme-muted);
+        --lm-form-accent: var(--lm-theme-accent);
+
+        .o_form_sheet_bg {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--lm-theme-paper) 65%, transparent), transparent 18rem);
+        }
+        .o_library_form_sheet .o_library_form_header { border-bottom-color: color-mix(in srgb, var(--lm-theme-accent) 25%, transparent); }
+        .o_library_form_sheet .o_notebook > .o_notebook_headers .nav-link.active {
+            color: var(--lm-theme-accent);
+            border-bottom-color: var(--lm-theme-accent);
+        }
+    }
+
+    .o_list_view .o_list_table thead th {
+        color: var(--lm-theme-ink);
+        border-bottom-color: color-mix(in srgb, var(--lm-theme-accent) 30%, var(--lm-theme-border));
+    }
+    .o_list_view .o_list_table tbody tr.o_data_row:hover > td {
+        background: color-mix(in srgb, var(--lm-theme-accent-soft) 55%, transparent);
+    }
+}
+
