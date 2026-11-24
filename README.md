@@ -51,7 +51,7 @@ A second daily job queues a reminder for ongoing loans whose due date falls exac
 
 When a member is suspended, either manually with the *Suspend* button or automatically (because of an overdue loan after the grace period, or because a borrowed book was marked as lost), Odoo queues a suspension notice email if the member has an email address. When a member is reactivated with the *Activate* button, Odoo queues a reactivation notice email if the member has an email address. The status change itself still happens even when the member has no email.
 
-Configure an outgoing mail server in Odoo (Settings > Technical > Outgoing Mail Servers) and make sure the mail queue is running. Overdue notices for loans without a member email are skipped and can be sent later if an address is added. Suspension and reactivation notices are only sent at the time of the status change, so members without an email address are not notified by email.
+Configure an outgoing mail server in Odoo (Settings > Technical > Outgoing Mail Servers) and make sure the mail queue is running. Overdue notices for loans without a member email are skipped and can be sent later if an address is added. Suspension and reactivation notices are only sent at the time of the status change, so members without an email address are not notified by email. All four notices use the admin user's email address as sender, so they never appear as sent by *OdooBot* even though the daily jobs run as the superuser.
 
 ## Structure
 

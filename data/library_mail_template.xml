@@ -3,6 +3,9 @@
     <record id="mail_template_library_loan_overdue" model="mail.template">
         <field name="name">Library: Overdue loan notice</field>
         <field name="model_id" ref="model_library_loan"/>
+        <!-- El cron corre como OdooBot: sin email_from explícito el remitente
+             sería odoobot. Se usa siempre el correo del usuario admin. -->
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
         <field name="subject">Overdue loan notice - {{ object.book_id.name }}</field>
         <field name="email_to">{{ object.member_id.email }}</field>
         <field name="lang">{{ object.member_id.lang }}</field>
@@ -25,6 +28,7 @@
     <record id="mail_template_library_loan_due_soon" model="mail.template">
         <field name="name">Library: Loan due soon notice</field>
         <field name="model_id" ref="model_library_loan"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
         <field name="subject">Loan due soon - {{ object.book_id.name }}</field>
         <field name="email_to">{{ object.member_id.email }}</field>
         <field name="lang">{{ object.member_id.lang }}</field>
@@ -47,6 +51,7 @@
     <record id="mail_template_library_member_suspended" model="mail.template">
         <field name="name">Library: Membership suspended notice</field>
         <field name="model_id" ref="model_library_member"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
         <field name="subject">Library membership suspended</field>
         <field name="email_to">{{ object.email }}</field>
         <field name="lang">{{ object.lang }}</field>
@@ -64,6 +69,7 @@
     <record id="mail_template_library_member_activated" model="mail.template">
         <field name="name">Library: Membership reactivated notice</field>
         <field name="model_id" ref="model_library_member"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
         <field name="subject">Library membership reactivated</field>
         <field name="email_to">{{ object.email }}</field>
         <field name="lang">{{ object.lang }}</field>

@@ -184,6 +184,10 @@ class TestLoan(TransactionCase):
         return self.env['mail.mail'].search([
             ('model', '=', 'library.loan'), ('res_id', '=', loan.id)])
 
+    def _admin_sender(self):
+        admin = self.env.ref('base.user_admin')
+        return '%s <%s>' % (admin.name, admin.email)
+
     def test_cron_is_unlimited_and_active(self):
         # Sin numbercall=-1 el cron se ejecutaría una sola vez y se desactivaría
         cron = self.env.ref('library_manager.ir_cron_library_overdue_email')
@@ -198,6 +202,15 @@ class TestLoan(TransactionCase):
         # Una segunda ejecución no vuelve a avisar
         self.Loan._cron_send_overdue_emails()
         self.assertEqual(len(self._mails_for(loan)), 1)
+
+    def test_overdue_notice_uses_admin_as_sender(self):
+        # El cron corre como superuser: sin email_from en la plantilla el
+        # remitente sería OdooBot en lugar del usuario admin.
+        loan = self._overdue_loan()
+        self.Loan.sudo()._cron_send_overdue_emails()
+        mail = self._mails_for(loan)
+        self.assertEqual(len(mail), 1)
+        self.assertEqual(mail.email_from, self._admin_sender())
 
     def test_cron_skips_members_without_email(self):
         loan = self._overdue_loan(email=False)
@@ -237,6 +250,13 @@ class TestLoan(TransactionCase):
         self.assertTrue(loan.reminder_email_sent_at)
         self.Loan._cron_send_due_soon_emails()
         self.assertEqual(len(self._mails_for(loan)), 1)
+
+    def test_due_soon_notice_uses_admin_as_sender(self):
+        loan = self._soon_loan()
+        self.Loan.sudo()._cron_send_due_soon_emails()
+        mail = self._mails_for(loan)
+        self.assertEqual(len(mail), 1)
+        self.assertEqual(mail.email_from, self._admin_sender())
 
     def test_due_soon_cron_skips_members_without_email(self):
         loan = self._soon_loan(email=False)
@@ -315,6 +335,14 @@ class TestLoan(TransactionCase):
         self._overdue_loan()
         self.Loan._cron_suspend_overdue_members()
         self.assertEqual(self.member.state, 'suspended')
+
+    def test_suspension_notice_uses_admin_as_sender(self):
+        self._overdue_loan()
+        self.Loan.sudo()._cron_suspend_overdue_members()
+        mail = self.env['mail.mail'].search([
+            ('model', '=', 'library.member'), ('res_id', '=', self.member.id)])
+        self.assertEqual(len(mail), 1)
+        self.assertEqual(mail.email_from, self._admin_sender())
 
     def test_cron_suspends_even_without_email(self):
         self._overdue_loan(email=False)
