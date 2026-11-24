@@ -1,0 +1,138 @@
+// Calendario de préstamos: casillas de día coloreadas, sin barras ni chips.
+
+// Eventos de fondo de FullCalendar (vistas día, semana, mes y año). El elemento
+// es un <td class="fc-bgevent ..."> con un background-color en línea, así que
+// hace falta !important para imponer los colores del módulo.
+.fc-bgevent.o_library_day_cell {
+    opacity: 1 !important;
+    cursor: pointer;
+}
+
+.fc-bgevent.o_library_day_start {
+    background-color: #5794dd !important; // inicio de préstamo
+}
+
+.fc-bgevent.o_library_day_pending {
+    background-color: #dc8534 !important; // fin previsto pendiente
+}
+
+.fc-bgevent.o_library_day_overdue {
+    background-color: #ee2d2d !important; // vencido / retraso
+}
+
+.fc-bgevent.o_library_day_return {
+    background-color: #61c36e !important; // devolución real / fin cumplido
+}
+
+.fc-bgevent.o_library_day_muted {
+    background-color: #adb5bd !important; // préstamos cancelados o perdidos
+}
+
+.fc-bgevent.o_library_day_multiple {
+    background-color: #8e5bd0 !important; // varios tipos de evento en el día
+}
+
+// Mini-calendario lateral: se tiñe la casilla con la misma paleta.
+.o_date_item_cell[class*="o_library_cal_day"] {
+    border-radius: 4px;
+    font-weight: 600;
+
+    &.o_library_cal_day_start {
+        background-color: #d6e9ff !important;
+    }
+
+    &.o_library_cal_day_pending {
+        background-color: #ffe4c2 !important;
+    }
+
+    &.o_library_cal_day_overdue {
+        background-color: #ffd2d2 !important;
+    }
+
+    &.o_library_cal_day_return {
+        background-color: #d6f2d9 !important;
+    }
+
+    &.o_library_cal_day_muted {
+        background-color: #e9ecef !important;
+    }
+
+    &.o_library_cal_day_multiple {
+        background-color: #e8dcf7 !important;
+    }
+}
+
+// Leyenda del calendario.
+.o_library_calendar_legend {
+    flex: 0 0 auto;
+    background-color: $o-view-background-color;
+
+    .o_library_legend_swatch {
+        display: inline-block;
+        width: 0.85rem;
+        height: 0.85rem;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 2px;
+
+        &.o_library_day_start {
+            background-color: #5794dd;
+        }
+
+        &.o_library_day_due,
+        &.o_library_day_pending {
+            background-color: #dc8534;
+        }
+
+        &.o_library_day_overdue {
+            background-color: #ee2d2d;
+        }
+
+        &.o_library_day_return {
+            background-color: #61c36e;
+        }
+
+        &.o_library_day_muted {
+            background-color: #adb5bd;
+        }
+
+        &.o_library_day_multiple {
+            background-color: #8e5bd0;
+        }
+    }
+}
+
+.o_library_calendar_body {
+    min-height: 0;
+}
+
+.o_library_day_events {
+    min-width: 22rem;
+
+    .o_library_event_type {
+        min-width: 7rem;
+        text-align: center;
+    }
+
+    // El cartel entero es el botón: sin aspecto de botón hasta el hover, con
+    // padding para que no quede pegado al borde del diálogo.
+    .o_library_day_event_btn {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover:not(:disabled),
+        &:focus:not(:disabled) {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        &:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+    }
+}

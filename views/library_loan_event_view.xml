@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Calendario de marcadores: una fecha = un evento, sin barras -->
+    <record id="view_library_loan_event_calendar" model="ir.ui.view">
+        <field name="name">library.loan.event.calendar</field>
+        <field name="model">library.loan.event</field>
+        <field name="arch" type="xml">
+            <calendar string="Loan Events" date_start="event_date"
+                      color="color_index" create_name_field="event_label"
+                      mode="month" quick_create="false" create="false"
+                      delete="false" event_open_popup="true"
+                      js_class="library_loan_event_calendar" event_limit="5">
+                <field name="event_label" invisible="1"/>
+                <field name="event_type"/>
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="loan_state"/>
+                <field name="is_hatched" invisible="1"/>
+                <field name="color_index" invisible="1"/>
+                <field name="return_date" invisible="1"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_library_loan_event_tree" model="ir.ui.view">
+        <field name="name">library.loan.event.tree</field>
+        <field name="model">library.loan.event</field>
+        <field name="arch" type="xml">
+            <tree string="Loan Events" create="false" edit="false" delete="false">
+                <field name="event_date"/>
+                <field name="event_type"/>
+                <field name="event_label"/>
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="loan_state"/>
+                <field name="is_overdue"/>
+                <button name="action_open_loan" type="object"
+                        string="Open Loan" icon="fa-external-link"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_library_loan_event_form" model="ir.ui.view">
+        <field name="name">library.loan.event.form</field>
+        <field name="model">library.loan.event</field>
+        <field name="arch" type="xml">
+            <form string="Loan Event">
+                <header>
+                    <button name="action_open_loan" type="object"
+                            string="Open Loan" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="event_label"/>
+                            <field name="event_type"/>
+                            <field name="event_date"/>
+                        </group>
+                        <group>
+                            <field name="book_id"/>
+                            <field name="member_id"/>
+                            <field name="loan_state"/>
+                            <field name="is_overdue"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_library_loan_event_search" model="ir.ui.view">
+        <field name="name">library.loan.event.search</field>
+        <field name="model">library.loan.event</field>
+        <field name="arch" type="xml">
+            <search string="Search Loan Events">
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="event_date"/>
+                <separator/>
+                <filter name="filter_loan_start" string="Loan start"
+                        domain="[('event_type', '=', 'loan')]"/>
+                <filter name="filter_due" string="Expected end"
+                        domain="[('event_type', '=', 'due')]"/>
+                <filter name="filter_return" string="Actual return"
+                        domain="[('event_type', '=', 'return')]"/>
+                <separator/>
+                <filter name="filter_pending" string="Pending"
+                        domain="[('event_type', '=', 'due'),
+                                 ('return_date', '=', False)]"/>
+                <filter name="filter_overdue" string="Overdue"
+                        domain="[('event_type', '=', 'due'),
+                                 ('is_overdue', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_type" string="Event type"
+                            context="{'group_by': 'event_type'}"/>
+                    <filter name="group_by_state" string="Status"
+                            context="{'group_by': 'loan_state'}"/>
+                    <filter name="group_by_member" string="Member"
+                            context="{'group_by': 'member_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_library_loan_event_calendar" model="ir.actions.act_window">
+        <field name="name">Calendar</field>
+        <field name="res_model">library.loan.event</field>
+        <field name="view_mode">calendar,tree,form</field>
+        <field name="search_view_id" ref="view_library_loan_event_search"/>
+    </record>
+</odoo>

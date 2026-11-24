@@ -1,7 +1,13 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-from .loan import DEFAULT_GRACE_DAYS, DEFAULT_LOAN_DAYS
+from .loan import (
+    DEFAULT_GRACE_DAYS,
+    DEFAULT_LOAN_DAYS,
+    DEFAULT_MAX_RENEWALS,
+    DEFAULT_REMINDER_DAYS,
+    DEFAULT_RENEWAL_DAYS,
+)
 
 
 class ResConfigSettings(models.TransientModel):
@@ -37,8 +43,30 @@ class ResConfigSettings(models.TransientModel):
         help='Days after the due date before the daily job suspends the '
              'member. Overdue notices are still sent from the due date.',
     )
+    library_reminder_days = fields.Integer(
+        string='Due Soon Reminder (days before)',
+        default=DEFAULT_REMINDER_DAYS,
+        config_parameter='library_manager.reminder_days',
+        help='Days before the due date when the reminder email is queued. '
+             'Use 0 to send it on the due date.',
+    )
+    library_renewal_days = fields.Integer(
+        string='Renewal Period (days)',
+        default=DEFAULT_RENEWAL_DAYS,
+        config_parameter='library_manager.renewal_days',
+        help='Days added to the due date each time a loan is renewed.',
+    )
+    library_max_renewals = fields.Integer(
+        string='Maximum Renewals',
+        default=DEFAULT_MAX_RENEWALS,
+        config_parameter='library_manager.max_renewals',
+        help='How many times the same loan can be renewed. Use 0 to disable renewals.',
+    )
 
-    @api.constrains('library_loan_days', 'library_grace_days')
+    @api.constrains(
+        'library_loan_days', 'library_grace_days', 'library_reminder_days',
+        'library_renewal_days', 'library_max_renewals',
+    )
     def _check_library_settings(self):
         for settings in self:
             if settings.library_loan_days < 1:
@@ -47,3 +75,12 @@ class ResConfigSettings(models.TransientModel):
             if settings.library_grace_days < 0:
                 raise ValidationError(
                     _('The grace period cannot be negative.'))
+            if settings.library_reminder_days < 0:
+                raise ValidationError(
+                    _('The reminder period cannot be negative.'))
+            if settings.library_renewal_days < 1:
+                raise ValidationError(
+                    _('The renewal period must be at least 1 day.'))
+            if settings.library_max_renewals < 0:
+                raise ValidationError(
+                    _('The maximum number of renewals cannot be negative.'))

@@ -30,11 +30,26 @@
               action="action_library_member"
               sequence="30"/>
 
-    <menuitem id="menu_library_loan"
+    <!-- Desplegable Préstamos: la lista y el calendario quedan agrupados.
+         Se usa un record para poder limpiar la acción que tenía el menú antes. -->
+    <record id="menu_library_loan" model="ir.ui.menu">
+        <field name="name">Loans</field>
+        <field name="parent_id" ref="menu_library_root"/>
+        <field name="sequence" eval="40"/>
+        <field name="action" eval="False"/>
+    </record>
+
+    <menuitem id="menu_library_loan_list"
               name="Loans"
-              parent="menu_library_root"
+              parent="menu_library_loan"
               action="action_library_loan"
-              sequence="40"/>
+              sequence="10"/>
+
+    <menuitem id="menu_library_loan_calendar"
+              name="Calendar"
+              parent="menu_library_loan"
+              action="action_library_loan_event_calendar"
+              sequence="20"/>
 
     <!-- ===== Estadisticas ===== -->
     <menuitem id="menu_library_reports"

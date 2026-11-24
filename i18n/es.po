@@ -407,6 +407,7 @@ msgstr "Lista negra"
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_books
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_readers
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_search
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__book_id
 msgid "Book"
 msgstr "Libro"
 
@@ -650,6 +651,7 @@ msgstr "Creado el"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_member__date
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__event_date
 msgid "Date"
 msgstr "Fecha"
 
@@ -1284,6 +1286,7 @@ msgstr "Contacto vinculado"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_report__loan_id
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__loan_id
 msgid "Loan"
 msgstr "Préstamo"
 
@@ -1319,6 +1322,7 @@ msgstr "Estadísticas de préstamos"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_report__loan_state
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__loan_state
 msgid "Loan Status"
 msgstr "Estado del préstamo"
 
@@ -1332,6 +1336,7 @@ msgstr "Estado del préstamo"
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_report__loan_count
 #: model:ir.model.fields,field_description:library_manager.field_library_member__loan_ids
 #: model:ir.ui.menu,name:library_manager.menu_library_loan
+#: model:ir.ui.menu,name:library_manager.menu_library_loan_list
 #: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_form
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
@@ -1394,6 +1399,7 @@ msgstr "Marcar como perdido"
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_readers
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_search
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__member_id
 msgid "Member"
 msgstr "Socio"
 
@@ -1724,6 +1730,9 @@ msgstr "Solo se pueden devolver préstamos en curso."
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_books
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_readers
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_search
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__is_overdue
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
 #, python-format
 msgid "Overdue"
 msgstr "Con retraso"
@@ -1911,6 +1920,7 @@ msgstr "Devolver"
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_loan__return_date
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_report__return_date
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__return_date
 msgid "Return Date"
 msgstr "Fecha de devolución"
 
@@ -2771,3 +2781,267 @@ msgstr "Inicial"
 #: model:ir.model.fields,help:library_manager.field_library_member__name_initial
 msgid "First letter of the name, used by the side panel filter."
 msgstr "Primera letra del nombre, usada por el filtro del panel lateral."
+
+#. module: library_manager
+#: model:mail.template,body_html:library_manager.mail_template_library_loan_due_soon
+msgid ""
+"<div>\n"
+"                <p>Hello <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>A loan is due soon:</p>\n"
+"                <ul>\n"
+"                    <li><strong>Book:</strong> <t t-out=\"object.book_id.name\"></t></li>\n"
+"                    <li><strong>Loan:</strong> <t t-out=\"object.name\"></t></li>\n"
+"                    <li><strong>Due date:</strong> <t t-out=\"object.due_date\"></t></li>\n"
+"                </ul>\n"
+"                <p>Please return the book on time, or contact the library if you need to renew it.</p>\n"
+"                <p>Thank you,<br>The Library</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"                <p style=\"margin:0px 0 16px 0;box-sizing:border-box;\">Hola <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p style=\"margin:0px 0 16px 0;box-sizing:border-box;\">Tienes un préstamo que vence pronto:</p>\n"
+"                <ul style=\"padding:0 0 0 32px;margin:0px 0 16px 0;box-sizing:border-box;list-style-type:disc;\">\n"
+"                    <li><strong style=\"box-sizing:border-box;font-weight:bolder;\">Libro:</strong> <t t-out=\"object.book_id.name\"></t></li>\n"
+"                    <li><strong style=\"box-sizing:border-box;font-weight:bolder;\">Préstamo:</strong> <t t-out=\"object.name\"></t></li>\n"
+"                    <li><strong style=\"box-sizing:border-box;font-weight:bolder;\">Fecha límite:</strong> <t t-out=\"object.due_date\"></t></li>\n"
+"                </ul>\n"
+"                <p style=\"margin:0px 0 16px 0;box-sizing:border-box;\">Por favor, devuelve el libro a tiempo o ponte en contacto con la biblioteca si necesitas renovarlo.</p>\n"
+"                <p style=\"margin:0px 0 16px 0;box-sizing:border-box;\">Gracias,<br>Biblioteca</p>\n"
+"            </div>\n"
+"        "
+
+#. module: library_manager
+#: model:mail.template,name:library_manager.mail_template_library_loan_due_soon
+msgid "Library: Loan due soon notice"
+msgstr "Biblioteca: Aviso de préstamo próximo a vencer"
+
+#. module: library_manager
+#: model:mail.template,subject:library_manager.mail_template_library_loan_due_soon
+msgid "Loan due soon - {{ object.book_id.name }}"
+msgstr "Préstamo próximo a vencer - {{ object.book_id.name }}"
+
+#. module: library_manager
+#: model:ir.actions.server,name:library_manager.ir_cron_library_due_soon_email_ir_actions_server
+msgid "Library: Send due soon emails"
+msgstr "Biblioteca: Enviar avisos de próximo vencimiento"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan__reminder_email_sent_at
+msgid "Reminder Email Sent At"
+msgstr "Aviso de recordatorio enviado el"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan__renewal_count
+msgid "Renewals"
+msgstr "Renovaciones"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+#, python-format
+msgid "Loan %(loan)s renewed by %(user)s. New due date: %(date)s."
+msgstr "Préstamo %(loan)s renovado por %(user)s. Nueva fecha límite: %(date)s."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan__calendar_display_name
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__event_label
+msgid "Calendar Label"
+msgstr "Etiqueta del calendario"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+#, python-format
+msgid "%(book)s (%(member)s)"
+msgstr "%(book)s (%(member)s)"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+msgid "Only ongoing loans can be renewed."
+msgstr "Solo se pueden renovar préstamos en curso."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+msgid "The member must be active to renew the loan."
+msgstr "El socio debe estar activo para renovar el préstamo."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+msgid "This loan has reached the maximum number of renewals."
+msgstr "Este préstamo ha alcanzado el número máximo de renovaciones."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_res_config_settings__library_max_renewals
+#: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
+msgid "Maximum Renewals"
+msgstr "Renovaciones máximas"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/res_config_settings.py:0
+msgid "The maximum number of renewals cannot be negative."
+msgstr "El número máximo de renovaciones no puede ser negativo."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_res_config_settings__library_renewal_days
+msgid "Renewal Period (days)"
+msgstr "Periodo de renovación (días)"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
+msgid "Renewal Period"
+msgstr "Periodo de renovación"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/res_config_settings.py:0
+msgid "The renewal period must be at least 1 day."
+msgstr "El periodo de renovación debe ser de al menos 1 día."
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_res_config_settings__library_renewal_days
+msgid "Days added to the due date each time a loan is renewed."
+msgstr "Días que se añaden a la fecha límite cada vez que se renueva un préstamo."
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_res_config_settings__library_max_renewals
+msgid "How many times the same loan can be renewed. Use 0 to disable renewals."
+msgstr "Cuántas veces se puede renovar el mismo préstamo. Usa 0 para desactivar las renovaciones."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_res_config_settings__library_reminder_days
+msgid "Due Soon Reminder (days before)"
+msgstr "Aviso de próximo vencimiento (días antes)"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
+msgid "Due Soon Reminder"
+msgstr "Aviso de próximo vencimiento"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/res_config_settings.py:0
+msgid "The reminder period cannot be negative."
+msgstr "El periodo de aviso no puede ser negativo."
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_res_config_settings__library_reminder_days
+msgid "Days before the due date when the reminder email is queued. Use 0 to send it on the due date."
+msgstr "Días antes de la fecha límite en que se encola el correo de recordatorio. Usa 0 para enviarlo el día del vencimiento."
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
+msgid "days before"
+msgstr "días antes"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_form
+msgid "Renew"
+msgstr "Renovar"
+
+#. module: library_manager
+#: model:ir.model,name:library_manager.model_library_loan_event
+msgid "Loan Calendar Event"
+msgstr "Evento del calendario de préstamos"
+
+#. module: library_manager
+#: model:ir.actions.act_window,name:library_manager.action_library_loan_event_calendar
+#: model:ir.ui.menu,name:library_manager.menu_library_loan_calendar
+msgid "Calendar"
+msgstr "Calendario"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_calendar
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_tree
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Loan Events"
+msgstr "Eventos de préstamos"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_form
+msgid "Loan Event"
+msgstr "Evento de préstamo"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Search Loan Events"
+msgstr "Buscar eventos de préstamos"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__event_type
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Event type"
+msgstr "Tipo de evento"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__loan
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Loan start"
+msgstr "Inicio del préstamo"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__due
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Expected end"
+msgstr "Fin previsto"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__return
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Actual return"
+msgstr "Devolución real"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__is_hatched
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Pending"
+msgstr "Pendiente"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__color_index
+msgid "Color"
+msgstr "Color"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_tree
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_form
+msgid "Open Loan"
+msgstr "Abrir préstamo"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+msgid "No events on this date."
+msgstr "No hay eventos en esta fecha."
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+msgid "Return / completed"
+msgstr "Devolución"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+msgid "Multiple events"
+msgstr "Varios eventos"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+msgid "Cancelled / lost"
+msgstr "Cancelado"

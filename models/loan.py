@@ -7,6 +7,9 @@ from odoo.exceptions import UserError, ValidationError
 # Valores por defecto si los ajustes no están configurados.
 DEFAULT_LOAN_DAYS = 14
 DEFAULT_GRACE_DAYS = 0
+DEFAULT_REMINDER_DAYS = 3
+DEFAULT_RENEWAL_DAYS = 7
+DEFAULT_MAX_RENEWALS = 2
 
 
 class LibraryLoan(models.Model):
@@ -44,6 +47,16 @@ class LibraryLoan(models.Model):
             copy=False,
         )
 
+    reminder_email_sent_at = fields.Datetime(
+        string='Reminder Email Sent At',
+        readonly=True,
+        copy=False,
+    )
+
+    renewal_count = fields.Integer(
+        string='Renewals', default=0, readonly=True, copy=False,
+    )
+
     state = fields.Selection([
         ('draft', 'Draft'),
         ('ongoing', 'Ongoing'),
@@ -57,6 +70,19 @@ class LibraryLoan(models.Model):
 
     # Dias de retraso: se calcula, no se guarda (depende de "hoy")
     days_overdue = fields.Integer(string='Days Overdue', compute='_compute_days_overdue')
+
+    # Texto del evento del calendario: la referencia no dice qué libro ni
+    # quién lo tiene, así que el calendario usa esta etiqueta en su lugar.
+    calendar_display_name = fields.Char(
+        string='Calendar Label', compute='_compute_calendar_display_name')
+
+    @api.depends('name', 'book_id.name', 'member_id.name')
+    def _compute_calendar_display_name(self):
+        for loan in self:
+            loan.calendar_display_name = _('%(book)s (%(member)s)') % {
+                'book': loan.book_id.name or '',
+                'member': loan.member_id.name or '',
+            }
 
     @api.depends('due_date', 'return_date', 'state')
     def _compute_days_overdue(self):
@@ -115,8 +141,11 @@ class LibraryLoan(models.Model):
 
     def write(self, vals):
         if 'due_date' in vals:
-            # Nueva fecha límite: si vuelve a vencer, se avisa otra vez
-            vals = dict(vals, overdue_email_sent_at=False)
+            # Nueva fecha límite: se rearman los dos avisos (recordatorio y
+            # retraso) para que no se pierdan con el cambio de fecha.
+            vals = dict(vals,
+                        overdue_email_sent_at=False,
+                        reminder_email_sent_at=False)
         return super().write(vals)
 
     def action_confirm(self):
@@ -138,6 +167,32 @@ class LibraryLoan(models.Model):
                 'state': 'returned',
                 'return_date': fields.Date.context_today(self),
             })
+
+    def action_renew(self):
+        for loan in self:
+            if loan.state != 'ongoing':
+                raise UserError(_("Only ongoing loans can be renewed."))
+            if loan.member_id.state != 'active':
+                raise UserError(_("The member must be active to renew the loan."))
+            max_renewals = max(self._get_int_setting(
+                'library_manager.max_renewals', DEFAULT_MAX_RENEWALS), 0)
+            if loan.renewal_count >= max_renewals:
+                raise UserError(_("This loan has reached the maximum number of renewals."))
+            days = max(self._get_int_setting(
+                'library_manager.renewal_days', DEFAULT_RENEWAL_DAYS), 1)
+            today = fields.Date.context_today(self)
+            base_date = max(loan.due_date or today, today)
+            new_due_date = base_date + timedelta(days=days)
+            loan.write({
+                'due_date': new_due_date,
+                'renewal_count': loan.renewal_count + 1,
+            })
+            loan.message_post(body=_(
+                "Loan %(loan)s renewed by %(user)s. New due date: %(date)s.") % {
+                    'loan': loan.name,
+                    'user': self.env.user.name,
+                    'date': new_due_date,
+                })
 
     def action_cancel(self):
         for loan in self:
@@ -174,6 +229,35 @@ class LibraryLoan(models.Model):
             )
             if mail_id:
                 loan.overdue_email_sent_at = fields.Datetime.now()
+
+    @api.model
+    def _cron_send_due_soon_emails(self):
+        """Queue one reminder for loans due in the configured number of days."""
+        reminder_days = max(self._get_int_setting(
+            'library_manager.reminder_days', DEFAULT_REMINDER_DAYS), 0)
+        target_date = fields.Date.context_today(self) + timedelta(days=reminder_days)
+        loans = self.search([
+            ('state', '=', 'ongoing'),
+            ('due_date', '=', target_date),
+            ('reminder_email_sent_at', '=', False),
+        ])
+        template = self.env.ref(
+            'library_manager.mail_template_library_loan_due_soon',
+            raise_if_not_found=False,
+        )
+        if not template:
+            return
+
+        for loan in loans:
+            if not loan.member_id.email:
+                continue
+            mail_id = template.send_mail(
+                loan.id,
+                force_send=False,
+                raise_exception=False,
+            )
+            if mail_id:
+                loan.reminder_email_sent_at = fields.Datetime.now()
 
     def _suspend_member(self, reason):
         """Suspende al socio de este préstamo (si sigue activo) y deja el motivo

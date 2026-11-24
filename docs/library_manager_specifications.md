@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Module** | `library_manager` |
-| **Version described** | 17.0.2.27.0 |
+| **Version described** | 17.0.2.34.0 |
 | **Platform** | Odoo 17.0 (Community), PostgreSQL |
 | **Dependencies** | `base`, `mail`; Python library `requests` |
 | **License** | LGPL-3 |
@@ -38,14 +38,16 @@ Every requirement has an identifier (`RF-…` functional, `RNF-…` non-function
 
 ## 1. Objective and scope
 
-Manage a small library from Odoo: catalogue of books, authors, categories, members and loans, with automatic overdue notices and suspensions, usage statistics and a home dashboard.
+Manage a small library from Odoo: catalogue of books, authors, categories, members and loans, with automatic due-soon and overdue notices, renewals and suspensions, usage statistics and a home dashboard.
 
 **In scope**
 
 - A catalogue with one record per book (each record is one lendable copy).
 - The full loan cycle: draft, ongoing, returned, cancelled, lost.
 - Members linked to Odoo contacts (`res.partner`).
-- Email notices and automatic suspension for late returns.
+- Email notices (due soon, overdue, suspension and reactivation) and automatic suspension for late returns.
+- Loan renewals with a configurable period and maximum.
+- A bar-free loan calendar that paints the day cell itself: blue loan start, solid orange expected end while pending, red overdue, green actual return / completed end, purple for days with several event categories; a legend explains the palette and the side calendar uses the same colours.
 - Statistics, a home dashboard and a PDF report per author.
 - Optional category suggestion through the Google Gemini API.
 - Autofill of book and author metadata from the Open Library public API, one record at a time or through a background queue.
@@ -54,7 +56,6 @@ Manage a small library from Odoo: catalogue of books, authors, categories, membe
 
 - Several copies of the same title, reservations and waiting lists.
 - Fines, payments or any accounting integration.
-- Renewals as a flow of their own (the due date is edited by hand).
 - A limit on simultaneous loans per member.
 - Multi-company and record rules (`ir.rule`).
 - Portal or web access for members.
@@ -216,10 +217,10 @@ A member is a library record linked to an Odoo contact. Personal data (name, ema
 
 ### 7.1 Data
 
-Reference, book, member, loan date, due date, return date, status and days overdue.
+Reference, book, member, loan date, due date, return date, status, days overdue, renewal count and the timestamps of the reminder and overdue notices.
 
 - **RF-PRE-01** Every loan gets an automatic, read-only reference in the format `LN0001`.
-- **RF-PRE-02** The loan date defaults to today; the due date, to today + the configured loan period (14 days by default, see section 8.3).
+- **RF-PRE-02** The loan date defaults to today; the due date, to today + the configured loan period (14 days by default, see section 8.4).
 - **RF-PRE-03** The due date cannot be earlier than the loan date (the same day is allowed).
 - **RF-PRE-04** The return date cannot be earlier than the loan date (the same day is allowed).
 - **RF-PRE-05** When choosing a book in the form, only `available` books are offered.
@@ -233,6 +234,7 @@ stateDiagram-v2
     [*] --> draft
     draft --> ongoing: Confirm
     draft --> cancelled: Cancel
+    ongoing --> ongoing: Renew
     ongoing --> returned: Return
     ongoing --> cancelled: Cancel
     ongoing --> lost: the book is marked as lost
@@ -245,6 +247,7 @@ stateDiagram-v2
 |---|---|---|---|
 | **Confirm** | `draft` | The member is `active` and the book `available`. | Book → `borrowed`; loan → `ongoing`. |
 | **Return** | `ongoing` | — | Book → `available`; loan → `returned`; return date = today. |
+| **Renew** | `ongoing` | The member is `active` and the loan has not reached the maximum number of renewals. | Due date extended by the configured period; `renewal_count` + 1; both email notices re-armed; chatter message. |
 | **Cancel** | `draft` or `ongoing` | — | If it was ongoing and the book is still `borrowed`, the book → `available`. Loan → `cancelled`. |
 | *(automatic)* | `ongoing` | The book is marked as lost. | Loan → `lost`; member suspended. |
 
@@ -252,6 +255,10 @@ stateDiagram-v2
 - **RF-PRE-09** `returned`, `cancelled` and `lost` are final statuses. In particular, a `lost` loan cannot be returned or cancelled: it stays as a record of who had the book.
 - **RF-PRE-10** Only draft loans can be deleted. The rest are history.
 - **RF-PRE-11** If you try to confirm a draft for a suspended member, the form warns you beforehand and the confirmation is rejected.
+- **RF-PRE-14** *Renew* extends the due date by the configured renewal period (7 days by default, section 8.4). If the loan is already late, the period is counted from today, not from the old due date.
+- **RF-PRE-15** A loan can be renewed at most the configured number of times (2 by default). The member must be `active`; a suspended member cannot renew. Each renewal is logged in the chatter.
+- **RF-PRE-16** Renewing clears both notice timestamps because the due date changes, so the due-soon reminder and the overdue notice can be sent again for the new deadline.
+- **RF-PRE-17** The *Calendar* action/menu (a child of the *Loans* dropdown) and the dashboard loan cards open a read-only calendar built from `library.loan.event`, a SQL view with one row per relevant date: `loan_date` (start), `due_date` (expected end) and `return_date` (actual return, only when it exists). There is no `date_stop` and every event is a FullCalendar **background** event, so no bars and no chips are drawn: the day cell itself is coloured. Colour encodes the event type (blue start, solid orange pending end (flagged by `is_hatched`), red overdue end, green completed end/return, grey cancelled/lost). When a date holds events of different categories (start, pending end, overdue end, return/completed end, cancelled/lost) the cell is painted purple (*multiple events*) instead of choosing a priority. A legend above the calendar maps each colour to its meaning. The calendar opens in month view; clicking a coloured day opens a dialog listing that day's events (type and *book (member)* label); the whole event row is a button that opens the original loan. The custom `js_class` controller also passes `dayCellClass` to the side `DatePicker`, tinting every event day with the same palette. The old bar calendar of `library.loan` is kept inactive and the *Loans* action no longer offers it.
 
 ### 7.3 Overdue
 
@@ -269,7 +276,7 @@ A loan is **overdue** when it is `ongoing` and its due date is **before** today.
 
 ## 8. Scheduled jobs
 
-Three independent scheduled jobs (two daily and one every minute), active from installation and with no limit on executions (`numbercall = -1`).
+Four independent scheduled jobs (three daily and one every minute), active from installation and with no limit on executions (`numbercall = -1`).
 
 ### 8.1 Overdue email notice
 
@@ -278,13 +285,20 @@ Three independent scheduled jobs (two daily and one every minute), active from i
 - **RF-CRON-03** Changing the due date clears the notice mark: if the loan becomes overdue again, it is notified again.
 - The email uses the *Library: Overdue loan notice* template (book, reference and due date), written in English and rendered in the member's language. It is queued; actual delivery depends on the outgoing mail server configured in Odoo.
 
-### 8.2 Suspension for lateness
+### 8.2 Due soon reminder
+
+- **RF-CRON-10** Once a day, one reminder is queued for each ongoing loan whose due date is exactly the configured number of days ahead (3 by default, section 8.4) and whose member has an email address.
+- **RF-CRON-11** Each loan is reminded **only once**: when the reminder is queued, its timestamp is stored. Members without an email are skipped without being marked, so they can be reminded later if an address is added.
+- **RF-CRON-12** Changing the due date clears the reminder timestamp. Setting the reminder period to 0 sends it on the due date itself; the overdue notice starts the following day.
+- The email uses the *Library: Loan due soon notice* template (book, reference and due date), translated through the member's language like the other notices.
+
+### 8.3 Suspension for lateness
 
 - **RF-CRON-04** Once a day, every active member with at least one loan overdue by more than the configured grace period is suspended, **whether or not they have an email**, and the loan, the book and the due date that caused it are noted in their chatter. If the suspension is applied, the membership suspension notice email is queued when the member has an email address.
 - **RF-CRON-05** A member who is already suspended is not processed again and does not receive duplicate messages or duplicate suspension emails from that job.
 - **RF-CRON-06** The grace period delays **only the suspension**, not the overdue email of section 8.1, which is queued from the due date. The suspension email is queued at the time the member becomes suspended.
 
-### 8.3 Settings screen
+### 8.4 Settings screen
 
 *Settings > Library* groups the module options. They are stored in `ir.config_parameter` under the existing `library_manager.*` keys, so installations upgrading from previous versions keep their values.
 
@@ -294,13 +308,16 @@ Three independent scheduled jobs (two daily and one every minute), active from i
 | Gemini Model | `library_manager.gemini_model` | `gemini-3.5-flash-lite` | Model used by the AI suggestion. |
 | Default Loan Period | `library_manager.loan_days` | 14 | Due date of new loans. |
 | Grace Period Before Suspension | `library_manager.grace_days` | 0 | Days after the due date before the suspension job acts. |
+| Due Soon Reminder | `library_manager.reminder_days` | 3 | Days before the due date when the reminder is queued; 0 sends it on the due date. |
+| Renewal Period | `library_manager.renewal_days` | 7 | Days added to the due date by each renewal. |
+| Maximum Renewals | `library_manager.max_renewals` | 2 | Renewals allowed per loan; 0 disables the button's effect. |
 
-- **RF-SET-01** The loan period must be at least 1 day and the grace period cannot be negative. Any other value is rejected when saving.
-- **RF-SET-02** Changing the loan period affects only loans created afterwards; existing loans keep their due date.
-- **RF-SET-03** If a parameter is manually edited to something that is not a valid integer, the module falls back to the default (14 days of loan, 0 days of grace) instead of failing.
+- **RF-SET-01** The loan and renewal periods must be at least 1 day; the grace period, the reminder period and the maximum renewals cannot be negative. Any other value is rejected when saving.
+- **RF-SET-02** Changing the loan period affects only loans created afterwards; existing loans keep their due date. Renewal settings are read when *Renew* is pressed.
+- **RF-SET-03** If a parameter is manually edited to something that is not a valid integer, the module falls back to the default (14 days of loan, 0 days of grace, 3 days for the reminder, 7 days per renewal, 2 renewals) instead of failing.
 - **RF-SET-04** The Settings app is restricted to administrators; the values are global parameters, not per company.
 
-### 8.4 Open Library refresh queue
+### 8.5 Open Library refresh queue
 
 - **RF-CRON-07** Every minute the job *Library: Refresh Open Library metadata queue* first requeues the jobs that have been *Processing* for more than ten minutes (or have no start time), then processes up to ten *Queued* jobs in order of creation.
 - **RF-CRON-08** Each job is claimed (*Processing*) and committed before its Open Library requests start, runs as the superuser in the language of the user who requested it, and is committed again as *Done* (with the result message) or *Failed* (with the error message). A failing job does not stop the rest of the batch.
@@ -387,8 +404,8 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 
 - **RNF-01 Compatibility.** Odoo 17.0. View syntax is that of this version (`<tree>`, `invisible="…"` without `attrs`); operation on other versions is not guaranteed.
 - **RNF-02 Language.** Source texts are in English and translatable. A Spanish translation is included (`i18n/es.po`).
-- **RNF-03 Testing.** The module includes automated tests (`TransactionCase`) covering books, name initials, members, contacts, loans, settings, statistics, the Gemini integration and the Open Library ISBN lookup (both external APIs mocked). They do **not** yet cover authors beyond the print button, lookups by work or edition ID and the other Open Library helpers (category creation from subjects, author matching by key or alias, author autofill and photo/date parsing), the refresh queue, the OWL dashboard or the PDF layout (see Appendix A). Every behaviour change must come with its tests, and the suite must finish with `0 failed, 0 error(s)`.
-- **RNF-04 Migrations.** The migration scripts were removed and the module has no `migrations/` directory, so versions 17.0.2.21.0 and 17.0.2.22.0 (the current one) ship none either. Future data changes between versions should go in `migrations/<version>/` scripts. History of the removed scripts, which ends at 17.0.2.20.0: Version 17.0.2.1.0 moves the ongoing loans of books that were already marked as lost to `lost`. Version 17.0.2.2.0 adds the settings screen; it needs no data migration because it reuses the existing parameter keys. Version 17.0.2.3.0 adds ISBN autofill; version 17.0.2.4.0 adds the author key; version 17.0.2.5.0 adds author-form autofill; version 17.0.2.6.0 adapts book lookup to ISBN or Open Library ID; version 17.0.2.7.0 adds background bulk refreshes; version 17.0.2.8.0 adds member DNI/NIF uniqueness; version 17.0.2.9.0 adds ISBN autofill from an edition ID; version 17.0.2.10.0 fills empty DNI values on existing demo members; version 17.0.2.11.0 adds ISBN retrieval from an edition ID; version 17.0.2.12.0 adds overwrite rules and chatter logs; version 17.0.2.13.0 combines ISBN and Open Library ID lookup; version 17.0.2.14.0 creates missing library categories for Open Library subjects during autofill; version 17.0.2.15.0 removes category colors; version 17.0.2.16.0 adds estimated processing times to refresh jobs; version 17.0.2.17.0 adds author photos from Open Library and a kanban view; version 17.0.2.18.0 imports additional author and edition metadata; version 17.0.2.19.0 commits refresh progress per job and requeues stale jobs; version 17.0.2.20.0 refreshes the dashboard and catalogue visual style.
+- **RNF-03 Testing.** The module includes automated tests (`TransactionCase`) covering books, name initials, members, contacts, loans (including due-soon notices, renewals and the old calendar removal), loan calendar events (one row per date, distinct colours for pending/overdue/returned, the *Calendar* label, its placement under *Loans*, and the read-only action), settings, statistics, the Gemini integration and the Open Library ISBN lookup (both external APIs mocked). They do **not** yet cover authors beyond the print button, lookups by work or edition ID and the other Open Library helpers (category creation from subjects, author matching by key or alias, author autofill and photo/date parsing), the refresh queue, the OWL dashboard or the PDF layout (see Appendix A). Every behaviour change must come with its tests, and the suite must finish with `0 failed, 0 error(s)`.
+- **RNF-04 Migrations.** The migration scripts were removed and the module has no `migrations/` directory, so versions 17.0.2.21.0 and later (the current one is 17.0.2.34.0) ship none either. Future data changes between versions should go in `migrations/<version>/` scripts. History of the removed scripts, which ends at 17.0.2.20.0: Version 17.0.2.1.0 moves the ongoing loans of books that were already marked as lost to `lost`. Version 17.0.2.2.0 adds the settings screen; it needs no data migration because it reuses the existing parameter keys. Version 17.0.2.3.0 adds ISBN autofill; version 17.0.2.4.0 adds the author key; version 17.0.2.5.0 adds author-form autofill; version 17.0.2.6.0 adapts book lookup to ISBN or Open Library ID; version 17.0.2.7.0 adds background bulk refreshes; version 17.0.2.8.0 adds member DNI/NIF uniqueness; version 17.0.2.9.0 adds ISBN autofill from an edition ID; version 17.0.2.10.0 fills empty DNI values on existing demo members; version 17.0.2.11.0 adds ISBN retrieval from an edition ID; version 17.0.2.12.0 adds overwrite rules and chatter logs; version 17.0.2.13.0 combines ISBN and Open Library ID lookup; version 17.0.2.14.0 creates missing library categories for Open Library subjects during autofill; version 17.0.2.15.0 removes category colors; version 17.0.2.16.0 adds estimated processing times to refresh jobs; version 17.0.2.17.0 adds author photos from Open Library and a kanban view; version 17.0.2.18.0 imports additional author and edition metadata; version 17.0.2.19.0 commits refresh progress per job and requeues stale jobs; version 17.0.2.20.0 refreshes the dashboard and catalogue visual style.
 - **RNF-05 Demo data.** 46 authors and 67 books from the supplied Open Library export (Open Library IDs for all, ISBNs where available) and 53 demo members. No demo loans are shipped. Loaded only in databases created with demo data.
 - **RNF-06 Secrets.** Neither the Gemini key nor `odoo.conf` is stored in the repository.
 - **RNF-07 Performance.** Counters (loans per book and per member, books per author, memberships per contact) are computed with one grouped query per batch, not one query per record.
@@ -402,13 +419,14 @@ Current behaviours worth knowing about. They are not requirements: they are open
 2. **A contact can end up with more than one member record.** The *Create library member* action prevents it, but there is no database constraint that stops it by other means.
 3. **“Today” is not the same everywhere.** The home dashboard computes overdue loans with the browser's date, the server with the user's time zone and the statistics with the database date. Near midnight they can differ by a day.
 4. **Suspensions do not expire by themselves.** The grace period delays the suspension, but once a member is suspended only a librarian can reactivate them.
-5. **The overdue loan email notice is marked when queued**, not when delivered. If the mail server fails afterwards, the notice is not retried by the module. Suspension and reactivation notice emails are also queued at the time of the status change but are not tracked with a per-member timestamp; if a member changes status again later, a new notice may be queued.
+5. **Loan email notices are marked when queued**, not when delivered. If the mail server fails afterwards, the due-soon and overdue notices are not retried by the module; changing the due date is what re-arms them. Suspension and reactivation notice emails are also queued at the time of the status change but are not tracked with a per-member timestamp; if a member changes status again later, a new notice may be queued.
 6. **No record rules or multi-company.** All users with access see all records.
 7. **ISBN uniqueness is textual.** Two books can coexist with the same ISBN written with and without hyphens; the autofill normalises the ISBN of the book being edited and only compares normalised values.
 8. **Book autofill depends on Open Library.** Its metadata can be incomplete or differ from the printed edition (for example the publication year); descriptions may be missing.
 9. **Some loan rules live only in the form.** The read-only fields of RF-PRE-06 and the `available` books offered by RF-PRE-05 are interface rules: a user with write access can still change those fields through RPC or an import. Confirming a loan does validate the member and the book.
 10. **Refreshes overwrite manual edits.** Autofill and queued refreshes replace any local value for which Open Library returns data, and replace the book's categories with up to three Open Library subjects. The chatter note lists which fields changed, not their previous values.
 11. **The refresh queue is slow on purpose.** Ten jobs per minute and a pause before each request mean that refreshing a large catalogue takes a long time; the estimated time is only approximate.
+12. **Reminders only match the exact target day.** The due-soon job looks for loans due exactly the configured number of days ahead. If the daily job is disabled or misses that day, the reminder is not sent later; it can only be re-armed by changing the due date.
 
 Planned lines of evolution (see the README *Roadmap*): temporary suspensions, record rules and multi-company, and more translations.
 
@@ -441,9 +459,10 @@ Where each group of requirements lives, so a change can start from the right fil
 | **Authors and categories** (`RF-AUT`) | `models/author.py`: Open Library search/fetch (`_search_open_library_author_key`, `_fetch_open_library_author`, `_fetch_open_library_author_photo`, `_openlibrary_date`), `_apply_openlibrary_data`, `action_fill_from_openlibrary`, `_sql_constraints`, `_check_birth_date`, `_compute_book_count`, `_compute_total_pages`, `action_view_author_books`, `action_print_report`. Categories: `models/category.py` | `views/library_author_views.xml` (including chatter), `views/library_category_views.xml` | `tests/test_author.py` (print button only) |
 | **Members** (`RF-SOC`) | `models/member.py`: `create` (assigns the number), `models/res_partner.py` (unique inherited VAT check), `_compute_display_name`, `action_suspend`, `_send_suspension_email`, `action_activate`, `_send_activation_email`, `action_view_loans`, `_sql_constraints` (unique number). Automatic suspension: `models/loan.py::_suspend_member` and `models/book.py::action_mark_lost` | `views/library_member_views.xml`, `data/library_sequence.xml`, `data/library_mail_template.xml` (suspension and reactivation notices) | `tests/test_member.py`, `tests/test_loan.py` |
 | **Contacts** (`RF-CON`) | `models/res_partner.py`: `_compute_library_member_count`, `action_view_library_member`, `action_create_library_member` | `views/library_partner_views.xml` (smart button, *Library* tab, server action) | `tests/test_partner.py` |
-| **Loans** (`RF-PRE`) | `models/loan.py`: `_compute_days_overdue`, `_check_dates`, `_unlink_only_draft`, `create` (assigns the reference), `write` (clears the overdue notice mark), `action_confirm`, `action_return`, `action_cancel` | `views/library_loan_view.xml`, `data/library_loan_sequence.xml` | `tests/test_loan.py` |
-| **Scheduled jobs** (`RF-CRON`) | `models/loan.py`: `_cron_send_overdue_emails`, `_cron_suspend_overdue_members`, `_suspend_member`; suspension/reactivation notice emails in `models/member.py::_send_suspension_email`, `_send_activation_email`; queue job in `models/metadata_refresh.py::_cron_process_pending` | `data/library_cron.xml` (the two daily jobs, `numbercall = -1`), `data/library_mail_template.xml` (overdue, suspension and reactivation notices), `data/library_metadata_refresh_cron.xml` (queue job, every minute) | `tests/test_loan.py` (daily jobs only) |
-| **Settings** (`RF-SET`) | `models/res_config_settings.py` (`config_parameter` fields and constraints), `models/loan.py` (`_get_int_setting`, `_default_due_date`, grace in `_cron_suspend_overdue_members`) | `views/res_config_settings_views.xml` | `tests/test_settings.py` |
+| **Loans** (`RF-PRE`) | `models/loan.py`: `_compute_days_overdue`, `_compute_calendar_display_name`, `_check_dates`, `_unlink_only_draft`, `create` (assigns the reference), `write` (clears both notice marks), `action_confirm`, `action_renew`, `action_return`, `action_cancel` | `views/library_loan_view.xml` (form and list; the old bar calendar is inactive), `data/library_loan_sequence.xml` | `tests/test_loan.py` |
+| **Loan calendar events** (`RF-PRE-17`) | `models/loan_event.py`: SQL view with one row per `loan_date`, `due_date` and `return_date`; `_compute_event_label`, `_compute_color_index`, `_compute_is_hatched`, `action_open_loan`; read-only ACLs | `views/library_loan_event_view.xml` (calendar with `js_class="library_loan_event_calendar"`, list, form, search and action), `static/src/views/loan_event_calendar/` (custom controller, background-cell renderers and day-event dialog), `static/src/scss/library_loan_calendar.scss`, `static/src/dashboard/dashboard.js` (loan cards open the event calendar) | `tests/test_loan_event.py` |
+| **Scheduled jobs** (`RF-CRON`) | `models/loan.py`: `_cron_send_due_soon_emails`, `_cron_send_overdue_emails`, `_cron_suspend_overdue_members`, `_suspend_member`; suspension/reactivation notice emails in `models/member.py::_send_suspension_email`, `_send_activation_email`; queue job in `models/metadata_refresh.py::_cron_process_pending` | `data/library_cron.xml` (the three daily jobs, `numbercall = -1`), `data/library_mail_template.xml` (due-soon, overdue, suspension and reactivation notices), `data/library_metadata_refresh_cron.xml` (queue job, every minute) | `tests/test_loan.py` (daily jobs only) |
+| **Settings** (`RF-SET`) | `models/res_config_settings.py` (`config_parameter` fields and constraints), `models/loan.py` (`_get_int_setting`, `_default_due_date`, reminder in `_cron_send_due_soon_emails`, renewal period/maximum in `action_renew`, grace in `_cron_suspend_overdue_members`) | `views/res_config_settings_views.xml` | `tests/test_settings.py` (defaults, persistence, validation and invalid values), `tests/test_loan.py` (reminder and renewal behaviour) |
 | **AI suggestion** (`RF-IA`) | `models/book.py::action_suggest_categories` (key and model lookup, prompt, HTTP call, error handling and matching all live in this one method) | Button in `views/library_book_views.xml` | `tests/test_ai.py` |
 | **Book autofill** (`RF-ISBN`) | `models/book.py`: `_normalize_isbn`, `_normalize_openlibrary_book_key`, `_is_valid_isbn`, `_extract_publication_year`, `_check_isbn_access`, `_get_or_create_author`, `_fetch_open_library_data`, `_fetch_open_library_record`, `_prepare_openlibrary_key_data`, `_fetch_cover_image`, `_merge_openlibrary_book_data`, `_prepare_isbn_values`, `_openlibrary_changed_values`, `_openlibrary_local_fields_without_source`, `_post_openlibrary_refresh_note`, `_openlibrary_lookup_failure`, `action_fill_from_isbn`; author API helpers and unique key in `models/author.py` | Button and Open Library ID field and chatter in `views/library_book_views.xml`; author identifier in `views/library_author_views.xml` | `tests/test_isbn.py` (ISBN lookup only) |
 | **Bulk Open Library refresh** (`RF-ISBN-14/15`, `RF-AUT-06`) | `models/metadata_refresh.py` (queue model, `_cron_process_pending`, `_process_refresh_job`, `_compute_estimated_at`), `models/book.py::action_queue_openlibrary_refresh`, `models/author.py::action_queue_openlibrary_refresh` | List buttons in book/author views; queue view and cron in `views/library_metadata_refresh_views.xml`, `data/library_metadata_refresh_cron.xml` | none (not covered) |

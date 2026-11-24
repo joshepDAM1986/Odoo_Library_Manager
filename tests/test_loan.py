@@ -218,6 +218,93 @@ class TestLoan(TransactionCase):
         loan.due_date = self.today + timedelta(days=5)
         self.assertFalse(loan.overdue_email_sent_at)
 
+    # --- aviso previo al vencimiento (cron) -------------------------------
+    def _soon_loan(self, email='member@example.com'):
+        self.member.email = email
+        loan = self._new_loan(due_date=self.today + timedelta(days=3))
+        loan.action_confirm()
+        return loan
+
+    def test_due_soon_cron_is_unlimited_and_active(self):
+        cron = self.env.ref('library_manager.ir_cron_library_due_soon_email')
+        self.assertEqual(cron.numbercall, -1)
+        self.assertTrue(cron.active)
+
+    def test_due_soon_cron_sends_one_reminder(self):
+        loan = self._soon_loan()
+        self.Loan._cron_send_due_soon_emails()
+        self.assertEqual(len(self._mails_for(loan)), 1)
+        self.assertTrue(loan.reminder_email_sent_at)
+        self.Loan._cron_send_due_soon_emails()
+        self.assertEqual(len(self._mails_for(loan)), 1)
+
+    def test_due_soon_cron_skips_members_without_email(self):
+        loan = self._soon_loan(email=False)
+        self.Loan._cron_send_due_soon_emails()
+        self.assertFalse(self._mails_for(loan))
+        self.assertFalse(loan.reminder_email_sent_at)
+
+    def test_due_soon_cron_ignores_other_due_dates(self):
+        loan = self._new_loan(due_date=self.today + timedelta(days=7))
+        loan.action_confirm()
+        self.Loan._cron_send_due_soon_emails()
+        self.assertFalse(self._mails_for(loan))
+
+    def test_changing_due_date_resets_the_reminder_notice(self):
+        loan = self._soon_loan()
+        self.Loan._cron_send_due_soon_emails()
+        self.assertTrue(loan.reminder_email_sent_at)
+        loan.due_date = self.today + timedelta(days=10)
+        self.assertFalse(loan.reminder_email_sent_at)
+
+    # --- renovación de préstamos ------------------------------------------
+    def test_renew_extends_due_date_and_counts(self):
+        loan = self._new_loan(due_date=self.today + timedelta(days=7))
+        loan.action_confirm()
+        loan.action_renew()
+        self.assertEqual(loan.due_date, self.today + timedelta(days=14))
+        self.assertEqual(loan.renewal_count, 1)
+        self.assertIn(loan.name, ' '.join(loan.message_ids.mapped('body')))
+
+    def test_renew_rejects_draft_loans(self):
+        loan = self._new_loan()
+        with self.assertRaises(UserError):
+            loan.action_renew()
+        self.assertEqual(loan.renewal_count, 0)
+
+    def test_renew_requires_an_active_member(self):
+        loan = self._new_loan()
+        loan.action_confirm()
+        self.member.state = 'suspended'
+        with self.assertRaises(UserError):
+            loan.action_renew()
+
+    def test_renew_respects_the_maximum(self):
+        loan = self._new_loan()
+        loan.action_confirm()
+        loan.renewal_count = 2
+        with self.assertRaises(UserError):
+            loan.action_renew()
+
+    def test_renew_starts_from_today_when_overdue(self):
+        loan = self._new_loan(
+            loan_date=self.today - timedelta(days=10),
+            due_date=self.today - timedelta(days=3))
+        loan.action_confirm()
+        loan.action_renew()
+        self.assertEqual(loan.due_date, self.today + timedelta(days=7))
+
+    def test_loan_action_does_not_use_the_old_bar_calendar(self):
+        action = self.env.ref('library_manager.action_library_loan')
+        self.assertNotIn('calendar', action.view_mode)
+        calendar = self.env.ref('library_manager.view_library_loan_calendar')
+        self.assertFalse(calendar.active)
+
+    def test_calendar_label_shows_the_book_and_the_member(self):
+        loan = self._new_loan()
+        self.assertIn(self.book.name, loan.calendar_display_name)
+        self.assertIn(self.member.name, loan.calendar_display_name)
+
     # --- suspensión automática del socio ----------------------------------
     def test_suspend_cron_is_unlimited_and_active(self):
         cron = self.env.ref('library_manager.ir_cron_library_suspend_overdue')

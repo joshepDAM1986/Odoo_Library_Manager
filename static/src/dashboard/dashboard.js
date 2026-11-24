@@ -75,9 +75,9 @@ export class LibraryDashboard extends Component {
                 title: _t("Loans"),
                 icon: "fa-exchange",
                 cards: [
-                    { label: _t("Ongoing"), model: "library.loan", domain: [["state", "=", "ongoing"]], state: "ongoing", color: "primary", icon: "fa-exchange" },
-                    { label: _t("Overdue"), model: "library.loan", domain: [["state", "=", "ongoing"], ["due_date", "<", today]], color: "danger", icon: "fa-clock-o" },
-                    { label: _t("Returned"), model: "library.loan", domain: [["state", "=", "returned"]], state: "returned", color: "secondary", icon: "fa-undo" },
+                    { label: _t("Ongoing"), model: "library.loan", domain: [["state", "=", "ongoing"]], calendarDomain: [["loan_state", "=", "ongoing"]], state: "ongoing", color: "primary", icon: "fa-exchange" },
+                    { label: _t("Overdue"), model: "library.loan", domain: [["state", "=", "ongoing"], ["due_date", "<", today]], calendarDomain: [["event_type", "=", "due"], ["is_overdue", "=", true]], color: "danger", icon: "fa-clock-o" },
+                    { label: _t("Returned"), model: "library.loan", domain: [["state", "=", "returned"]], calendarDomain: [["event_type", "=", "return"]], state: "returned", color: "secondary", icon: "fa-undo" },
                 ],
             },
         ];
@@ -135,8 +135,20 @@ export class LibraryDashboard extends Component {
         this.state.canCreateBook = canCreateBook;
     }
 
-    // Abre la lista del modelo con el mismo filtro de la tarjeta
+    // Abre la lista del modelo con el mismo filtro de la tarjeta. Las tarjetas
+    // de préstamos abren el calendario de marcadores (library.loan.event),
+    // porque la vista de barras antigua ya no se usa.
     openCard(card) {
+        if (card.model === "library.loan") {
+            this.action.doAction({
+                type: "ir.actions.act_window",
+                name: card.label,
+                res_model: "library.loan.event",
+                views: [[false, "calendar"], [false, "list"]],
+                domain: card.calendarDomain || [],
+            });
+            return;
+        }
         // Mismas vistas que las acciones del menú: sin kanban la lista sería
         // la única vista y no aparecerían los botones para cambiar de vista.
         const views = KANBAN_MODELS.includes(card.model)

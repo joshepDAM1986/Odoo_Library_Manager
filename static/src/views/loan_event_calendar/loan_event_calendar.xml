@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="library_manager.LoanEventCalendar.Renderer">
+        <div class="o_calendar_renderer h-100 d-flex flex-column">
+            <div class="o_library_calendar_legend d-flex flex-wrap align-items-center gap-3 px-3 py-2 border-bottom">
+                <span t-foreach="legendItems" t-as="item" t-key="item.className"
+                      class="d-inline-flex align-items-center gap-1 small text-muted">
+                    <i t-att-class="'o_library_legend_swatch ' + item.className"/>
+                    <t t-esc="item.label"/>
+                </span>
+            </div>
+            <div class="o_library_calendar_body flex-grow-1 position-relative">
+                <ActionSwiper t-props="actionSwiperProps">
+                    <t t-component="calendarComponent" t-props="props" t-key="calendarKey"/>
+                </ActionSwiper>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="library_manager.LoanEventCalendar.DayEventsDialog">
+        <div class="o_library_day_events">
+            <ul t-if="props.events.length" class="list-unstyled mb-0">
+                <li t-foreach="props.events" t-as="event" t-key="event.id"
+                    class="border-bottom">
+                    <button type="button"
+                            class="o_library_day_event_btn w-100 d-flex align-items-center gap-2"
+                            t-att-disabled="!event.loan_id"
+                            t-on-click="() => this.openLoan(event.loan_id)">
+                        <span class="badge badge-secondary o_library_event_type" t-esc="event.typeLabel"/>
+                        <span class="flex-grow-1 text-truncate" t-esc="event.label"/>
+                        <i t-if="event.loan_id" class="fa fa-external-link text-muted" role="img"
+                           t-att-aria-label="openLoanLabel"/>
+                    </button>
+                </li>
+            </ul>
+            <p t-else="" class="text-muted mb-0" t-esc="emptyLabel"/>
+        </div>
+    </t>
+</templates>

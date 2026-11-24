@@ -22,6 +22,23 @@
                             <field name="library_grace_days" class="o_light_label"/>
                             <span class="text-muted ms-1">days</span>
                         </setting>
+                        <setting id="library_reminder_days_setting"
+                                 string="Due Soon Reminder"
+                                 help="Days before the due date when the reminder email is queued. Use 0 to send it on the due date.">
+                            <field name="library_reminder_days" class="o_light_label"/>
+                            <span class="text-muted ms-1">days before</span>
+                        </setting>
+                        <setting id="library_renewal_days_setting"
+                                 string="Renewal Period"
+                                 help="Days added to the due date each time a loan is renewed.">
+                            <field name="library_renewal_days" class="o_light_label"/>
+                            <span class="text-muted ms-1">days</span>
+                        </setting>
+                        <setting id="library_max_renewals_setting"
+                                 string="Maximum Renewals"
+                                 help="How many times the same loan can be renewed. Use 0 to disable renewals.">
+                            <field name="library_max_renewals" class="o_light_label"/>
+                        </setting>
                     </block>
                     <block title="AI Category Suggestion" name="library_ai_setting_container">
                         <setting id="library_gemini_api_key_setting"

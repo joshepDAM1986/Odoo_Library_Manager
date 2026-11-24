@@ -118,3 +118,39 @@ class TestLibrarySettings(TransactionCase):
         self.assertEqual(
             self.params.get_param('library_manager.gemini_api_key'),
             'test-key')
+
+    # --- recordatorio y renovaciones ---------------------------------------
+    def test_new_settings_use_documented_defaults(self):
+        settings = self.Settings.create({})
+        self.assertEqual(settings.library_reminder_days, 3)
+        self.assertEqual(settings.library_renewal_days, 7)
+        self.assertEqual(settings.library_max_renewals, 2)
+
+    def test_new_settings_are_saved_as_parameters(self):
+        self._save(
+            library_reminder_days=5,
+            library_renewal_days=10,
+            library_max_renewals=4,
+        )
+        self.assertEqual(
+            self.params.get_param('library_manager.reminder_days'), '5')
+        self.assertEqual(
+            self.params.get_param('library_manager.renewal_days'), '10')
+        self.assertEqual(
+            self.params.get_param('library_manager.max_renewals'), '4')
+
+    def test_new_settings_validate_their_ranges(self):
+        with self.assertRaises(ValidationError):
+            self._save(library_reminder_days=-1)
+        with self.assertRaises(ValidationError):
+            self._save(library_renewal_days=0)
+        with self.assertRaises(ValidationError):
+            self._save(library_max_renewals=-1)
+
+    def test_invalid_renewal_parameters_fall_back_to_defaults(self):
+        self.params.set_param('library_manager.renewal_days', 'bad')
+        self.params.set_param('library_manager.max_renewals', 'bad')
+        loan = self._new_loan()
+        loan.action_confirm()
+        loan.action_renew()
+        self.assertEqual(loan.due_date, self.today + timedelta(days=21))

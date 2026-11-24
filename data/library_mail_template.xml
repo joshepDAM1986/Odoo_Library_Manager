@@ -22,6 +22,28 @@
         <field name="auto_delete" eval="False"/>
     </record>
 
+    <record id="mail_template_library_loan_due_soon" model="mail.template">
+        <field name="name">Library: Loan due soon notice</field>
+        <field name="model_id" ref="model_library_loan"/>
+        <field name="subject">Loan due soon - {{ object.book_id.name }}</field>
+        <field name="email_to">{{ object.member_id.email }}</field>
+        <field name="lang">{{ object.member_id.lang }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello <t t-out="object.member_id.name or ''"/>,</p>
+                <p>A loan is due soon:</p>
+                <ul>
+                    <li><strong>Book:</strong> <t t-out="object.book_id.name"/></li>
+                    <li><strong>Loan:</strong> <t t-out="object.name"/></li>
+                    <li><strong>Due date:</strong> <t t-out="object.due_date"/></li>
+                </ul>
+                <p>Please return the book on time, or contact the library if you need to renew it.</p>
+                <p>Thank you,<br/>The Library</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
     <record id="mail_template_library_member_suspended" model="mail.template">
         <field name="name">Library: Membership suspended notice</field>
         <field name="model_id" ref="model_library_member"/>

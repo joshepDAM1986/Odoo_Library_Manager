@@ -21,17 +21,19 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
   - *Return* gives the book back and stores the return date.
   - *Cancel* releases the book if the loan was ongoing.
   - *Lost*: marking a book as lost closes its ongoing loan as `lost` (final state, kept as history of who had it). The book cannot then be returned or cancelled through that loan.
+  - *Renew* button for ongoing loans: extends the due date by the configured renewal period, up to a configurable maximum, logs the change in the chatter and re-arms both email notices.
   - Date constraints: the due date and the return date cannot be earlier than the loan date (the same date is allowed).
   - Only draft loans can be deleted (`@api.ondelete`); the rest are history.
   - Computed *days overdue*, overdue warning in the form, and filters for each status plus *Overdue* in the list.
-  - A daily scheduled job queues one overdue email per loan for members with an email address. Changing the due date re-arms the notice.
-  - A second daily job **suspends members with an overdue loan** (even without an email), and marking a book as lost suspends the member who had it. The reason is logged in the member's chatter, and a suspension notice email is queued when the member has an email address (manual suspensions also send this notice). A suspended member cannot borrow but can still return books.
+  - A daily scheduled job queues one overdue email per loan for members with an email address. Another daily job queues a *due soon* reminder a configurable number of days before the deadline. Changing the due date re-arms both notices.
+  - Another daily job **suspends members with an overdue loan** (even without an email), and marking a book as lost suspends the member who had it. The reason is logged in the member's chatter, and a suspension notice email is queued when the member has an email address (manual suspensions also send this notice). A suspended member cannot borrow but can still return books.
   - **Reactivation is always manual** (*Activate* button): recovering a book does not reactivate the member, since a replacement copy does not forgive the member. When a member is reactivated, a notice email is queued if they have an email address. If a member is reactivated while still holding an overdue loan, the next run suspends them again.
 - **PDF report** (QWeb): author sheet with their books.
+- **Loan calendar**: the *Calendar* item under the *Loans* dropdown and the dashboard loan cards open a calendar with no bars or chips: the relevant days are painted directly in the day cell. **Loan start** is blue, **expected end** is solid orange while it is still pending, **overdue** deadlines are red, and **actual return** / completed ends are green. Cancelled or lost loans use grey. When a date has events of different categories (for example a start and a due date) the whole cell turns **purple** to signal several events, instead of applying a priority. A legend above the calendar identifies every colour. Clicking a coloured day opens a dialog listing its events; clicking an event row opens the original loan. The small calendar on the right tints every day with events with the same palette.
 - **Home dashboard** (OWL client action, with SCSS): counters for books, members and loans (including overdue loans). Each card opens the matching list, already filtered. Four user-selectable themes (*Editorial*, *Ocean*, *Desert*, *Forest*) can be switched with buttons in the dashboard header; the choice is remembered in the browser and reapplied on the next backend load, affecting the dashboard and library views.
 - **Statistics** (read-only SQL-view model `library.loan.report`, graph and pivot views): loans per month, most borrowed books, most read authors, most active readers, loans by status and a pivot analysis. Popularity reports default to the top 10 and offer Top 5 / 10 / 20 / 50 filters.
-- **Menus** as top-bar tabs: Home, Books, Authors, Members, Loans, Statistics and a Configuration dropdown (Categories and, for librarians, Open Library Refreshes).
-- **Settings screen** (*Settings > Library*): Gemini API key and model, default loan period and days of grace before suspending. The key and model keep the same system-parameter names, so existing installations need no migration.
+- **Menus** as top-bar tabs: Home, Books, Authors, Members, a *Loans* dropdown (*Loans* and *Calendar*), Statistics and a Configuration dropdown (Categories and, for librarians, Open Library Refreshes).
+- **Settings screen** (*Settings > Library*): Gemini API key and model, default loan period, days of grace before suspending, days ahead for the due-soon reminder, renewal period and maximum renewals. The key and model keep the same system-parameter names, so existing installations need no migration.
 - **Security**: two groups, *Library: Reader* (read only) and *Library: Librarian* (full access, includes contact management).
 - **Demo data**: 46 authors and 67 books from the supplied Open Library export (all with Open Library IDs; ISBNs where available), plus 53 demo members (no demo loans are shipped). It is only loaded in databases created with demo data.
 
@@ -39,7 +41,11 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
 
 ### Overdue loans
 
-Odoo checks overdue loans once a day. When an ongoing loan has passed its due date, it queues one email for the member, provided the member has an email address. The email is sent on the due date and does not wait for the grace period: the grace period only delays the automatic suspension (*Settings > Library*). A loan remains in the `ongoing` state; overdue is determined from its due date. The notification timestamp is stored on the loan so the daily job does not send duplicates (it is reset if the due date changes). The scheduled action is defined with `numbercall = -1`; without it Odoo 17 would run it once and then deactivate it. The email template is written in English and rendered in the member's language, so it can be translated like the rest of the module.
+Odoo checks overdue loans once a day. When an ongoing loan has passed its due date (the day after the deadline), it queues one email for the member, provided the member has an email address. The email does not wait for the grace period: the grace period only delays the automatic suspension (*Settings > Library*). A loan remains in the `ongoing` state; overdue is determined from its due date. The notification timestamp is stored on the loan so the daily job does not send duplicates (it is reset if the due date changes). The scheduled action is defined with `numbercall = -1`; without it Odoo 17 would run it once and then deactivate it. The email template is written in English and rendered in the member's language, so it can be translated like the rest of the module.
+
+### Due soon reminder
+
+A second daily job queues a reminder for ongoing loans whose due date falls exactly the configured number of days ahead (*Settings > Library*, default 3 days). Each loan gets one reminder; changing the due date re-arms it. Members without an email are skipped and can be reminded later if an address is added. Setting the period to 0 sends the reminder on the due date itself, before the late notice starts the next day.
 
 ### Membership suspension and reactivation
 
@@ -56,7 +62,7 @@ library_manager/
 ├── views/         views (incl. kanban and res.partner inheritance), actions and menus
 ├── report/        QWeb PDF report
 ├── security/      groups and access rules
-├── data/          sequences, scheduled jobs (overdue emails, suspensions, Open Library queue), mail template and demo data
+├── data/          sequences, scheduled jobs (due-soon and overdue emails, suspensions, Open Library queue), mail templates and demo data
 ├── i18n/          translations (Spanish: `es.po`)
 ├── static/src/    dashboard (OWL component, template, styles), fields ("NA" field widgets), js (theme service) and scss (theme styles)
 ├── docs/          functional specification
