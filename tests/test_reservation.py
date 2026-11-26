@@ -23,10 +23,24 @@ class TestReservation(TransactionCase):
             'name': 'Second member',
             'email': 'second@example.com',
         })
+        cls.holder = cls.env['library.member'].create({
+            'name': 'Loan holder',
+            'email': 'holder@example.com',
+        })
 
-    def _reserve(self, member=None, book=None, **kwargs):
+    def _ongoing_loan(self, book=None):
+        return self.env['library.loan'].search([
+            ('book_id', '=', (book or self.book).id),
+            ('state', '=', 'ongoing'),
+        ], limit=1)
+
+    def _reserve(self, member=None, book=None, ensure_loan=True, **kwargs):
+        book = book or self.book
+        if ensure_loan and not self._ongoing_loan(book):
+            # El libro debe estar prestado: otro socio lo tiene en curso.
+            self._new_loan(book=book, member=self.holder).action_confirm()
         vals = {
-            'book_id': (book or self.book).id,
+            'book_id': book.id,
             'member_id': (member or self.member).id,
             'reservation_date': self.stamp,
         }
@@ -103,6 +117,35 @@ class TestReservation(TransactionCase):
         self._reserve(book=self.other_book, member=self.member)
         self.assertEqual(self.Reservation.search_count([]), 2)
 
+    def test_book_without_a_loan_cannot_be_reserved(self):
+        with self.assertRaises(ValidationError):
+            self._reserve(ensure_loan=False)
+
+    def test_book_with_a_loan_can_be_reserved(self):
+        loan = self._new_loan(member=self.second_member)
+        loan.action_confirm()
+        reservation = self._reserve()
+        self.assertEqual(reservation.book_id, loan.book_id)
+        self.assertEqual(reservation.state, 'pending')
+
+    def test_returned_book_cannot_be_reserved(self):
+        loan = self._new_loan(member=self.second_member)
+        loan.action_confirm()
+        loan.action_return()
+        with self.assertRaises(ValidationError):
+            self._reserve(ensure_loan=False)
+
+    def test_draft_loan_is_not_enough_to_reserve(self):
+        self._new_loan(member=self.second_member)
+        with self.assertRaises(ValidationError):
+            self._reserve(ensure_loan=False)
+
+    def test_reservation_cannot_be_moved_to_a_book_without_a_loan(self):
+        reservation = self._reserve()
+        no_loan_book = self.env['library.book'].create({'name': 'No loan book'})
+        with self.assertRaises(ValidationError):
+            reservation.book_id = no_loan_book
+
     def test_reader_cannot_create_reservations(self):
         reader = self._user_in_group(
             'reader_reservation_test', 'library_manager.group_library_user')
@@ -116,9 +159,7 @@ class TestReservation(TransactionCase):
     def test_return_notifies_only_the_first_reservation(self):
         first = self._reserve()
         second = self._reserve(member=self.second_member)
-        loan = self._new_loan(member=self.second_member)
-        loan.action_confirm()
-        loan.action_return()
+        self._ongoing_loan().action_return()
 
         self.assertEqual(first.state, 'available')
         self.assertTrue(first.notified_at)
@@ -132,9 +173,7 @@ class TestReservation(TransactionCase):
     def test_available_reservation_is_not_notified_twice(self):
         first = self._reserve()
         first.action_make_available()
-        loan = self._new_loan(member=self.second_member)
-        loan.action_confirm()
-        loan.action_return()
+        self._ongoing_loan().action_return()
         self.assertEqual(len(self._mails_for(first)), 1)
 
     def test_return_without_reservations_sends_no_notice(self):
@@ -147,9 +186,7 @@ class TestReservation(TransactionCase):
     def test_member_without_email_is_still_marked_available(self):
         self.member.email = False
         reservation = self._reserve()
-        loan = self._new_loan(member=self.second_member)
-        loan.action_confirm()
-        loan.action_return()
+        self._ongoing_loan().action_return()
         self.assertEqual(reservation.state, 'available')
         self.assertFalse(self._mails_for(reservation))
 
@@ -210,13 +247,14 @@ class TestReservation(TransactionCase):
     def test_lost_book_cannot_be_reserved(self):
         self.book.action_mark_lost()
         with self.assertRaises(ValidationError):
-            self._reserve()
+            self._reserve(ensure_loan=False)
 
     # --- avisos cuando cambia la cabeza de la cola -------------------------
     def test_cancelling_available_reservation_notifies_the_next_one(self):
         first = self._reserve()
         second = self._reserve(member=self.second_member)
-        first.action_make_available()
+        self._ongoing_loan().action_return()
+        self.assertEqual(first.state, 'available')
         self.assertEqual(len(self._mails_for(first)), 1)
 
         first.action_cancel()
@@ -226,18 +264,9 @@ class TestReservation(TransactionCase):
         self.assertEqual(len(mails), 1)
         self.assertEqual(mails.email_to, self.second_member.email)
 
-    def test_cancelling_pending_head_notifies_the_next_one(self):
-        first = self._reserve()
-        second = self._reserve(member=self.second_member)
-        first.action_cancel()
-        self.assertEqual(second.state, 'available')
-        self.assertEqual(len(self._mails_for(second)), 1)
-
     def test_cancelling_a_reservation_does_not_notify_while_on_loan(self):
         first = self._reserve()
         second = self._reserve(member=self.second_member)
-        loan = self._new_loan(member=self.second_member)
-        loan.action_confirm()
 
         first.action_cancel()
         self.assertEqual(second.state, 'pending')
@@ -245,9 +274,7 @@ class TestReservation(TransactionCase):
 
     def test_loan_cancellation_notifies_the_first_reservation(self):
         reservation = self._reserve()
-        loan = self._new_loan(member=self.second_member)
-        loan.action_confirm()
-        loan.action_cancel()
+        self._ongoing_loan().action_cancel()
 
         self.assertEqual(self.book.state, 'available')
         self.assertEqual(reservation.state, 'available')
@@ -271,7 +298,7 @@ class TestReservation(TransactionCase):
     # --- cumplimiento y renovación -----------------------------------------
     def test_fulfill_creates_the_loan_and_borrows_the_book(self):
         reservation = self._reserve()
-        reservation.action_make_available()
+        self._ongoing_loan().action_return()
         reservation.action_fulfill()
 
         loan = reservation.loan_id
@@ -295,7 +322,7 @@ class TestReservation(TransactionCase):
 
     def test_fulfill_links_the_loan_created_by_the_librarian(self):
         reservation = self._reserve()
-        reservation.action_make_available()
+        self._ongoing_loan().action_return()
         loan = self._new_loan()
         loan.action_confirm()
         reservation.action_fulfill()

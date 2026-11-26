@@ -3148,6 +3148,13 @@ msgstr "Solo los socios activos pueden entrar en la lista de espera."
 #. odoo-python
 #: code:addons/library_manager/models/reservation.py:0
 #, python-format
+msgid "A reservation requires an ongoing loan for this book."
+msgstr "La reserva requiere un préstamo en curso para este libro."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
 msgid "This member already has an active reservation for this book."
 msgstr "Este socio ya tiene una reserva activa para este libro."
 

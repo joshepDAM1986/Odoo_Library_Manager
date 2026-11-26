@@ -45,7 +45,8 @@
                     </div>
                     <group>
                         <group string="Reservation">
-                            <field name="book_id" options="{'no_create': True}"/>
+                            <field name="book_id" options="{'no_create': True}"
+                                   domain="[('state', '=', 'borrowed')]"/>
                             <field name="waiting_count"/>
                             <field name="expected_available_date"
                                    widget="library_na_date" placeholder="NA"/>

@@ -144,6 +144,20 @@ class LibraryReservation(models.Model):
                 raise ValidationError(_(
                     "Reservations cannot be created for a lost book."))
 
+    @api.constrains('book_id')
+    def _check_book_has_ongoing_loan(self):
+        """La lista de espera sólo tiene sentido para un libro en préstamo."""
+        for reservation in self:
+            if not reservation.book_id:
+                continue
+            has_ongoing_loan = self.env['library.loan'].search_count([
+                ('book_id', '=', reservation.book_id.id),
+                ('state', '=', 'ongoing'),
+            ], limit=1)
+            if not has_ongoing_loan:
+                raise ValidationError(_(
+                    "A reservation requires an ongoing loan for this book."))
+
     @api.model
     def _notify_first_for_book(self, book):
         """Avisa a la primera reserva pendiente y la deja lista para recoger."""
