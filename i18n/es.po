@@ -707,7 +707,9 @@ msgstr "Nombre para mostrar"
 
 #. module: library_manager
 #: model:ir.model.fields.selection,name:library_manager.selection__library_loan__state__draft
+#: model:ir.model.fields.selection,name:library_manager.selection__library_reservation__state__draft
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_search
 msgid "Draft"
 msgstr "Borrador"
 
@@ -3155,6 +3157,20 @@ msgstr "La reserva requiere un préstamo en curso para este libro."
 #. odoo-python
 #: code:addons/library_manager/models/reservation.py:0
 #, python-format
+msgid "The member currently has this book on loan; use renewal instead of a reservation."
+msgstr "El socio tiene este libro en préstamo; use la renovación en lugar de una reserva."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Only draft reservations can be deleted. Confirm or cancel the reservation instead."
+msgstr "Solo se pueden eliminar reservas en borrador. Confirma o cancela la reserva en su lugar."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
 msgid "This member already has an active reservation for this book."
 msgstr "Este socio ya tiene una reserva activa para este libro."
 
@@ -3236,8 +3252,8 @@ msgstr "Confirmar reserva"
 #. odoo-python
 #: code:addons/library_manager/models/reservation.py:0
 #, python-format
-msgid "Only pending reservations can be confirmed."
-msgstr "Solo las reservas pendientes pueden confirmarse."
+msgid "Only draft reservations can be confirmed."
+msgstr "Solo las reservas en borrador pueden confirmarse."
 
 #. module: library_manager
 #. odoo-python

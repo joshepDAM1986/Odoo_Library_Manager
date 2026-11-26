@@ -34,7 +34,8 @@ class TestReservation(TransactionCase):
             ('state', '=', 'ongoing'),
         ], limit=1)
 
-    def _reserve(self, member=None, book=None, ensure_loan=True, **kwargs):
+    def _reserve(self, member=None, book=None, ensure_loan=True,
+                 confirm=True, **kwargs):
         book = book or self.book
         if ensure_loan and not self._ongoing_loan(book):
             # El libro debe estar prestado: otro socio lo tiene en curso.
@@ -45,7 +46,10 @@ class TestReservation(TransactionCase):
             'reservation_date': self.stamp,
         }
         vals.update(kwargs)
-        return self.Reservation.create(vals)
+        reservation = self.Reservation.create(vals)
+        if confirm and 'state' not in kwargs:
+            reservation.action_confirm()
+        return reservation
 
     def _new_loan(self, book=None, member=None, **kwargs):
         vals = {
@@ -140,11 +144,57 @@ class TestReservation(TransactionCase):
         with self.assertRaises(ValidationError):
             self._reserve(ensure_loan=False)
 
+    def test_borrower_cannot_reserve_their_own_book(self):
+        loan = self._new_loan(member=self.second_member)
+        loan.action_confirm()
+        with self.assertRaises(ValidationError):
+            self._reserve(member=self.second_member)
+        # Otro socio sí puede entrar en la lista de espera y bloquea la
+        # renovación; al cancelar esa reserva, el prestatario puede renovar.
+        reservation = self._reserve()
+        with self.assertRaises(UserError):
+            loan.action_renew()
+        reservation.action_cancel()
+        loan.action_renew()
+        self.assertEqual(loan.renewal_count, 1)
+
     def test_reservation_cannot_be_moved_to_a_book_without_a_loan(self):
         reservation = self._reserve()
         no_loan_book = self.env['library.book'].create({'name': 'No loan book'})
         with self.assertRaises(ValidationError):
             reservation.book_id = no_loan_book
+
+    # --- borrador y borrado --------------------------------------------------
+    def test_new_reservation_starts_as_draft(self):
+        reservation = self._reserve(confirm=False)
+        self.assertEqual(reservation.state, 'draft')
+        self.assertEqual(reservation.queue_position, 0)
+        self.assertEqual(reservation.waiting_count, 0)
+
+    def test_draft_does_not_block_renewal(self):
+        loan = self._new_loan(member=self.holder)
+        loan.action_confirm()
+        self._reserve(confirm=False)
+        loan.action_renew()
+        self.assertEqual(loan.renewal_count, 1)
+
+    def test_draft_reservation_can_be_deleted(self):
+        reservation = self._reserve(confirm=False)
+        reservation.unlink()
+        self.assertFalse(reservation.exists())
+
+    def test_confirmed_reservation_cannot_be_deleted(self):
+        reservation = self._reserve()
+        with self.assertRaises(UserError):
+            reservation.unlink()
+        self.assertTrue(reservation.exists())
+
+    def test_cancelled_reservation_is_kept_as_history(self):
+        reservation = self._reserve()
+        reservation.action_cancel()
+        with self.assertRaises(UserError):
+            reservation.unlink()
+        self.assertTrue(reservation.exists())
 
     def test_reader_cannot_create_reservations(self):
         reader = self._user_in_group(
@@ -192,7 +242,8 @@ class TestReservation(TransactionCase):
 
     # --- vista previa en el formulario -------------------------------------
     def test_form_preview_shows_waiting_count_and_estimated_date(self):
-        loan = self._new_loan(due_date=self.today + timedelta(days=9))
+        loan = self._new_loan(
+            member=self.holder, due_date=self.today + timedelta(days=9))
         loan.action_confirm()
         self._reserve()
 
@@ -282,18 +333,25 @@ class TestReservation(TransactionCase):
         self.assertEqual(len(mails), 1)
 
     # --- confirmación desde el formulario ----------------------------------
-    def test_confirm_keeps_the_reservation_pending_and_logs_it(self):
-        reservation = self._reserve()
+    def test_confirm_moves_the_draft_to_pending_and_logs_it(self):
+        reservation = self._reserve(confirm=False)
+        self.assertEqual(reservation.state, 'draft')
         reservation.action_confirm()
         self.assertEqual(reservation.state, 'pending')
         self.assertIn(
             'confirmed', ' '.join(reservation.message_ids.mapped('body')))
 
-    def test_confirm_requires_a_pending_reservation(self):
+    def test_confirm_requires_a_draft_reservation(self):
         reservation = self._reserve()
-        reservation.action_make_available()
         with self.assertRaises(UserError):
             reservation.action_confirm()
+
+    def test_confirm_rechecks_the_ongoing_loan(self):
+        reservation = self._reserve(confirm=False)
+        self._ongoing_loan().action_return()
+        with self.assertRaises(ValidationError):
+            reservation.action_confirm()
+        self.assertEqual(reservation.state, 'draft')
 
     # --- cumplimiento y renovación -----------------------------------------
     def test_fulfill_creates_the_loan_and_borrows_the_book(self):
@@ -342,7 +400,7 @@ class TestReservation(TransactionCase):
             reservation.action_cancel()
 
     def test_pending_reservation_blocks_renewal(self):
-        loan = self._new_loan()
+        loan = self._new_loan(member=self.holder)
         loan.action_confirm()
         self._reserve()
         with self.assertRaises(UserError):
@@ -350,7 +408,7 @@ class TestReservation(TransactionCase):
         self.assertEqual(loan.renewal_count, 0)
 
     def test_available_reservation_blocks_renewal(self):
-        loan = self._new_loan()
+        loan = self._new_loan(member=self.holder)
         loan.action_confirm()
         reservation = self._reserve()
         reservation.action_make_available()
@@ -358,7 +416,7 @@ class TestReservation(TransactionCase):
             loan.action_renew()
 
     def test_renewal_is_allowed_after_cancelling_the_reservation(self):
-        loan = self._new_loan()
+        loan = self._new_loan(member=self.holder)
         loan.action_confirm()
         reservation = self._reserve()
         reservation.action_cancel()

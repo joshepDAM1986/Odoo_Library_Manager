@@ -26,11 +26,12 @@ class LibraryReservation(models.Model):
         string='Reservation Date', default=fields.Datetime.now,
         required=True, readonly=True, index=True)
     state = fields.Selection([
+        ('draft', 'Draft'),
         ('pending', 'Pending'),
         ('available', 'Available'),
         ('fulfilled', 'Fulfilled'),
         ('cancelled', 'Cancelled'),
-    ], string='Status', default='pending', required=True,
+    ], string='Status', default='draft', required=True,
         tracking=True, index=True)
     notified_at = fields.Datetime(string='Notified At', readonly=True, copy=False)
     loan_id = fields.Many2one(
@@ -57,8 +58,14 @@ class LibraryReservation(models.Model):
 
     def _compute_queue_position(self):
         for reservation in self:
+            # En un formulario sin guardar el estado por defecto es borrador:
+            # mostramos la posición que tendría al confirmarse.
+            is_new = not isinstance(reservation.id, int)
             if (reservation.state not in ACTIVE_RESERVATION_STATES
-                    or not reservation.book_id):
+                    and not (is_new and reservation.state == 'draft')):
+                reservation.queue_position = 0
+                continue
+            if not reservation.book_id:
                 reservation.queue_position = 0
                 continue
             domain = [
@@ -158,6 +165,30 @@ class LibraryReservation(models.Model):
                 raise ValidationError(_(
                     "A reservation requires an ongoing loan for this book."))
 
+    @api.constrains('book_id', 'member_id')
+    def _check_member_is_not_the_borrower(self):
+        """Quien ya tiene el libro en curso debe renovar, no reservar."""
+        for reservation in self:
+            if not reservation.book_id or not reservation.member_id:
+                continue
+            is_borrower = self.env['library.loan'].search_count([
+                ('book_id', '=', reservation.book_id.id),
+                ('member_id', '=', reservation.member_id.id),
+                ('state', '=', 'ongoing'),
+            ], limit=1)
+            if is_borrower:
+                raise ValidationError(_(
+                    "The member currently has this book on loan; "
+                    "use renewal instead of a reservation."))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_draft(self):
+        for reservation in self:
+            if reservation.state != 'draft':
+                raise UserError(_(
+                    "Only draft reservations can be deleted. "
+                    "Confirm or cancel the reservation instead."))
+
     @api.model
     def _notify_first_for_book(self, book):
         """Avisa a la primera reserva pendiente y la deja lista para recoger."""
@@ -192,14 +223,18 @@ class LibraryReservation(models.Model):
         return reservations
 
     def action_confirm(self):
-        """Guarda y confirma la reserva desde el botón del formulario.
+        """Pasa la reserva de borrador a la cola desde el formulario.
 
         Odoo guarda el registro antes de ejecutar un botón de tipo object, así
         que este método sirve de alternativa al icono de guardar por defecto.
         """
         for reservation in self:
-            if reservation.state != 'pending':
-                raise UserError(_("Only pending reservations can be confirmed."))
+            if reservation.state != 'draft':
+                raise UserError(_("Only draft reservations can be confirmed."))
+            # El libro puede haber cambiado mientras el borrador estaba abierto.
+            reservation._check_book_has_ongoing_loan()
+            reservation._check_member_is_not_the_borrower()
+            reservation.state = 'pending'
             reservation.message_post(body=_(
                 "Reservation confirmed by %(user)s.") % {
                     'user': self.env.user.name,
