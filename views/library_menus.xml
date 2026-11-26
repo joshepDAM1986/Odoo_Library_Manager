@@ -39,16 +39,17 @@
         <field name="action" eval="False"/>
     </record>
 
-    <menuitem id="menu_library_loan_list"
-              name="Loans"
-              parent="menu_library_loan"
-              action="action_library_loan"
-              sequence="10"/>
-
+    <!-- El calendario abre el desplegable, antes que la lista y las reservas. -->
     <menuitem id="menu_library_loan_calendar"
               name="Calendar"
               parent="menu_library_loan"
               action="action_library_loan_event_calendar"
+              sequence="10"/>
+
+    <menuitem id="menu_library_loan_list"
+              name="Loans"
+              parent="menu_library_loan"
+              action="action_library_loan"
               sequence="20"/>
 
     <menuitem id="menu_library_reservation"

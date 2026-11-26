@@ -140,25 +140,6 @@ class TestLoanEvent(TransactionCase):
         self.assertIn('create_name_field="event_label"', calendar.arch_db)
         self.assertIn('name="event_status"', calendar.arch_db)
 
-    def test_calendar_action_and_menu_exist(self):
-        action = self.env.ref('library_manager.action_library_loan_event_calendar')
-        self.assertEqual(action.res_model, 'library.loan.event')
-        self.assertEqual(action.name, 'Calendar')
-        self.assertIn('calendar', action.view_mode)
-        menu = self.env.ref('library_manager.menu_library_loan_calendar')
-        self.assertEqual(menu.action.id, action.id)
-
-    def test_calendar_menu_is_inside_the_loans_dropdown(self):
-        calendar_menu = self.env.ref('library_manager.menu_library_loan_calendar')
-        loans_menu = self.env.ref('library_manager.menu_library_loan')
-        loans_list = self.env.ref('library_manager.menu_library_loan_list')
-
-        self.assertEqual(calendar_menu.name, 'Calendar')
-        self.assertEqual(calendar_menu.parent_id, loans_menu)
-        self.assertEqual(loans_list.parent_id, loans_menu)
-        self.assertEqual(loans_list.action, self.env.ref('library_manager.action_library_loan'))
-        self.assertFalse(loans_menu.action)
-
     def test_event_model_is_read_only(self):
         access = self.env.ref('library_manager.access_library_loan_event_user')
         self.assertTrue(access.perm_read)

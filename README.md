@@ -36,7 +36,7 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
 - **Menus** as top-bar tabs: Home, Books, Authors, Members, a *Loans* dropdown (*Loans*, *Calendar* and *Reservations*), Statistics and a Configuration dropdown (Categories and, for librarians, Open Library Refreshes).
 - **Settings screen** (*Settings > Library*): Gemini API key and model, default loan period, days of grace before suspending, days ahead for the due-soon reminder, renewal period and maximum renewals. The key and model keep the same system-parameter names, so existing installations need no migration.
 - **Security**: two groups, *Library: Reader* (read only) and *Library: Librarian* (full access, includes contact management).
-- **Demo data**: 46 authors and 67 books from the supplied Open Library export (all with Open Library IDs; ISBNs where available), plus 54 demo members, all with `@example.com` email addresses so test notices never reach real mailboxes (no demo loans are shipped). It is only loaded in databases created with demo data.
+- **Demo data**: 46 authors and 67 books from the supplied Open Library export (all with Open Library IDs; ISBNs where available), plus 54 demo members, all with `@example.com` email addresses so test notices never reach real mailboxes, and 270 demo loans dated 1 January–26 November 2026 (198 returned, 54 cancelled, 18 ongoing, 9 of them overdue) covering every book and member so the statistics have data. It is only loaded in databases created with demo data.
 
 ## Email notifications
 

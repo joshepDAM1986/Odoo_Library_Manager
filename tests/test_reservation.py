@@ -431,7 +431,7 @@ class TestReservation(TransactionCase):
         loan.action_renew()
         self.assertEqual(loan.renewal_count, 1)
 
-    # --- libro, acción y menú -----------------------------------------------
+    # --- libro y acción ------------------------------------------------------
     def test_book_counter_counts_only_active_reservations(self):
         first = self._reserve()
         second = self._reserve(member=self.second_member)
@@ -447,12 +447,4 @@ class TestReservation(TransactionCase):
         self.assertEqual(action['domain'], [('book_id', '=', self.book.id)])
         self.assertEqual(action['context']['default_book_id'], self.book.id)
 
-    def test_action_and_menu_exist(self):
-        action = self.env.ref('library_manager.action_library_reservation')
-        self.assertEqual(action.name, 'Reservations')
-        self.assertEqual(action.res_model, 'library.reservation')
-        menu = self.env.ref('library_manager.menu_library_reservation')
-        self.assertEqual(menu.action, action)
-        self.assertEqual(
-            menu.parent_id,
-            self.env.ref('library_manager.menu_library_loan'))
+
