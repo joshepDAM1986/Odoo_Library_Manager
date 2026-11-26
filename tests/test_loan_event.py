@@ -42,13 +42,19 @@ class TestLoanEvent(TransactionCase):
         loan = self._new_loan()
         self.assertEqual(set(self._by_type(loan)), {'loan', 'due'})
 
+        # Devuelto antes del vencimiento: el fin previsto desaparece.
         loan.action_confirm()
         loan.action_return()
-        self.assertEqual(
-            set(self._by_type(loan)), {'loan', 'due', 'return'})
+        self.assertEqual(set(self._by_type(loan)), {'loan', 'return'})
+
+        # Devuelto con retraso: el vencimiento se conserva en rojo.
+        late = self._new_loan(due_date=self.today - timedelta(days=2))
+        late.action_confirm()
+        late.action_return()
+        self.assertEqual(set(self._by_type(late)), {'loan', 'due', 'return'})
 
     def test_event_dates_match_the_loan_dates(self):
-        loan = self._new_loan()
+        loan = self._new_loan(due_date=self.today - timedelta(days=2))
         loan.action_confirm()
         loan.action_return()
         events = self._by_type(loan)
@@ -78,15 +84,36 @@ class TestLoanEvent(TransactionCase):
         self.assertTrue(due.is_overdue)
         self.assertEqual(due.color_index, 1)
 
-    def test_returned_due_is_solid_and_the_return_has_its_own_marker(self):
+    def test_early_return_only_marks_the_return_date(self):
         loan = self._new_loan()
+        loan.action_confirm()
+        self.assertEqual(self._by_type(loan)['due'].event_status, 'expected')
+        loan.action_return()
+        events = self._by_type(loan)
+        # El vencimiento ya no se pinta: sólo queda la devolución en verde.
+        self.assertEqual(set(events), {'loan', 'return'})
+        self.assertEqual(events['return'].event_status, 'returned')
+        self.assertEqual(events['return'].color_index, 10)
+
+    def test_late_return_keeps_the_due_marker_in_red(self):
+        loan = self._new_loan(due_date=self.today - timedelta(days=2))
         loan.action_confirm()
         loan.action_return()
         events = self._by_type(loan)
-        self.assertFalse(events['due'].is_hatched)
-        self.assertEqual(events['due'].color_index, 10)
-        self.assertFalse(events['return'].is_hatched)
+        self.assertTrue(events['due'].is_overdue)
+        self.assertEqual(events['due'].event_status, 'overdue')
+        self.assertEqual(events['due'].color_index, 1)
+        self.assertEqual(events['return'].event_status, 'returned')
         self.assertEqual(events['return'].color_index, 10)
+
+    def test_overdue_and_cancelled_event_statuses(self):
+        loan = self._new_loan(due_date=self.today - timedelta(days=2))
+        loan.action_confirm()
+        self.assertEqual(self._by_type(loan)['due'].event_status, 'overdue')
+        cancelled = self._new_loan()
+        cancelled.action_cancel()
+        for event in self._events(cancelled):
+            self.assertEqual(event.event_status, 'muted')
 
     def test_cancelled_loans_use_the_muted_color(self):
         loan = self._new_loan()
@@ -111,6 +138,7 @@ class TestLoanEvent(TransactionCase):
         self.assertNotIn('date_stop=', calendar.arch_db)
         self.assertIn('js_class="library_loan_event_calendar"', calendar.arch_db)
         self.assertIn('create_name_field="event_label"', calendar.arch_db)
+        self.assertIn('name="event_status"', calendar.arch_db)
 
     def test_calendar_action_and_menu_exist(self):
         action = self.env.ref('library_manager.action_library_loan_event_calendar')

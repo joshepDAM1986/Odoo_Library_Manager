@@ -11,7 +11,8 @@
                       delete="false" event_open_popup="true"
                       js_class="library_loan_event_calendar" event_limit="5">
                 <field name="event_label" invisible="1"/>
-                <field name="event_type"/>
+                <field name="event_status"/>
+                <field name="event_type" invisible="1"/>
                 <field name="book_id"/>
                 <field name="member_id"/>
                 <field name="loan_state"/>
@@ -28,7 +29,8 @@
         <field name="arch" type="xml">
             <tree string="Loan Events" create="false" edit="false" delete="false">
                 <field name="event_date"/>
-                <field name="event_type"/>
+                <field name="event_status"/>
+                <field name="event_type" invisible="1"/>
                 <field name="event_label"/>
                 <field name="book_id"/>
                 <field name="member_id"/>
@@ -53,7 +55,8 @@
                     <group>
                         <group>
                             <field name="event_label"/>
-                            <field name="event_type"/>
+                            <field name="event_status"/>
+                            <field name="event_type" invisible="1"/>
                             <field name="event_date"/>
                         </group>
                         <group>
@@ -81,7 +84,7 @@
                         domain="[('event_type', '=', 'loan')]"/>
                 <filter name="filter_due" string="Expected end"
                         domain="[('event_type', '=', 'due')]"/>
-                <filter name="filter_return" string="Actual return"
+                <filter name="filter_return" string="Return date"
                         domain="[('event_type', '=', 'return')]"/>
                 <separator/>
                 <filter name="filter_pending" string="Pending"

@@ -1731,6 +1731,7 @@ msgstr "Solo se pueden devolver préstamos en curso."
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_readers
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_search
 #: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_status__overdue
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_event__is_overdue
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
 #, python-format
@@ -2974,6 +2975,11 @@ msgid "Search Loan Events"
 msgstr "Buscar eventos de préstamos"
 
 #. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan_event__event_status
+msgid "Event status"
+msgstr "Estado del evento"
+
+#. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_event__event_type
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
 msgid "Event type"
@@ -2982,6 +2988,7 @@ msgstr "Tipo de evento"
 #. module: library_manager
 #. odoo-javascript
 #: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_status__start
 #: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__loan
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
 msgid "Loan start"
@@ -2990,18 +2997,11 @@ msgstr "Inicio del préstamo"
 #. module: library_manager
 #. odoo-javascript
 #: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_status__expected
 #: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__due
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
 msgid "Expected end"
 msgstr "Fin previsto"
-
-#. module: library_manager
-#. odoo-javascript
-#: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
-#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__return
-#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
-msgid "Actual return"
-msgstr "Devolución real"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_event__is_hatched
@@ -3031,7 +3031,10 @@ msgstr "No hay eventos en esta fecha."
 #. module: library_manager
 #. odoo-javascript
 #: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
-msgid "Return / completed"
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_status__returned
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_type__return
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
+msgid "Return date"
 msgstr "Devolución"
 
 #. module: library_manager
@@ -3043,5 +3046,6 @@ msgstr "Varios eventos"
 #. module: library_manager
 #. odoo-javascript
 #: code:addons/library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js:0
+#: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_status__muted
 msgid "Cancelled / lost"
 msgstr "Cancelado"

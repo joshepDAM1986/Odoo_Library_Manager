@@ -50,13 +50,7 @@ function eventKind(event) {
         return "start";
     }
     if (event.event_type === "due") {
-        if (event.is_overdue) {
-            return "overdue";
-        }
-        if (event.return_date) {
-            return "completed";
-        }
-        return "pending";
+        return event.is_overdue ? "overdue" : "pending";
     }
     if (event.event_type === "return") {
         return "return";
@@ -81,17 +75,25 @@ function dayKind(kinds) {
     return kinds.size > 1 ? "multiple" : kinds.values().next().value;
 }
 
-function typeLabel(eventType) {
-    if (eventType === "loan") {
-        return _t("Loan start");
+function statusLabel(value) {
+    // searchRead devuelve solo la clave de la selección, no la etiqueta
+    // traducida, así que hay que traducirla aquí. El vencimiento de un préstamo
+    // devuelto a tiempo ya no existe como evento: sólo se ve la devolución.
+    const key = Array.isArray(value) ? value[0] : value;
+    switch (key) {
+        case "start":
+            return _t("Loan start");
+        case "expected":
+            return _t("Expected end");
+        case "overdue":
+            return _t("Overdue");
+        case "returned":
+            return _t("Return date");
+        case "muted":
+            return _t("Cancelled / lost");
+        default:
+            return "";
     }
-    if (eventType === "due") {
-        return _t("Expected end");
-    }
-    if (eventType === "return") {
-        return _t("Actual return");
-    }
-    return "";
 }
 
 class LibraryLoanEventDayDialog extends Component {
@@ -175,6 +177,7 @@ export class LibraryLoanEventCalendarController extends CalendarController {
                 "id",
                 "event_label",
                 "event_type",
+                "event_status",
                 "loan_id",
                 "loan_state",
                 "is_overdue",
@@ -186,7 +189,7 @@ export class LibraryLoanEventCalendarController extends CalendarController {
             .map((event) => ({
                 ...event,
                 label: event.event_label || "",
-                typeLabel: typeLabel(event.event_type),
+                typeLabel: statusLabel(event.event_status),
             }))
             .sort((a, b) => a.event_type.localeCompare(b.event_type));
         this.displayDialog(
@@ -303,7 +306,7 @@ export class LibraryLoanEventRenderer extends CalendarRenderer {
             { label: _t("Loan start"), className: "o_library_day_start" },
             { label: _t("Expected end"), className: "o_library_day_due" },
             { label: _t("Overdue"), className: "o_library_day_overdue" },
-            { label: _t("Return / completed"), className: "o_library_day_return" },
+            { label: _t("Return date"), className: "o_library_day_return" },
             { label: _t("Multiple events"), className: "o_library_day_multiple" },
             { label: _t("Cancelled / lost"), className: "o_library_day_muted" },
         ];
