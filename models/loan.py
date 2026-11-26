@@ -167,11 +167,20 @@ class LibraryLoan(models.Model):
                 'state': 'returned',
                 'return_date': fields.Date.context_today(self),
             })
+            # El libro ya está disponible: avisamos al primero de la cola.
+            self.env['library.reservation']._notify_first_for_book(loan.book_id)
 
     def action_renew(self):
         for loan in self:
             if loan.state != 'ongoing':
                 raise UserError(_("Only ongoing loans can be renewed."))
+            if self.env['library.reservation'].search_count([
+                ('book_id', '=', loan.book_id.id),
+                ('state', 'in', ('pending', 'available')),
+            ], limit=1):
+                raise UserError(_(
+                    "This loan cannot be renewed because there are pending "
+                    "reservations for this book."))
             if loan.member_id.state != 'active':
                 raise UserError(_("The member must be active to renew the loan."))
             max_renewals = max(self._get_int_setting(
@@ -198,9 +207,12 @@ class LibraryLoan(models.Model):
         for loan in self:
             if loan.state not in ('draft', 'ongoing'):
                 raise UserError(_("Only draft or ongoing loans can be cancelled."))
-            # Si estaba en curso, el libro vuelve a estar disponible
+            # Si estaba en curso, el libro vuelve a estar disponible y avisamos
+            # al primero de la cola, igual que en una devolución normal.
             if loan.state == 'ongoing' and loan.book_id.state == 'borrowed':
                 loan.book_id.action_return()
+                self.env['library.reservation']._notify_first_for_book(
+                    loan.book_id)
             loan.state = 'cancelled'
 
     @api.model

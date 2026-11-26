@@ -139,6 +139,17 @@ class LibraryBook(models.Model):
         compute="_compute_loan_count",
     )
 
+    reservation_ids = fields.One2many(
+        "library.reservation",
+        "book_id",
+        string="Reservations",
+    )
+
+    reservation_count = fields.Integer(
+        string="Reservation Count",
+        compute="_compute_reservation_count",
+    )
+
     # Restricciones SQL para garantizar la unicidad y validez de los datos
     _sql_constraints = [
         (
@@ -172,6 +183,17 @@ class LibraryBook(models.Model):
         counts = {book.id: count for book, count in data}
         for book in self:
             book.loan_count = counts.get(book.id, 0)
+
+    @api.depends("reservation_ids.state")
+    def _compute_reservation_count(self):
+        data = self.env["library.reservation"]._read_group(
+            [("book_id", "in", self.ids),
+             ("state", "in", ("pending", "available"))],
+            ["book_id"], ["__count"]
+        )
+        counts = {book.id: count for book, count in data}
+        for book in self:
+            book.reservation_count = counts.get(book.id, 0)
 
     # Restricciones de validación para garantizar la coherencia de los datos
     @api.constrains("publication_year")
@@ -239,6 +261,11 @@ class LibraryBook(models.Model):
 
         self.write({"state": "lost"})
 
+        # El libro ya no va a estar disponible: se avisa a todos los que
+        # estaban esperando y sus reservas pasan a canceladas.
+        for book in self:
+            self.env["library.reservation"]._cancel_waiting_for_lost_book(book)
+
     def action_recover(self):
         if any(
             book.state != "lost"
@@ -258,6 +285,22 @@ class LibraryBook(models.Model):
             "name": _("Loans"),
             "type": "ir.actions.act_window",
             "res_model": "library.loan",
+            "view_mode": "tree,form",
+            "domain": [
+                ("book_id", "=", self.id)
+            ],
+            "context": {
+                "default_book_id": self.id
+            },
+        }
+
+    def action_view_reservations(self):
+        self.ensure_one()
+
+        return {
+            "name": _("Reservations"),
+            "type": "ir.actions.act_window",
+            "res_model": "library.reservation",
             "view_mode": "tree,form",
             "domain": [
                 ("book_id", "=", self.id)

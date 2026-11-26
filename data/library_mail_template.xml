@@ -83,4 +83,48 @@
         </field>
         <field name="auto_delete" eval="False"/>
     </record>
+
+    <record id="mail_template_library_reservation_available" model="mail.template">
+        <field name="name">Library: Reservation available notice</field>
+        <field name="model_id" ref="model_library_reservation"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
+        <field name="subject">Reserved book available - {{ object.book_id.name }}</field>
+        <field name="email_to">{{ object.member_id.email }}</field>
+        <field name="lang">{{ object.member_id.lang }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello <t t-out="object.member_id.name or ''"/>,</p>
+                <p>The book you reserved is now available for collection:</p>
+                <ul>
+                    <li><strong>Book:</strong> <t t-out="object.book_id.name"/></li>
+                    <li><strong>Reservation:</strong> <t t-out="object.reservation_label"/></li>
+                </ul>
+                <p>Please contact the library to arrange the loan. Your reservation stays available until it is fulfilled or cancelled.</p>
+                <p>Thank you,<br/>The Library</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+    <record id="mail_template_library_reservation_lost" model="mail.template">
+        <field name="name">Library: Reservation cancelled (book lost) notice</field>
+        <field name="model_id" ref="model_library_reservation"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
+        <field name="subject">Reservation cancelled - book lost: {{ object.book_id.name }}</field>
+        <field name="email_to">{{ object.member_id.email }}</field>
+        <field name="lang">{{ object.member_id.lang }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello <t t-out="object.member_id.name or ''"/>,</p>
+                <p>We are sorry: the book you reserved has been marked as lost, so your reservation has been cancelled:</p>
+                <ul>
+                    <li><strong>Book:</strong> <t t-out="object.book_id.name"/></li>
+                    <li><strong>Reservation:</strong> <t t-out="object.reservation_label"/></li>
+                </ul>
+                <p>You do not need to do anything. Please contact the library if you have any questions.</p>
+                <p>Thank you,<br/>The Library</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
 </odoo>

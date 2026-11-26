@@ -51,6 +51,12 @@
               action="action_library_loan_event_calendar"
               sequence="20"/>
 
+    <menuitem id="menu_library_reservation"
+              name="Reservations"
+              parent="menu_library_loan"
+              action="action_library_reservation"
+              sequence="30"/>
+
     <!-- ===== Estadisticas ===== -->
     <menuitem id="menu_library_reports"
               name="Statistics"

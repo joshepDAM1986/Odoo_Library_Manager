@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Muestra el destinatario en la lista de Correos (Ajustes / Técnico). -->
+    <record id="view_mail_tree_recipient" model="ir.ui.view">
+        <field name="name">mail.mail.tree.recipient</field>
+        <field name="model">mail.mail</field>
+        <field name="inherit_id" ref="mail.view_mail_tree"/>
+        <field name="arch" type="xml">
+            <field name="subject" position="after">
+                <field name="email_to" string="To"/>
+            </field>
+        </field>
+    </record>
+</odoo>

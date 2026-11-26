@@ -3049,3 +3049,267 @@ msgstr "Varios eventos"
 #: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__event_status__muted
 msgid "Cancelled / lost"
 msgstr "Cancelado"
+
+#. module: library_manager
+#: model:ir.model,name:library_manager.model_library_reservation
+msgid "Library Reservation"
+msgstr "Reserva de biblioteca"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/book.py:0
+#: model:ir.actions.act_window,name:library_manager.action_library_reservation
+#: model:ir.model.fields,field_description:library_manager.field_library_book__reservation_ids
+#: model:ir.ui.menu,name:library_manager.menu_library_reservation
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_tree
+#, python-format
+msgid "Reservations"
+msgstr "Reservas"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__reservation_date
+msgid "Reservation Date"
+msgstr "Fecha de reserva"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__notified_at
+msgid "Notified At"
+msgstr "Notificado el"
+
+#. module: library_manager
+#: model:ir.model.fields.selection,name:library_manager.selection__library_reservation__state__fulfilled
+msgid "Fulfilled"
+msgstr "Cumplida"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__queue_position
+msgid "Queue Position"
+msgstr "Posición en la cola"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__reservation_label
+msgid "Reservation Label"
+msgstr "Etiqueta de reserva"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_book__reservation_count
+msgid "Reservation Count"
+msgstr "Número de reservas"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_form
+msgid "Reservation"
+msgstr "Reserva"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_form
+msgid "New Reservation"
+msgstr "Nueva reserva"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_form
+msgid "Follow-up"
+msgstr "Seguimiento"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_form
+msgid "Fulfill Reservation"
+msgstr "Cumplir reserva"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_form
+msgid "Cancel Reservation"
+msgstr "Cancelar reserva"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_mail_tree_recipient
+msgid "To"
+msgstr "Para"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_search
+msgid "Search Reservations"
+msgstr "Buscar reservas"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_search
+msgid "Closed"
+msgstr "Cerradas"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Only active members can be put on a waiting list."
+msgstr "Solo los socios activos pueden entrar en la lista de espera."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "This member already has an active reservation for this book."
+msgstr "Este socio ya tiene una reserva activa para este libro."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Only available reservations can be fulfilled."
+msgstr "Solo las reservas disponibles pueden cumplirse."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Only pending or available reservations can be cancelled."
+msgstr "Solo las reservas pendientes o disponibles pueden cancelarse."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Book %(book)s is available for %(member)s."
+msgstr "El libro %(book)s está disponible para %(member)s."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+#, python-format
+msgid ""
+"This loan cannot be renewed because there are pending reservations for this "
+"book."
+msgstr ""
+"Este préstamo no se puede renovar porque hay reservas pendientes para este "
+"libro."
+
+#. module: library_manager
+#: model:mail.template,name:library_manager.mail_template_library_reservation_available
+msgid "Library: Reservation available notice"
+msgstr "Biblioteca: aviso de reserva disponible"
+
+#. module: library_manager
+#: model:mail.template,subject:library_manager.mail_template_library_reservation_available
+msgid "Reserved book available - {{ object.book_id.name }}"
+msgstr "Libro reservado disponible - {{ object.book_id.name }}"
+
+#. module: library_manager
+#: model:mail.template,body_html:library_manager.mail_template_library_reservation_available
+msgid ""
+"<div>\n"
+"                <p>Hello <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>The book you reserved is now available for collection:</p>\n"
+"                <ul>\n"
+"                    <li><strong>Book:</strong> <t t-out=\"object.book_id.name\"></t></li>\n"
+"                    <li><strong>Reservation:</strong> <t t-out=\"object.reservation_label\"></t></li>\n"
+"                </ul>\n"
+"                <p>Please contact the library to arrange the loan. Your reservation stays available until it is fulfilled or cancelled.</p>\n"
+"                <p>Thank you,<br>The Library</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"                <p>Hola <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>El libro que reservaste ya está disponible para recoger:</p>\n"
+"                <ul>\n"
+"                    <li><strong>Libro:</strong> <t t-out=\"object.book_id.name\"></t></li>\n"
+"                    <li><strong>Reserva:</strong> <t t-out=\"object.reservation_label\"></t></li>\n"
+"                </ul>\n"
+"                <p>Contacta con la biblioteca para organizar el préstamo. Tu reserva seguirá disponible hasta que se cumpla o se cancele.</p>\n"
+"                <p>Gracias,<br>La Biblioteca</p>\n"
+"            </div>\n"
+"        "
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_form
+msgid "Confirm Reservation"
+msgstr "Confirmar reserva"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Only pending reservations can be confirmed."
+msgstr "Solo las reservas pendientes pueden confirmarse."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Reservation confirmed by %(user)s."
+msgstr "Reserva confirmada por %(user)s."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Loan created from reservation %(reservation)s."
+msgstr "Préstamo creado desde la reserva %(reservation)s."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Reservation fulfilled by %(user)s: loan %(loan)s."
+msgstr "Reserva cumplida por %(user)s: préstamo %(loan)s."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__waiting_count
+msgid "People Waiting"
+msgstr "Personas en espera"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__expected_available_date
+msgid "Estimated Available"
+msgstr "Disponibilidad estimada"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Reservations cannot be created for a lost book."
+msgstr "No se pueden crear reservas para un libro perdido."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/reservation.py:0
+#, python-format
+msgid "Reservation cancelled: book %(book)s was marked as lost."
+msgstr "Reserva cancelada: el libro %(book)s se marcó como perdido."
+
+#. module: library_manager
+#: model:mail.template,name:library_manager.mail_template_library_reservation_lost
+msgid "Library: Reservation cancelled (book lost) notice"
+msgstr "Biblioteca: aviso de reserva cancelada (libro perdido)"
+
+#. module: library_manager
+#: model:mail.template,subject:library_manager.mail_template_library_reservation_lost
+msgid "Reservation cancelled - book lost: {{ object.book_id.name }}"
+msgstr "Reserva cancelada - libro perdido: {{ object.book_id.name }}"
+
+#. module: library_manager
+#: model:mail.template,body_html:library_manager.mail_template_library_reservation_lost
+msgid ""
+"<div>\n"
+"                <p>Hello <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>We are sorry: the book you reserved has been marked as lost, so your reservation has been cancelled:</p>\n"
+"                <ul>\n"
+"                    <li><strong>Book:</strong> <t t-out=\"object.book_id.name\"></t></li>\n"
+"                    <li><strong>Reservation:</strong> <t t-out=\"object.reservation_label\"></t></li>\n"
+"                </ul>\n"
+"                <p>You do not need to do anything. Please contact the library if you have any questions.</p>\n"
+"                <p>Thank you,<br>The Library</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"                <p>Hola <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>Lo sentimos: el libro que reservaste se ha marcado como perdido, por lo que tu reserva ha sido cancelada:</p>\n"
+"                <ul>\n"
+"                    <li><strong>Libro:</strong> <t t-out=\"object.book_id.name\"></t></li>\n"
+"                    <li><strong>Reserva:</strong> <t t-out=\"object.reservation_label\"></t></li>\n"
+"                </ul>\n"
+"                <p>No tienes que hacer nada. Contacta con la biblioteca si tienes alguna pregunta.</p>\n"
+"                <p>Gracias,<br>La Biblioteca</p>\n"
+"            </div>\n"
+"        "

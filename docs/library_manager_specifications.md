@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Module** | `library_manager` |
-| **Version described** | 17.0.2.38.0 |
+| **Version described** | 17.0.2.43.0 |
 | **Platform** | Odoo 17.0 (Community), PostgreSQL |
 | **Dependencies** | `base`, `mail`; Python library `requests` |
 | **License** | LGPL-3 |
@@ -22,7 +22,7 @@ Every requirement has an identifier (`RF-…` functional, `RNF-…` non-function
 4. [Books](#4-books)
 5. [Authors and categories](#5-authors-and-categories)
 6. [Members and contacts](#6-members-and-contacts)
-7. [Loans](#7-loans)
+7. [Loans](#7-loans), including [reservations](#74-reservations)
 8. [Scheduled jobs](#8-scheduled-jobs)
 9. [AI category suggestion](#9-ai-category-suggestion)
 10. [Home dashboard](#10-home-dashboard)
@@ -45,8 +45,9 @@ Manage a small library from Odoo: catalogue of books, authors, categories, membe
 - A catalogue with one record per book (each record is one lendable copy).
 - The full loan cycle: draft, ongoing, returned, cancelled, lost.
 - Members linked to Odoo contacts (`res.partner`).
-- Email notices (due soon, overdue, suspension and reactivation) and automatic suspension for late returns.
+- Email notices (due soon, overdue, suspension, reactivation and reservation available) and automatic suspension for late returns.
 - Loan renewals with a configurable period and maximum.
+- A per-book reservation queue (waiting list) that notifies the first member when a book is returned and blocks renewals while someone is waiting.
 - A bar-free loan calendar that paints the day cell itself: blue loan start, solid orange expected end while pending, red overdue or missed deadline, green return date, purple for days with several event categories; a legend explains the palette and the side calendar uses the same colours.
 - Statistics, a home dashboard and a PDF report per author.
 - Optional category suggestion through the Google Gemini API.
@@ -54,7 +55,7 @@ Manage a small library from Odoo: catalogue of books, authors, categories, membe
 
 **Out of scope** (not implemented)
 
-- Several copies of the same title, reservations and waiting lists.
+- Several lendable copies of the same title (a `library.book` record is one copy, so each queue belongs to one book).
 - Fines, payments or any accounting integration.
 - A limit on simultaneous loans per member.
 - Multi-company and record rules (`ir.rule`).
@@ -69,13 +70,14 @@ There are two security groups. The **Library** menu is only visible to users who
 | Library: Reader | `group_library_user` | Read-only. |
 | Library: Librarian | `group_library_manager` | Full control. Includes the reader group and contact management (`base.group_partner_manager`). |
 
-- **RF-SEG-01** The reader has read-only access to books, authors, categories, members, loans and statistics.
+- **RF-SEG-01** The reader has read-only access to books, authors, categories, members, loans, reservations and statistics.
 - **RF-SEG-02** The librarian can read, create, modify and delete books, authors, categories, members and loans.
 - **RF-SEG-03** Statistics (`library.loan.report`) are read-only for everyone, including the librarian.
 - **RF-SEG-04** The administrator (`base.user_admin`) and the superuser (`base.user_root`) are librarians when the module is installed.
 - **RF-SEG-05** The library fields added to the contact (memberships and their counter) are only visible to users in the reader group or higher.
 - **RF-SEG-06** The *Mark as Lost*, *Recover* and *Suggest Categories (AI)* buttons on the book are only shown to librarians.
 - **RF-SEG-07** The Open Library refresh queue (`library.metadata.refresh`) is read-only and only visible to librarians, and so is its menu entry *Open Library Refreshes*. Jobs are created by the *Queue Open Library Refresh* actions, which check on the server that the user is a librarian before creating them with elevated rights.
+- **RF-SEG-08** Reservations are read-only for readers; only librarians can create, cancel or fulfil them. The *Fulfill* and *Cancel* buttons are hidden from readers.
 
 ## 3. Data model
 
@@ -85,6 +87,8 @@ erDiagram
     BOOK }o--o{ CATEGORY : classifies
     BOOK ||--o{ LOAN : "is lent in"
     MEMBER ||--o{ LOAN : requests
+    BOOK ||--o{ RESERVATION : "has a queue of"
+    MEMBER ||--o{ RESERVATION : reserves
     PARTNER ||--o{ MEMBER : "is a member as"
 ```
 
@@ -95,6 +99,7 @@ erDiagram
 | Category | `library.category` | Name and description; displayed as an uncoloured tag. |
 | Member | `library.member` | Delegation inheritance (`_inherits`) from `res.partner`. With chatter. |
 | Loan | `library.loan` | With chatter. Ordered by loan date, newest first. |
+| Reservation | `library.reservation` | With chatter. Waiting list of one book, ordered by reservation date and id (FIFO). |
 | Statistics | `library.loan.report` | Read-only SQL view (`_auto = False`). |
 | Refresh job | `library.metadata.refresh` | Queue of Open Library refreshes. Each job targets exactly one book or one author. Newest first. No chatter. |
 | Contact | `res.partner` | Extended with the library memberships. |
@@ -104,7 +109,7 @@ Books, authors and members also store a computed *Initial* (`name_initial`): the
 **Referential integrity** (`ondelete='restrict'`):
 
 - **RF-DAT-01** An author who has books cannot be deleted.
-- **RF-DAT-02** A book or a member who has loans cannot be deleted.
+- **RF-DAT-02** A book or a member who has loans cannot be deleted. The same applies when it has reservations (also `ondelete='restrict'`).
 - **RF-DAT-03** A contact who is a member cannot be deleted.
 - **RF-DAT-04** Deleting a book or an author also deletes its refresh jobs (`ondelete='cascade'`).
 
@@ -120,6 +125,7 @@ Title (not enforced as required, so that a new book can be started from an ISBN 
 - **RF-LIB-04** The publication year cannot be later than the current year. There is no lower limit, so ancient works can be catalogued (autofill, however, ignores years before 1000).
 - **RF-LIB-05** Changes of author and status are recorded in the chatter.
 - **RF-LIB-06** The book shows how many loans it has had and lets you open them.
+- **RF-LIB-12** The book also shows a *Reservations* smart button with the number of active (`pending` or `available`) reservations, which opens that book's queue.
 
 ### 4.2 Statuses
 
@@ -139,7 +145,8 @@ stateDiagram-v2
 - **RF-LIB-10** When a borrowed book is marked as lost:
   1. its ongoing loan becomes `lost`;
   2. the member who had it is suspended, with the reason noted in their chatter (see RF-SOC-07);
-  3. the book becomes `lost`.
+  3. every active reservation for the book is cancelled and each waiter with an email gets a cancellation notice (RF-RES-10);
+  4. the book becomes `lost`.
 - **RF-LIB-11** *Recover* only applies to lost books and leaves them `available`. It does **not** reopen the lost loan **nor** reactivate the member: the book may have been replaced with another copy, and that does not exempt the member.
 
 ### 4.3 Views
@@ -246,9 +253,9 @@ stateDiagram-v2
 | Action | Starting status | Conditions | Effect |
 |---|---|---|---|
 | **Confirm** | `draft` | The member is `active` and the book `available`. | Book → `borrowed`; loan → `ongoing`. |
-| **Return** | `ongoing` | — | Book → `available`; loan → `returned`; return date = today. |
-| **Renew** | `ongoing` | The member is `active` and the loan has not reached the maximum number of renewals. | Due date extended by the configured period; `renewal_count` + 1; both email notices re-armed; chatter message. |
-| **Cancel** | `draft` or `ongoing` | — | If it was ongoing and the book is still `borrowed`, the book → `available`. Loan → `cancelled`. |
+| **Return** | `ongoing` | — | Book → `available`; loan → `returned`; return date = today; the first `pending` reservation (if any) is notified and becomes `available` (section 7.4). |
+| **Renew** | `ongoing` | The member is `active`, the loan has not reached the maximum number of renewals and nobody is waiting for the book. | Due date extended by the configured period; `renewal_count` + 1; both email notices re-armed; chatter message. |
+| **Cancel** | `draft` or `ongoing` | — | If it was ongoing and the book is still `borrowed`, the book → `available` and the first pending reservation is notified (section 7.4). Loan → `cancelled`. |
 | *(automatic)* | `ongoing` | The book is marked as lost. | Loan → `lost`; member suspended. |
 
 - **RF-PRE-08** Any action launched from a status where it is not allowed is rejected with an error message, without changing anything.
@@ -258,6 +265,7 @@ stateDiagram-v2
 - **RF-PRE-14** *Renew* extends the due date by the configured renewal period (7 days by default, section 8.4). If the loan is already late, the period is counted from today, not from the old due date.
 - **RF-PRE-15** A loan can be renewed at most the configured number of times (2 by default). The member must be `active`; a suspended member cannot renew. Each renewal is logged in the chatter.
 - **RF-PRE-16** Renewing clears both notice timestamps because the due date changes, so the due-soon reminder and the overdue notice can be sent again for the new deadline.
+- **RF-PRE-18** *Renew* is rejected while the book has any `pending` or `available` reservation (section 7.4). The guard runs before the due date is extended, so a rejected renewal changes nothing.
 - **RF-PRE-17** The *Calendar* action/menu (a child of the *Loans* dropdown) and the dashboard loan cards open a read-only calendar built from `library.loan.event`, a SQL view with one row per relevant date: `loan_date` (start), `due_date` (expected end, only while pending or when it was missed) and `return_date` (return, only when it exists). There is no `date_stop` and every event is a FullCalendar **background** event, so no bars and no chips are drawn: the day cell itself is coloured. Colour encodes the event type (blue start, solid orange pending end (flagged by `is_hatched`), red missed end, green return, grey cancelled/lost). A due date is omitted once the book is returned on or before the deadline, so the only green marker is the return date itself (`Devolución`); a late return keeps the due date in red as evidence of the delay and adds the green return date. When a date holds events of different categories the cell is painted purple (*multiple events*) instead of choosing a priority. A legend above the calendar maps each colour to its meaning. The calendar opens in month view; clicking a coloured day opens a dialog listing that day's events (status and *book (member)* label); the whole event row is a button that opens the original loan. A computed `event_status` field supplies the displayed status: *Loan start*, *Expected end*, *Overdue*, *Return date* (`Devolución`) and *Cancelled / lost*. The custom `js_class` controller also passes `dayCellClass` to the side `DatePicker`, tinting every event day with the same palette. The old bar calendar of `library.loan` is kept inactive and the *Loans* action no longer offers it.
 
 ### 7.3 Overdue
@@ -273,6 +281,44 @@ A loan is **overdue** when it is `ongoing` and its due date is **before** today.
   | any other | 0 |
 
 - **RF-PRE-13** The form shows a warning on overdue loans and an alert on lost ones. The list highlights overdue loans and offers one filter per status (*Draft*, *Ongoing*, *Returned*, *Cancelled*, *Lost*) plus *Overdue*.
+
+### 7.4 Reservations
+
+Each `library.book` record has its own waiting list (`library.reservation`), because one record is one lendable copy. The queue is ordered by reservation date and then by id, so the oldest reservation is first.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: librarian creates it
+    pending --> available: the book is returned (first in queue)
+    pending --> cancelled: Cancel
+    available --> fulfilled: Fulfill (creates the loan)
+    available --> cancelled: Cancel
+    fulfilled --> [*]
+    cancelled --> [*]
+```
+
+| Field | Meaning |
+|---|---|
+| `book_id`, `member_id` | Book and member waiting, both required and protected from deletion. |
+| `reservation_date` | When the reservation was created; defaults to now and is read-only. |
+| `state` | `pending`, `available`, `fulfilled` or `cancelled`. |
+| `notified_at` | When the *available* notice was queued; prevents duplicate notices for the same reservation. |
+| `loan_id` | Loan created (or reused) when the reservation is fulfilled. |
+| `reservation_label`, `queue_position` | Computed *book (member)* label and 1-based position in the active queue (0 outside it). On an unsaved form the position is also computed, counting the new reservation as the last one. |
+| `waiting_count`, `expected_available_date` | Computed preview shown as soon as the book is chosen: people already waiting for that book (excluding this reservation) and estimated return date (the latest ongoing loan's due date, or today when the book is available; false for a lost book). |
+
+- **RF-RES-01** Only librarians create reservations; readers see them read-only. Active members only, and a member cannot have two active reservations for the same book. The same member may wait for different books.
+- **RF-RES-02** Active states are `pending` and `available`. Both occupy a queue position and block renewals; `fulfilled` and `cancelled` are final and leave the queue.
+- **RF-RES-03** Whenever the book becomes available (loan return, loan cancellation) or the reservation at the head of the queue is cancelled, only the first `pending` reservation of that book is notified by email and moves to `available`; the rest stay `pending` and keep their order. If the first reservation is already `available`, no second notice is queued. A cancellation while the book is borrowed does not notify anybody: the notice waits for the return.
+- **RF-RES-04** The notice uses the `mail_template_library_reservation_available` template, is sent as the admin user (never *OdooBot*), and is queued with `force_send=False`: Odoo's *Mail: Email Queue Manager* delivers it. If the member has no email, the state still changes but no mail is queued.
+- **RF-RES-05** Returning a book does **not** create a loan automatically: it only notifies the first member. When the librarian presses *Fulfill*, the module creates the loan for the reserved book and member (loan date = today, due date from the configured loan period), confirms it with the standard loan flow (active member, book `available` → `borrowed`, automatic reference) and sets the reservation to `fulfilled` with `loan_id` linked. If an ongoing loan for that book and member already exists, it is reused instead of creating another one. Fulfilling a non-`available` reservation is rejected.
+- **RF-RES-06** *Cancel* is allowed only from `pending` or `available`; cancelling frees the renewal block and moves later reservations up in the queue. If the book is available, the new head is notified and becomes `available` immediately (RF-RES-03).
+- **RF-RES-07** Changes of book, member and state are recorded in the chatter; the book's *Reservations* smart button and the *Reservations* menu (under *Loans*) open the list with book/member/status filters and grouping.
+- **RF-RES-08** No new cron is needed: the notice is queued synchronously in the return action.
+- **RF-RES-09** The *Confirm Reservation* button appears next to *Cancel Reservation* for `pending` reservations. Odoo saves the form before running the button method, so the button replaces the default save icon and logs the confirmation in the chatter. It is rejected outside `pending`.
+- **RF-RES-10** Marking a book as lost cancels all its `pending` and `available` reservations and queues one notice per waiter with an email address (`mail_template_library_reservation_lost`, admin sender, `force_send=False`); the reason is logged in each reservation's chatter. A lost book cannot be reserved afterwards. Recovering the book does not restore the cancelled reservations.
+- **RF-RES-11** Before saving a reservation, selecting a book shows how many other people are waiting and the estimated availability date, taken from the due date of that book's ongoing loan (or today if it is already available). These are computed read-only fields, so they refresh whenever the book changes. The date uses the `library_na_date` widget, so a lost book (no estimated date) displays `NA` instead of a blank cell.
+- **RF-RES-12** An inherited view of `mail.view_mail_tree` adds a **To** column (`email_to`) to Settings > Technical > Emails, so the recipient address is visible without opening each message.
 
 ## 8. Scheduled jobs
 
@@ -406,8 +452,8 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 
 - **RNF-01 Compatibility.** Odoo 17.0. View syntax is that of this version (`<tree>`, `invisible="…"` without `attrs`); operation on other versions is not guaranteed.
 - **RNF-02 Language.** Source texts are in English and translatable. A Spanish translation is included (`i18n/es.po`).
-- **RNF-03 Testing.** The module includes automated tests (`TransactionCase`) covering books, name initials, members, contacts, loans (including due-soon notices, renewals and the old calendar removal), loan calendar events (one row per date, early returns dropping the due marker, late returns keeping it red, distinct colours for pending/overdue/return, the *Calendar* label, its placement under *Loans*, and the read-only action), settings, statistics, the Gemini integration and the Open Library ISBN lookup (both external APIs mocked). They do **not** yet cover authors beyond the print button, lookups by work or edition ID and the other Open Library helpers (category creation from subjects, author matching by key or alias, author autofill and photo/date parsing), the refresh queue, the OWL dashboard or the PDF layout (see Appendix A). Every behaviour change must come with its tests, and the suite must finish with `0 failed, 0 error(s)`.
-- **RNF-04 Migrations.** The migration scripts were removed and the module has no `migrations/` directory, so versions 17.0.2.21.0 and later (the current one is 17.0.2.38.0) ship none either. Future data changes between versions should go in `migrations/<version>/` scripts. History of the removed scripts, which ends at 17.0.2.20.0: Version 17.0.2.1.0 moves the ongoing loans of books that were already marked as lost to `lost`. Version 17.0.2.2.0 adds the settings screen; it needs no data migration because it reuses the existing parameter keys. Version 17.0.2.3.0 adds ISBN autofill; version 17.0.2.4.0 adds the author key; version 17.0.2.5.0 adds author-form autofill; version 17.0.2.6.0 adapts book lookup to ISBN or Open Library ID; version 17.0.2.7.0 adds background bulk refreshes; version 17.0.2.8.0 adds member DNI/NIF uniqueness; version 17.0.2.9.0 adds ISBN autofill from an edition ID; version 17.0.2.10.0 fills empty DNI values on existing demo members; version 17.0.2.11.0 adds ISBN retrieval from an edition ID; version 17.0.2.12.0 adds overwrite rules and chatter logs; version 17.0.2.13.0 combines ISBN and Open Library ID lookup; version 17.0.2.14.0 creates missing library categories for Open Library subjects during autofill; version 17.0.2.15.0 removes category colors; version 17.0.2.16.0 adds estimated processing times to refresh jobs; version 17.0.2.17.0 adds author photos from Open Library and a kanban view; version 17.0.2.18.0 imports additional author and edition metadata; version 17.0.2.19.0 commits refresh progress per job and requeues stale jobs; version 17.0.2.20.0 refreshes the dashboard and catalogue visual style.
+- **RNF-03 Testing.** The module includes automated tests (`TransactionCase`) covering books, name initials, members, contacts, loans (including due-soon notices, renewals and the old calendar removal), loan calendar events (one row per date, early returns dropping the due marker, late returns keeping it red, distinct colours for pending/overdue/return, the *Calendar* label, its placement under *Loans*, and the read-only action), reservations (FIFO order, return/cancellation/lost-book notices, confirm button, form preview, loan creation on fulfil, renewal block and reader permissions), settings, statistics, the Gemini integration and the Open Library ISBN lookup (both external APIs mocked). They do **not** yet cover authors beyond the print button, lookups by work or edition ID and the other Open Library helpers (category creation from subjects, author matching by key or alias, author autofill and photo/date parsing), the refresh queue, the OWL dashboard or the PDF layout (see Appendix A). Every behaviour change must come with its tests, and the suite must finish with `0 failed, 0 error(s)`.
+- **RNF-04 Migrations.** The migration scripts were removed and the module has no `migrations/` directory, so versions 17.0.2.21.0 and later (the current one is 17.0.2.43.0) ship none either. Future data changes between versions should go in `migrations/<version>/` scripts. History of the removed scripts, which ends at 17.0.2.20.0: Version 17.0.2.1.0 moves the ongoing loans of books that were already marked as lost to `lost`. Version 17.0.2.2.0 adds the settings screen; it needs no data migration because it reuses the existing parameter keys. Version 17.0.2.3.0 adds ISBN autofill; version 17.0.2.4.0 adds the author key; version 17.0.2.5.0 adds author-form autofill; version 17.0.2.6.0 adapts book lookup to ISBN or Open Library ID; version 17.0.2.7.0 adds background bulk refreshes; version 17.0.2.8.0 adds member DNI/NIF uniqueness; version 17.0.2.9.0 adds ISBN autofill from an edition ID; version 17.0.2.10.0 fills empty DNI values on existing demo members; version 17.0.2.11.0 adds ISBN retrieval from an edition ID; version 17.0.2.12.0 adds overwrite rules and chatter logs; version 17.0.2.13.0 combines ISBN and Open Library ID lookup; version 17.0.2.14.0 creates missing library categories for Open Library subjects during autofill; version 17.0.2.15.0 removes category colors; version 17.0.2.16.0 adds estimated processing times to refresh jobs; version 17.0.2.17.0 adds author photos from Open Library and a kanban view; version 17.0.2.18.0 imports additional author and edition metadata; version 17.0.2.19.0 commits refresh progress per job and requeues stale jobs; version 17.0.2.20.0 refreshes the dashboard and catalogue visual style.
 - **RNF-05 Demo data.** 46 authors and 67 books from the supplied Open Library export (Open Library IDs for all, ISBNs where available) and 53 demo members. No demo loans are shipped. Loaded only in databases created with demo data.
 - **RNF-06 Secrets.** Neither the Gemini key nor `odoo.conf` is stored in the repository.
 - **RNF-07 Performance.** Counters (loans per book and per member, books per author, memberships per contact) are computed with one grouped query per batch, not one query per record.
@@ -417,7 +463,7 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 
 Current behaviours worth knowing about. They are not requirements: they are open points that a future version may change.
 
-1. **A draft does not reserve the book.** Several draft loans can exist for the same book; only the first one to be confirmed will succeed and the rest will fail on confirmation.
+1. **A draft loan does not reserve the book.** Several draft loans can exist for the same book; only the first one to be confirmed will succeed and the rest will fail on confirmation. To wait for a book, use an explicit *Reservation*; the loan is created when the librarian presses *Fulfill*, not when the book returns (RF-RES-05).
 2. **A contact can end up with more than one member record.** The *Create library member* action prevents it, but there is no database constraint that stops it by other means.
 3. **“Today” is not the same everywhere.** The home dashboard computes overdue loans with the browser's date, the server with the user's time zone and the statistics with the database date. Near midnight they can differ by a day.
 4. **Suspensions do not expire by themselves.** The grace period delays the suspension, but once a member is suspended only a librarian can reactivate them.
@@ -446,6 +492,7 @@ Planned lines of evolution (see the README *Roadmap*): temporary suspensions, re
 | **Open Library ID** | Identifier of a work (`OL…W`), an edition (`OL…M`) or an author (`OL…A`) in Open Library. |
 | **Refresh job** | A queued request (`library.metadata.refresh`) to refresh one book or author from Open Library in the background. |
 | **Initial** | First letter of a title or name (`A`–`Z`, or `#`), used by the side filter panel. |
+| **Reservation** | A waiting-list entry (`library.reservation`) for one book and one member. |
 
 ---
 
@@ -455,21 +502,23 @@ Where each group of requirements lives, so a change can start from the right fil
 
 | Area (IDs) | Business logic | Views / data | Tests |
 |---|---|---|---|
-| **Security** (`RF-SEG`) | `security/library_security.xml` (groups, default users), `security/ir.model.access.csv` (access rights). Group checks in `models/res_partner.py` (field `groups=`) and `models/book.py` (`action_suggest_categories`, `_check_isbn_access`) and `models/author.py` (`action_fill_from_openlibrary`, `action_queue_openlibrary_refresh`). The queue model only has a read-only librarian line in the access file. | `groups=` attributes in `views/*.xml`; *Open Library Refreshes* menu in `views/library_menus.xml` | `tests/test_ai.py`, `tests/test_isbn.py` (reader vs librarian) |
-| **Data integrity** (`RF-DAT`) | `ondelete='restrict'` on `author_id` (`models/book.py`), `book_id` and `member_id` (`models/loan.py`), `partner_id` (`models/member.py`), and `ondelete='cascade'` on `book_id` and `author_id` (`models/metadata_refresh.py`) | — | per model |
-| **Books** (`RF-LIB`) | `models/book.py`: `_sql_constraints` (ISBN, title + author), `_check_publication_year`, `action_borrow`, `action_return`, `action_mark_lost`, `action_recover`, `action_view_loans`, `_compute_loan_count`, `_compute_name_initial` (helper in `models/name_initial.py`) | `views/library_book_views.xml` (kanban, list, form and side panel) | `tests/test_book.py`, `tests/test_name_initial.py` |
+| **Security** (`RF-SEG`) | `security/library_security.xml` (groups, default users), `security/ir.model.access.csv` (access rights). Group checks in `models/res_partner.py` (field `groups=`) and `models/book.py` (`action_suggest_categories`, `_check_isbn_access`) and `models/author.py` (`action_fill_from_openlibrary`, `action_queue_openlibrary_refresh`). The queue model only has a read-only librarian line in the access file; reservations have a read-only reader line and a full librarian line. | `groups=` attributes in `views/*.xml`; *Reservations* and *Open Library Refreshes* menus in `views/library_menus.xml` | `tests/test_ai.py`, `tests/test_isbn.py`, `tests/test_reservation.py` (reader vs librarian) |
+| **Data integrity** (`RF-DAT`) | `ondelete='restrict'` on `author_id` (`models/book.py`), `book_id` and `member_id` (`models/loan.py` and `models/reservation.py`), `partner_id` (`models/member.py`), and `ondelete='cascade'` on `book_id` and `author_id` (`models/metadata_refresh.py`) | — | per model |
+| **Books** (`RF-LIB`) | `models/book.py`: `_sql_constraints` (ISBN, title + author), `_check_publication_year`, `action_borrow`, `action_return`, `action_mark_lost` (cancels and notifies the waiting queue), `action_recover`, `action_view_loans`, `action_view_reservations`, `_compute_loan_count`, `_compute_reservation_count`, `_compute_name_initial` (helper in `models/name_initial.py`) | `views/library_book_views.xml` (kanban, list, form, reservations smart button and side panel) | `tests/test_book.py`, `tests/test_name_initial.py`, `tests/test_reservation.py` |
 | **Authors and categories** (`RF-AUT`) | `models/author.py`: Open Library search/fetch (`_search_open_library_author_key`, `_fetch_open_library_author`, `_fetch_open_library_author_photo`, `_openlibrary_date`), `_apply_openlibrary_data`, `action_fill_from_openlibrary`, `_sql_constraints`, `_check_birth_date`, `_compute_book_count`, `_compute_total_pages`, `action_view_author_books`, `action_print_report`. Categories: `models/category.py` | `views/library_author_views.xml` (including chatter), `views/library_category_views.xml` | `tests/test_author.py` (print button only) |
 | **Members** (`RF-SOC`) | `models/member.py`: `create` (assigns the number), `models/res_partner.py` (unique inherited VAT check), `_compute_display_name`, `action_suspend`, `_send_suspension_email`, `action_activate`, `_send_activation_email`, `action_view_loans`, `_sql_constraints` (unique number). Automatic suspension: `models/loan.py::_suspend_member` and `models/book.py::action_mark_lost` | `views/library_member_views.xml`, `data/library_sequence.xml`, `data/library_mail_template.xml` (suspension and reactivation notices) | `tests/test_member.py`, `tests/test_loan.py` |
 | **Contacts** (`RF-CON`) | `models/res_partner.py`: `_compute_library_member_count`, `action_view_library_member`, `action_create_library_member` | `views/library_partner_views.xml` (smart button, *Library* tab, server action) | `tests/test_partner.py` |
-| **Loans** (`RF-PRE`) | `models/loan.py`: `_compute_days_overdue`, `_compute_calendar_display_name`, `_check_dates`, `_unlink_only_draft`, `create` (assigns the reference), `write` (clears both notice marks), `action_confirm`, `action_renew`, `action_return`, `action_cancel` | `views/library_loan_view.xml` (form and list; the old bar calendar is inactive), `data/library_loan_sequence.xml` | `tests/test_loan.py` |
+| **Loans** (`RF-PRE`) | `models/loan.py`: `_compute_days_overdue`, `_compute_calendar_display_name`, `_check_dates`, `_unlink_only_draft`, `create` (assigns the reference), `write` (clears both notice marks), `action_confirm`, `action_renew` (rejects renewals with waiting reservations), `action_return` (notifies the first reservation), `action_cancel` (also releases the book and notifies) | `views/library_loan_view.xml` (form and list; the old bar calendar is inactive), `data/library_loan_sequence.xml` | `tests/test_loan.py`, `tests/test_reservation.py` |
+| **Reservations** (`RF-RES`) | `models/reservation.py`: FIFO `_order`, `_compute_reservation_label`, `_compute_queue_position`, member and duplicate constraints, `_notify_first_for_book`, `action_confirm`, `action_make_available`, `_send_available_email`, `action_fulfill` (creates/reuses the loan through `loan.action_confirm`), `action_cancel` (promotes and notifies the next reservation when the book is available), `_cancel_waiting_for_lost_book`, `_compute_waiting_count`, `_compute_expected_available_date`, lost-book constraint; book smart button in `models/book.py`; return and renewal hooks in `models/loan.py` | `views/library_reservation_views.xml` (tree, form, search and action), *Reservations* menu in `views/library_menus.xml`, `security/ir.model.access.csv`, `data/library_mail_template.xml` (available and lost-book notices) | `tests/test_reservation.py` |
 | **Loan calendar events** (`RF-PRE-17`) | `models/loan_event.py`: SQL view with one row per `loan_date`, `due_date` and `return_date`; `_compute_event_label`, `_compute_color_index`, `_compute_is_hatched`, `action_open_loan`; read-only ACLs | `views/library_loan_event_view.xml` (calendar with `js_class="library_loan_event_calendar"`, list, form, search and action), `static/src/views/loan_event_calendar/` (custom controller, background-cell renderers and day-event dialog), `static/src/scss/library_loan_calendar.scss`, `static/src/dashboard/dashboard.js` (loan cards open the event calendar) | `tests/test_loan_event.py` |
-| **Scheduled jobs** (`RF-CRON`) | `models/loan.py`: `_cron_send_due_soon_emails`, `_cron_send_overdue_emails`, `_cron_suspend_overdue_members`, `_suspend_member`; suspension/reactivation notice emails in `models/member.py::_send_suspension_email`, `_send_activation_email`; queue job in `models/metadata_refresh.py::_cron_process_pending` | `data/library_cron.xml` (the three daily jobs, `numbercall = -1`), `data/library_mail_template.xml` (due-soon, overdue, suspension and reactivation notices), `data/library_metadata_refresh_cron.xml` (queue job, every minute) | `tests/test_loan.py` (daily jobs only) |
+| **Scheduled jobs** (`RF-CRON`) | `models/loan.py`: `_cron_send_due_soon_emails`, `_cron_send_overdue_emails`, `_cron_suspend_overdue_members`, `_suspend_member`; suspension/reactivation notice emails in `models/member.py::_send_suspension_email`, `_send_activation_email`; queue job in `models/metadata_refresh.py::_cron_process_pending` | `data/library_cron.xml` (the three daily jobs, `numbercall = -1`), `data/library_mail_template.xml` (due-soon, overdue, suspension, reactivation and reservation notices), `data/library_metadata_refresh_cron.xml` (queue job, every minute) | `tests/test_loan.py` (daily jobs only) |
 | **Settings** (`RF-SET`) | `models/res_config_settings.py` (`config_parameter` fields and constraints), `models/loan.py` (`_get_int_setting`, `_default_due_date`, reminder in `_cron_send_due_soon_emails`, renewal period/maximum in `action_renew`, grace in `_cron_suspend_overdue_members`) | `views/res_config_settings_views.xml` | `tests/test_settings.py` (defaults, persistence, validation and invalid values), `tests/test_loan.py` (reminder and renewal behaviour) |
 | **AI suggestion** (`RF-IA`) | `models/book.py::action_suggest_categories` (key and model lookup, prompt, HTTP call, error handling and matching all live in this one method) | Button in `views/library_book_views.xml` | `tests/test_ai.py` |
 | **Book autofill** (`RF-ISBN`) | `models/book.py`: `_normalize_isbn`, `_normalize_openlibrary_book_key`, `_is_valid_isbn`, `_extract_publication_year`, `_check_isbn_access`, `_get_or_create_author`, `_fetch_open_library_data`, `_fetch_open_library_record`, `_prepare_openlibrary_key_data`, `_fetch_cover_image`, `_merge_openlibrary_book_data`, `_prepare_isbn_values`, `_openlibrary_changed_values`, `_openlibrary_local_fields_without_source`, `_post_openlibrary_refresh_note`, `_openlibrary_lookup_failure`, `action_fill_from_isbn`; author API helpers and unique key in `models/author.py` | Button and Open Library ID field and chatter in `views/library_book_views.xml`; author identifier in `views/library_author_views.xml` | `tests/test_isbn.py` (ISBN lookup only) |
 | **Bulk Open Library refresh** (`RF-ISBN-14/15`, `RF-AUT-06`) | `models/metadata_refresh.py` (queue model, `_cron_process_pending`, `_process_refresh_job`, `_compute_estimated_at`), `models/book.py::action_queue_openlibrary_refresh`, `models/author.py::action_queue_openlibrary_refresh` | List buttons in book/author views; queue view and cron in `views/library_metadata_refresh_views.xml`, `data/library_metadata_refresh_cron.xml` | none (not covered) |
 | **Dashboard** (`RF-PAN`) | `static/src/dashboard/dashboard.js` (cards, counters, permission checks, theme selection), `static/src/js/library_theme_service.js` (theme registry, persistence and body class) | `static/src/dashboard/dashboard.xml`, `dashboard.scss`, `static/src/scss/library_theme.scss`, `views/library_dashboard_views.xml` | none (JavaScript is not covered) |
-| **Empty-value display** (`RF-AUT`) | `static/src/fields/na_field.js` (widgets `library_na_char`, `library_na_integer`, `library_na_text`, `library_na_date`) | `static/src/fields/na_field.xml`; used in `views/library_author_views.xml` | none (JavaScript is not covered) |
+| **Empty-value display** (`RF-AUT`, `RF-RES-11`) | `static/src/fields/na_field.js` (widgets `library_na_char`, `library_na_integer`, `library_na_text`, `library_na_date`) | `static/src/fields/na_field.xml`; used in `views/library_author_views.xml` and `views/library_reservation_views.xml` | none (JavaScript is not covered) |
+| **Emails recipient column** (`RF-RES-12`) | `views/mail_views.xml` | `data/library_mail_template.xml` (notices whose recipient is shown) | `tests/test_mail_view.py` |
 | **Statistics** (`RF-EST`) | `models/loan_report.py`: `_query` (the SQL view, including the rankings) and `init` | `views/library_report_views.xml`, `views/library_menus.xml` | `tests/test_report.py` |
 | **PDF report** (`RF-INF`) | `models/author.py::action_print_report` | `report/library_author_report.xml` | — |
 | **Non-functional** (`RNF`) | Translations: `i18n/es.po`. Counters: `_read_group` in `models/book.py`, `author.py`, `member.py` and `res_partner.py` | Demo data: `data/library_author_demo.xml`, `library_book_demo.xml`, `library_member_demo.xml` | all |
@@ -477,6 +526,7 @@ Where each group of requirements lives, so a change can start from the right fil
 ### Changes that touch several places
 
 - **A new loan status** (as `lost` was): the `Selection` in `models/loan.py`; the status lists inside the SQL of `models/loan_report.py` (the `IN ('ongoing', 'returned', 'lost')` appears in **three** places, and `loan_state` has its own `Selection`); badge, alert and filter in `views/library_loan_view.xml`; a migration if existing data must change; tests; `i18n/es.po`; this document.
+- **A new waiting-list model**: define the FIFO `_order` and state selection in `models/reservation.py`, register it in `models/__init__.py`, add ACLs in `security/ir.model.access.csv`, add tree/form/search/action in `views/library_reservation_views.xml` and load it in `__manifest__.py` before `views/library_menus.xml`, hook the state changes into the relevant loan/book actions, add the notice to `data/library_mail_template.xml` with the explicit admin `email_from` and `force_send=False`, then update `i18n/es.po`, this document and the tests.
 - **A new setting**: a field with `config_parameter` in `models/res_config_settings.py`, a `<setting>` element in `views/res_config_settings_views.xml`, the read in the place it applies (fall back to the default, as `models/loan.py::_get_int_setting` does), a test in `tests/test_settings.py`, `i18n/es.po` and this document.
 - **A new user-visible text**: add it in English in the code and add its translation to `i18n/es.po`. Keys that already exist in other Odoo modules can collide in the dashboard's JavaScript (that is why the card says “Overdue loans”).
 - **A new external API call**: keep the request in the model, set a timeout, catch `requests.exceptions.Timeout` and `RequestException`, turn HTTP and parsing errors into `UserError`, and test every branch with `unittest.mock.patch` (see `tests/test_ai.py` and `tests/test_isbn.py`).

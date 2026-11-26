@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_library_reservation_tree" model="ir.ui.view">
+        <field name="name">library.reservation.tree</field>
+        <field name="model">library.reservation</field>
+        <field name="arch" type="xml">
+            <tree string="Reservations"
+                  decoration-success="state == 'available'"
+                  decoration-muted="state in ('fulfilled', 'cancelled')">
+                <field name="reservation_date"/>
+                <field name="queue_position"/>
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pending'"
+                       decoration-success="state == 'available'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_library_reservation_form" model="ir.ui.view">
+        <field name="name">library.reservation.form</field>
+        <field name="model">library.reservation</field>
+        <field name="arch" type="xml">
+            <form string="Reservation">
+                <header>
+                    <button name="action_fulfill" string="Fulfill Reservation"
+                            type="object" class="btn-primary"
+                            invisible="state != 'available'"
+                            groups="library_manager.group_library_manager"/>
+                    <button name="action_confirm" string="Confirm Reservation"
+                            type="object" class="btn-primary"
+                            invisible="state != 'pending'"
+                            groups="library_manager.group_library_manager"/>
+                    <button name="action_cancel" string="Cancel Reservation"
+                            type="object"
+                            invisible="state not in ('pending', 'available')"
+                            groups="library_manager.group_library_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,available,fulfilled,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="reservation_label" placeholder="New Reservation"/></h1>
+                    </div>
+                    <group>
+                        <group string="Reservation">
+                            <field name="book_id" options="{'no_create': True}"/>
+                            <field name="waiting_count"/>
+                            <field name="expected_available_date"
+                                   widget="library_na_date" placeholder="NA"/>
+                            <field name="member_id" options="{'no_create': True}"/>
+                            <field name="reservation_date"/>
+                            <field name="queue_position"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="loan_id"/>
+                            <field name="notified_at"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_library_reservation_search" model="ir.ui.view">
+        <field name="name">library.reservation.search</field>
+        <field name="model">library.reservation</field>
+        <field name="arch" type="xml">
+            <search string="Search Reservations">
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="reservation_date"/>
+                <separator/>
+                <filter name="filter_pending" string="Pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter name="filter_available" string="Available"
+                        domain="[('state', '=', 'available')]"/>
+                <filter name="filter_closed" string="Closed"
+                        domain="[('state', 'in', ('fulfilled', 'cancelled'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_book" string="Book"
+                            context="{'group_by': 'book_id'}"/>
+                    <filter name="group_by_member" string="Member"
+                            context="{'group_by': 'member_id'}"/>
+                    <filter name="group_by_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_library_reservation" model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">library.reservation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_library_reservation_search"/>
+    </record>
+</odoo>

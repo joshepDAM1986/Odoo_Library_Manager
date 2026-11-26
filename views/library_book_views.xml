@@ -147,6 +147,10 @@
                                 class="oe_stat_button" icon="fa-exchange">
                             <field name="loan_count" widget="statinfo" string="Loans"/>
                         </button>
+                        <button name="action_view_reservations" type="object"
+                                class="oe_stat_button" icon="fa-list-ol">
+                            <field name="reservation_count" widget="statinfo" string="Reservations"/>
+                        </button>
                     </div>
 
                     <!-- Portada en el Formulario (imagen grande) -->

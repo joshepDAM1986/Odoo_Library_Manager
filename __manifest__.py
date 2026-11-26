@@ -1,6 +1,6 @@
 {
     'name': 'Library Manager',
-    'version': '17.0.2.38.0',
+    'version': '17.0.2.43.0',
     'category': 'Services/Library',
     'summary': 'Books, authors, categories, members and loans',
     'description': 'Books, authors, categories, members, loans, statistics and a PDF report.',
@@ -23,7 +23,9 @@
         'views/library_member_views.xml',
         'views/library_loan_view.xml',
         'views/library_loan_event_view.xml',
+        'views/library_reservation_views.xml',
         'views/library_partner_views.xml',
+        'views/mail_views.xml',
         'views/library_dashboard_views.xml',
         'report/library_author_report.xml',
         'views/library_report_views.xml',
