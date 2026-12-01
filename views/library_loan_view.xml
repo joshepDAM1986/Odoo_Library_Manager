@@ -51,6 +51,12 @@
                            statusbar_visible="draft,ongoing,returned"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_late_fees" type="object"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="late_fee_count" widget="statinfo" string="Late Fees"/>
+                        </button>
+                    </div>
                     <field name="member_state" invisible="1"/>
                     <div class="alert alert-warning" role="alert"
                          invisible="member_state != 'suspended' or state != 'draft'">

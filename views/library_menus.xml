@@ -58,6 +58,13 @@
               action="action_library_reservation"
               sequence="30"/>
 
+    <!-- Pestaña hermana de Préstamos, no dentro de su desplegable. -->
+    <menuitem id="menu_library_late_fee"
+              name="Late Fees"
+              parent="menu_library_root"
+              action="action_library_late_fee"
+              sequence="45"/>
+
     <!-- ===== Estadisticas ===== -->
     <menuitem id="menu_library_reports"
               name="Statistics"

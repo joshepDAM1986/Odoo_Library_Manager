@@ -355,11 +355,12 @@ class TestLoan(TransactionCase):
         self.Loan._cron_suspend_overdue_members()
         self.assertEqual(self.member.state, 'active')
 
-    def test_cron_does_not_suspend_after_returning_the_book(self):
+    def test_late_fee_keeps_suspension_after_returning_the_book(self):
         loan = self._overdue_loan()
         loan.action_return()
         self.Loan._cron_suspend_overdue_members()
-        self.assertEqual(self.member.state, 'active')
+        self.assertEqual(self.member.state, 'suspended')
+        self.assertEqual(self.member.suspension_reason, 'late_fee')
 
     def test_suspension_leaves_the_reason_in_the_chatter(self):
         loan = self._overdue_loan()

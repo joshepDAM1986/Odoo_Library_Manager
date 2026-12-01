@@ -118,6 +118,11 @@
                                 class="oe_stat_button" icon="fa-exchange">
                             <field name="loan_count" widget="statinfo" string="Loans"/>
                         </button>
+                        <button name="action_view_late_fees" type="object"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="late_fee_unpaid_amount" widget="statinfo"
+                                   string="Unpaid Fees"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
@@ -135,6 +140,7 @@
                         </group>
                     </group>
                     <notebook>
+                        <field name="suspension_reason" invisible="state != 'suspended'"/>
                         <page string="Notes">
                             <field name="notes"/>
                         </page>

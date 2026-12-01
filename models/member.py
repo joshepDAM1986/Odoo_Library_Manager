@@ -31,6 +31,11 @@ class LibraryMember(models.Model):
         ('active', 'Active'),
         ('suspended', 'Suspended'),
     ], string='Status', default='active', tracking=True)
+    suspension_reason = fields.Selection([
+        ('overdue', 'Overdue loan'),
+        ('late_fee', 'Unpaid late fee'),
+        ('manual', 'Manual'),
+    ], string='Suspension Reason', readonly=True)
     notes = fields.Text(string='Member Notes')
     active = fields.Boolean(default=True)
     name_initial = fields.Selection(
@@ -40,6 +45,18 @@ class LibraryMember(models.Model):
 
     loan_ids = fields.One2many('library.loan', 'member_id', string='Loans')
     loan_count = fields.Integer(string='Loan Count', compute='_compute_loan_count')
+    late_fee_ids = fields.One2many(
+        'library.late.fee', 'member_id', string='Late Fees')
+    late_fee_count = fields.Integer(
+        string='Late Fee Count', compute='_compute_late_fee_counts')
+    late_fee_unpaid_count = fields.Integer(
+        string='Unpaid Late Fee Count', compute='_compute_late_fee_counts')
+    late_fee_unpaid_amount = fields.Monetary(
+        string='Unpaid Late Fees', compute='_compute_late_fee_counts',
+        currency_field='currency_id')
+    currency_id = fields.Many2one(
+        'res.currency', related='partner_id.company_id.currency_id',
+        string='Currency', readonly=True)
 
     _sql_constraints = [
         ('member_number_unique', 'UNIQUE(member_number)',
@@ -62,6 +79,26 @@ class LibraryMember(models.Model):
         counts = {member.id: count for member, count in data}
         for member in self:
             member.loan_count = counts.get(member.id, 0)
+
+    @api.depends('late_fee_ids.state', 'late_fee_ids.amount')
+    def _compute_late_fee_counts(self):
+        # _read_group no permite dos veces __count con dominios distintos:
+        # se calcula en dos pasadas para respetar el estado de cada multa.
+        unpaid = self.env['library.late.fee']._read_group(
+            [('member_id', 'in', self.ids), ('state', '=', 'unpaid')],
+            ['member_id'], ['__count'])
+        unpaid_counts = {m.id: count for m, count in unpaid}
+        totals = self.env['library.late.fee']._read_group(
+            [('member_id', 'in', self.ids)], ['member_id'], ['__count'])
+        total_counts = {m.id: count for m, count in totals}
+        amounts = self.env['library.late.fee']._read_group(
+            [('member_id', 'in', self.ids), ('state', '=', 'unpaid')],
+            ['member_id'], ['amount:sum'])
+        amount_totals = {m.id: amount for m, amount in amounts}
+        for member in self:
+            member.late_fee_count = total_counts.get(member.id, 0)
+            member.late_fee_unpaid_count = unpaid_counts.get(member.id, 0)
+            member.late_fee_unpaid_amount = amount_totals.get(member.id, 0.0)
 
     @api.depends('name', 'state')
     @api.depends_context('lang')
@@ -112,19 +149,36 @@ class LibraryMember(models.Model):
                 raise_exception=False,
             )
 
-    def action_suspend(self):
+    def action_suspend(self, reason='manual'):
         to_notify = self.filtered(lambda member: member.state != 'suspended')
         if not to_notify:
             return
-        to_notify.write({'state': 'suspended'})
+        to_notify.write({
+            'state': 'suspended',
+            'suspension_reason': reason,
+        })
         to_notify._send_suspension_email()
 
     def action_activate(self):
         to_notify = self.filtered(lambda member: member.state != 'active')
         if not to_notify:
             return
-        to_notify.write({'state': 'active'})
+        to_notify.write({
+            'state': 'active',
+            'suspension_reason': False,
+        })
         to_notify._send_activation_email()
+
+    def action_view_late_fees(self):
+        self.ensure_one()
+        return {
+            'name': _('Late Fees'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.late.fee',
+            'view_mode': 'tree,form',
+            'domain': [('member_id', '=', self.id)],
+            'context': {'default_member_id': self.id},
+        }
 
     def action_view_loans(self):
         self.ensure_one()

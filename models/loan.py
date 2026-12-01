@@ -56,6 +56,10 @@ class LibraryLoan(models.Model):
     renewal_count = fields.Integer(
         string='Renewals', default=0, readonly=True, copy=False,
     )
+    late_fee_ids = fields.One2many(
+        'library.late.fee', 'loan_id', string='Late Fees')
+    late_fee_count = fields.Integer(
+        string='Late Fee Count', compute='_compute_late_fee_count')
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -84,6 +88,13 @@ class LibraryLoan(models.Model):
                 'member': loan.member_id.name or '',
             }
 
+    @api.depends('late_fee_ids')
+    def _compute_late_fee_count(self):
+        counts = dict(self.env['library.late.fee']._read_group(
+            [('loan_id', 'in', self.ids)], ['loan_id'], ['__count']))
+        for loan in self:
+            loan.late_fee_count = counts.get(loan, 0)
+
     @api.depends('due_date', 'return_date', 'state')
     def _compute_days_overdue(self):
         today = fields.Date.context_today(self)
@@ -101,11 +112,6 @@ class LibraryLoan(models.Model):
 
     @api.model
     def _get_int_setting(self, key, default):
-        """Lee un entero de ir.config_parameter con un valor de reserva.
-
-        Si el parámetro no existe o no contiene un número válido (por ejemplo,
-        tras editarlo a mano en Parámetros del sistema), se usa ``default``.
-        """
         value = self.env['ir.config_parameter'].sudo().get_param(key, default)
         try:
             return int(value)
@@ -141,8 +147,6 @@ class LibraryLoan(models.Model):
 
     def write(self, vals):
         if 'due_date' in vals:
-            # Nueva fecha límite: se rearman los dos avisos (recordatorio y
-            # retraso) para que no se pierdan con el cambio de fecha.
             vals = dict(vals,
                         overdue_email_sent_at=False,
                         reminder_email_sent_at=False)
@@ -169,6 +173,9 @@ class LibraryLoan(models.Model):
             })
             # El libro ya está disponible: avisamos al primero de la cola.
             self.env['library.reservation']._notify_first_for_book(loan.book_id)
+            # La multa se congela con la fecha real de devolución.
+            self.env['library.late.fee']._finalize_for_loans(
+                loan, loan.return_date)
 
     def action_renew(self):
         for loan in self:
@@ -214,10 +221,22 @@ class LibraryLoan(models.Model):
                 self.env['library.reservation']._notify_first_for_book(
                     loan.book_id)
             loan.state = 'cancelled'
+            # Si el préstamo ya estaba vencido, el retraso cuenta hasta hoy.
+            self.env['library.late.fee']._finalize_for_loans(loan)
+
+    def action_view_late_fees(self):
+        self.ensure_one()
+        return {
+            'name': _('Late Fees'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.late.fee',
+            'view_mode': 'tree,form',
+            'domain': [('loan_id', '=', self.id)],
+            'context': {'default_loan_id': self.id},
+        }
 
     @api.model
     def _cron_send_overdue_emails(self):
-        """Queue one overdue notice for each overdue loan with a member email."""
         today = fields.Date.context_today(self)
         loans = self.search([
             ('state', '=', 'ongoing'),
@@ -244,7 +263,6 @@ class LibraryLoan(models.Model):
 
     @api.model
     def _cron_send_due_soon_emails(self):
-        """Queue one reminder for loans due in the configured number of days."""
         reminder_days = max(self._get_int_setting(
             'library_manager.reminder_days', DEFAULT_REMINDER_DAYS), 0)
         target_date = fields.Date.context_today(self) + timedelta(days=reminder_days)
@@ -272,26 +290,16 @@ class LibraryLoan(models.Model):
                 loan.reminder_email_sent_at = fields.Datetime.now()
 
     def _suspend_member(self, reason):
-        """Suspende al socio de este préstamo (si sigue activo) y deja el motivo
-        en su chatter. La reactivación es siempre manual (botón Activate):
-        reponer un libro no absuelve al socio."""
         self.ensure_one()
         member = self.member_id
         if member.state != 'active':
             return False
-        member.action_suspend()
+        member.action_suspend('overdue')
         member.message_post(body=reason)
         return True
 
     @api.model
     def _cron_suspend_overdue_members(self):
-        """Suspende a los socios con algún préstamo en curso pasado de fecha.
-
-        No depende del email del socio (a diferencia del aviso): se suspende
-        a todos. Un socio suspendido sigue pudiendo devolver sus libros.
-
-        Los ajustes pueden añadir días de gracia antes de suspender; el aviso
-        por email no espera a la gracia (sigue saliendo al vencer)."""
         grace_days = max(self._get_int_setting(
             'library_manager.grace_days', DEFAULT_GRACE_DAYS), 0)
         cutoff = fields.Date.context_today(self) - timedelta(days=grace_days)
@@ -308,3 +316,11 @@ class LibraryLoan(models.Model):
                     'book': loan.book_id.name,
                     'date': loan.due_date,
                 })
+        unpaid_fees = self.env['library.late.fee'].search([
+            ('state', '=', 'unpaid'),
+            ('amount', '>', 0),
+            ('member_id.state', '=', 'active'),
+            ('due_date', '<', cutoff),
+        ])
+        for member in unpaid_fees.mapped('member_id'):
+            member.action_suspend('late_fee')

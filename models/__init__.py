@@ -3,6 +3,7 @@ from . import book
 from . import category
 from . import member
 from . import loan
+from . import late_fee
 from . import reservation
 from . import loan_event
 from . import res_partner

@@ -39,6 +39,22 @@
                                  help="How many times the same loan can be renewed. Use 0 to disable renewals.">
                             <field name="library_max_renewals" class="o_light_label"/>
                         </setting>
+                        <setting id="library_late_fee_per_day_setting"
+                                 string="Late Fee per Day"
+                                 help="Amount charged for each day of delay. Use 0 to disable late fees.">
+                            <field name="library_late_fee_per_day" class="o_light_label"/>
+                        </setting>
+                        <setting id="library_late_fee_max_amount_setting"
+                                 string="Maximum Late Fee per Loan"
+                                 help="Cap per loan. Use 0 for no limit.">
+                            <field name="library_late_fee_max_amount" class="o_light_label"/>
+                        </setting>
+                        <setting id="library_late_fee_grace_days_setting"
+                                 string="Late Fee Grace Days"
+                                 help="Days after the due date before the fee starts counting. Independent from the suspension grace period.">
+                            <field name="library_late_fee_grace_days" class="o_light_label"/>
+                            <span class="text-muted ms-1">days</span>
+                        </setting>
                     </block>
                     <block title="AI Category Suggestion" name="library_ai_setting_container">
                         <setting id="library_gemini_api_key_setting"

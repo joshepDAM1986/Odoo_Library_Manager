@@ -1,6 +1,11 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .late_fee import (
+    DEFAULT_LATE_FEE_GRACE_DAYS,
+    DEFAULT_LATE_FEE_MAX_AMOUNT,
+    DEFAULT_LATE_FEE_PER_DAY,
+)
 from .loan import (
     DEFAULT_GRACE_DAYS,
     DEFAULT_LOAN_DAYS,
@@ -62,10 +67,33 @@ class ResConfigSettings(models.TransientModel):
         config_parameter='library_manager.max_renewals',
         help='How many times the same loan can be renewed. Use 0 to disable renewals.',
     )
+    library_late_fee_per_day = fields.Float(
+        string='Late Fee per Day',
+        default=DEFAULT_LATE_FEE_PER_DAY,
+        digits=(16, 2),
+        config_parameter='library_manager.late_fee_per_day',
+        help='Amount charged for each day of delay. Use 0 to disable late fees.',
+    )
+    library_late_fee_max_amount = fields.Float(
+        string='Maximum Late Fee per Loan',
+        default=DEFAULT_LATE_FEE_MAX_AMOUNT,
+        digits=(16, 2),
+        config_parameter='library_manager.late_fee_max_amount',
+        help='Cap per loan. Use 0 for no limit.',
+    )
+    library_late_fee_grace_days = fields.Integer(
+        string='Late Fee Grace Days',
+        default=DEFAULT_LATE_FEE_GRACE_DAYS,
+        config_parameter='library_manager.late_fee_grace_days',
+        help='Days after the due date before the fee starts counting. '
+             'Independent from the suspension grace period.',
+    )
 
     @api.constrains(
         'library_loan_days', 'library_grace_days', 'library_reminder_days',
         'library_renewal_days', 'library_max_renewals',
+        'library_late_fee_per_day', 'library_late_fee_max_amount',
+        'library_late_fee_grace_days',
     )
     def _check_library_settings(self):
         for settings in self:
@@ -84,3 +112,12 @@ class ResConfigSettings(models.TransientModel):
             if settings.library_max_renewals < 0:
                 raise ValidationError(
                     _('The maximum number of renewals cannot be negative.'))
+            if settings.library_late_fee_per_day < 0:
+                raise ValidationError(
+                    _('The late fee per day cannot be negative.'))
+            if settings.library_late_fee_max_amount < 0:
+                raise ValidationError(
+                    _('The maximum late fee cannot be negative.'))
+            if settings.library_late_fee_grace_days < 0:
+                raise ValidationError(
+                    _('The late fee grace period cannot be negative.'))

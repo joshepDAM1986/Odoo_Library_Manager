@@ -1,12 +1,12 @@
 {
     'name': 'Library Manager',
-    'version': '17.0.2.51.0',
+    'version': '17.0.3.0.0',
     'category': 'Services/Library',
     'summary': 'Books, authors, categories, members and loans',
     'description': 'Books, authors, categories, members, loans, statistics and a PDF report.',
     'author': 'Jose Miguel',
     'sequence': -100,
-    'depends': ['base', 'mail'],
+    'depends': ['base', 'mail', 'contacts', 'account'],
     'external_dependencies': {'python': ['requests']},
     'icon': '/library_manager/static/description/icon_v2.png',
     'data': [
@@ -17,6 +17,9 @@
         'data/library_cron.xml',
         'data/library_metadata_refresh_cron.xml',
         'data/library_loan_sequence.xml',
+        'data/library_late_fee_sequence.xml',
+        'data/library_late_fee_account.xml',
+        'data/library_late_fee_cron.xml',
         'views/library_author_views.xml',
         'views/library_book_views.xml',
         'views/library_category_views.xml',
@@ -31,6 +34,7 @@
         'views/library_report_views.xml',
         'views/res_config_settings_views.xml',
         'views/library_metadata_refresh_views.xml',
+        'views/library_late_fee_views.xml',
         'views/library_menus.xml',
     ],
     'demo': [

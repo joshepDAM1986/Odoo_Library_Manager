@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Cuenta de ingresos propia para las multas; no depende del plan contable
+         que traiga cada empresa. -->
+    <record id="account_library_late_fee" model="account.account">
+        <field name="name">Library Late Fees</field>
+        <field name="code">LMFINE</field>
+        <field name="account_type">income</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

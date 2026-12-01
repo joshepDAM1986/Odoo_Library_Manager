@@ -215,7 +215,7 @@
         <field name="view_mode">graph,pivot</field>
         <field name="domain">[('loan_id', '!=', False)]</field>
         <field name="search_view_id" ref="view_library_loan_report_search_books"/>
-        <field name="context">{'search_default_top_10': 1}</field>
+        <field name="context">{'search_default_top_5': 1}</field>
     </record>
     <record id="action_library_report_top_books_graph" model="ir.actions.act_window.view">
         <field name="sequence">1</field>
@@ -230,7 +230,7 @@
         <field name="view_mode">graph,pivot</field>
         <field name="domain">[('loan_id', '!=', False)]</field>
         <field name="search_view_id" ref="view_library_loan_report_search_authors"/>
-        <field name="context">{'search_default_top_10': 1}</field>
+        <field name="context">{'search_default_top_5': 1}</field>
     </record>
     <record id="action_library_report_top_authors_graph" model="ir.actions.act_window.view">
         <field name="sequence">1</field>
@@ -245,7 +245,7 @@
         <field name="view_mode">graph,pivot</field>
         <field name="domain">[('loan_id', '!=', False)]</field>
         <field name="search_view_id" ref="view_library_loan_report_search_readers"/>
-        <field name="context">{'search_default_top_10': 1}</field>
+        <field name="context">{'search_default_top_5': 1}</field>
     </record>
     <record id="action_library_report_top_readers_graph" model="ir.actions.act_window.view">
         <field name="sequence">1</field>

@@ -1,6 +1,7 @@
 from . import test_book
 from . import test_member
 from . import test_loan
+from . import test_late_fee
 from . import test_reservation
 from . import test_loan_event
 from . import test_partner

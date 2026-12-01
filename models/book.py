@@ -248,6 +248,8 @@ class LibraryBook(models.Model):
             ("state", "=", "ongoing"),
         ])
         lost_loans.write({"state": "lost"})
+        self.env["library.late.fee"]._finalize_for_loans(
+            lost_loans, fields.Date.context_today(self))
 
         # El socio que lo tenía se suspende. No se reactiva al recuperar el
         # libro: puede haberse repuesto con otro ejemplar y eso no lo absuelve.
@@ -310,7 +312,7 @@ class LibraryBook(models.Model):
             },
         }
 
-    # --- Autorrelleno por ISBN (Open Library) ----------------------------
+    # Autorrelleno por ISBN (Open Library)
     @api.model
     def _normalize_isbn(self, value):
         """Quita guiones y espacios y deja el ISBN en mayúsculas."""
