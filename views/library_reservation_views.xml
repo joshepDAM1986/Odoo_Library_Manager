@@ -90,6 +90,10 @@
                     <filter name="group_by_state" string="Status"
                             context="{'group_by': 'state'}"/>
                 </group>
+                <!-- Panel lateral: estados de reserva con contadores -->
+                <searchpanel>
+                    <field name="state" string="Status" icon="fa-flag" enable_counters="1"/>
+                </searchpanel>
             </search>
         </field>
     </record>

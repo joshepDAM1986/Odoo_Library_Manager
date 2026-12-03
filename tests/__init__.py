@@ -11,3 +11,4 @@ from . import test_report
 from . import test_settings
 from . import test_isbn
 from . import test_name_initial
+from . import test_state_search_panel

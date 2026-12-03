@@ -8,7 +8,7 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
 
 - **Books**: title, ISBN, optional Open Library work/edition ID, publication year and first publication year, publisher, publication place, language, physical format, Dewey / Library of Congress classification, pages, author, categories, cover image and status (available / borrowed / lost).
   - Editorial-style kanban view with cover-led cards and a colour status label, plus refined list and form views.
-  - Side filter panel (initial letter of the title and status, with counters) to browse large catalogs. Authors and members have a similar panel by initial letter (members also by status).
+  - Side filter panel (initial letter of the title and status, with counters) to browse large catalogs. Authors and members have a similar panel by initial letter (members also by status), and loans, reservations and late fees have a status panel with counters.
   - *Mark as Lost* / *Recover* buttons with validation, loans smart button and chatter tracking. Borrow / Return are done through loans.
 - **AI category suggestion**: a button asks the Google Gemini API to pick up to three **existing** categories from the book title, author, year and description (see [Enable the AI suggestion](#enable-the-ai-suggestion)).
 - **Book autofill (Open Library)**: enter an ISBN or an Open Library ID (`OL…M` edition or `OL…W` work), then use **Autofill from ISBN or Open Library ID** in the book form's top header. It refreshes supported book fields and author metadata whenever Open Library has usable data. Librarians can queue a refresh for selected books from the list view.
