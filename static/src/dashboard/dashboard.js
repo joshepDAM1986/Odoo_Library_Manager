@@ -57,10 +57,9 @@ export class LibraryDashboard extends Component {
                 title: _t("Books"),
                 icon: "fa-book",
                 cards: [
-                    { label: _t("Total books"), model: "library.book", domain: [], total: true, color: "primary", icon: "fa-book" },
-                    { label: _t("Available"), model: "library.book", domain: [["state", "=", "available"]], state: "available", color: "success", icon: "fa-check-circle" },
-                    { label: _t("Borrowed"), model: "library.book", domain: [["state", "=", "borrowed"]], state: "borrowed", color: "warning", icon: "fa-hand-paper-o" },
-                    { label: _t("Lost"), model: "library.book", domain: [["state", "=", "lost"]], state: "lost", color: "danger", icon: "fa-question-circle" },
+                    { label: _t("Available books"), model: "library.book", domain: [["state", "=", "available"]], state: "available", color: "success", icon: "fa-check-circle" },
+                    { label: _t("Borrowed books"), model: "library.book", domain: [["state", "=", "borrowed"]], state: "borrowed", color: "warning", icon: "fa-hand-paper-o" },
+                    { label: _t("Lost books"), model: "library.book", domain: [["state", "=", "lost"]], state: "lost", color: "danger", icon: "fa-question-circle" },
                 ],
             },
             {
@@ -68,16 +67,37 @@ export class LibraryDashboard extends Component {
                 icon: "fa-users",
                 cards: [
                     { label: _t("Active members"), model: "library.member", domain: [["state", "=", "active"]], state: "active", color: "success", icon: "fa-user" },
-                    { label: _t("Suspended"), model: "library.member", domain: [["state", "=", "suspended"]], state: "suspended", color: "danger", icon: "fa-ban" },
+                    { label: _t("Suspended members"), model: "library.member", domain: [["state", "=", "suspended"]], state: "suspended", color: "danger", icon: "fa-ban" },
                 ],
             },
             {
                 title: _t("Loans"),
                 icon: "fa-exchange",
                 cards: [
-                    { label: _t("Ongoing"), model: "library.loan", domain: [["state", "=", "ongoing"]], calendarDomain: [["loan_state", "=", "ongoing"]], state: "ongoing", color: "primary", icon: "fa-exchange" },
-                    { label: _t("Overdue"), model: "library.loan", domain: [["state", "=", "ongoing"], ["due_date", "<", today]], calendarDomain: [["event_type", "=", "due"], ["is_overdue", "=", true]], color: "danger", icon: "fa-clock-o" },
-                    { label: _t("Returned"), model: "library.loan", domain: [["state", "=", "returned"]], calendarDomain: [["event_type", "=", "return"]], state: "returned", color: "secondary", icon: "fa-undo" },
+                    { label: _t("Draft loans"), model: "library.loan", domain: [["state", "=", "draft"]], state: "draft", color: "secondary", icon: "fa-pencil" },
+                    { label: _t("Ongoing loans"), model: "library.loan", domain: [["state", "=", "ongoing"]], state: "ongoing", color: "primary", icon: "fa-exchange" },
+                    { label: _t("Overdue loans"), model: "library.loan", domain: [["state", "=", "ongoing"], ["due_date", "<", today]], color: "danger", icon: "fa-clock-o" },
+                    { label: _t("Returned loans"), model: "library.loan", domain: [["state", "=", "returned"]], state: "returned", color: "secondary", icon: "fa-undo" },
+                    { label: _t("Cancelled loans"), model: "library.loan", domain: [["state", "=", "cancelled"]], state: "cancelled", color: "secondary", icon: "fa-ban" },
+                ],
+            },
+            {
+                title: _t("Reservations"),
+                icon: "fa-list-ol",
+                cards: [
+                    { label: _t("Draft reservations"), model: "library.reservation", domain: [["state", "=", "draft"]], state: "draft", color: "secondary", icon: "fa-pencil" },
+                    { label: _t("Pending reservations"), model: "library.reservation", domain: [["state", "=", "pending"]], state: "pending", color: "warning", icon: "fa-clock-o" },
+                    { label: _t("Available reservations"), model: "library.reservation", domain: [["state", "=", "available"]], state: "available", color: "success", icon: "fa-check-circle" },
+                    { label: _t("Fulfilled reservations"), model: "library.reservation", domain: [["state", "=", "fulfilled"]], state: "fulfilled", color: "primary", icon: "fa-check" },
+                    { label: _t("Cancelled reservations"), model: "library.reservation", domain: [["state", "=", "cancelled"]], state: "cancelled", color: "secondary", icon: "fa-ban" },
+                ],
+            },
+            {
+                title: _t("Late Fees"),
+                icon: "fa-money",
+                cards: [
+                    { label: _t("Unpaid late fees"), model: "library.late.fee", domain: [["state", "=", "unpaid"]], state: "unpaid", color: "danger", icon: "fa-exclamation-circle" },
+                    { label: _t("Paid late fees"), model: "library.late.fee", domain: [["state", "=", "paid"]], state: "paid", color: "success", icon: "fa-check-circle" },
                 ],
             },
         ];
@@ -88,25 +108,23 @@ export class LibraryDashboard extends Component {
     async countByState(model) {
         const groups = await this.orm.readGroup(model, [], ["state"], ["state"]);
         const byState = {};
-        let total = 0;
         for (const group of groups) {
             const count = group.__count ?? group.state_count ?? 0;
             byState[group.state] = (byState[group.state] || 0) + count;
-            total += count;
         }
-        return { byState, total };
+        return byState;
     }
 
     async loadStats() {
         const sections = this.getSections();
         const cards = sections.flatMap((section) => section.cards);
-        // Las tarjetas con "state" o "total" salen de un único agrupado por
-        // modelo; el resto (p. ej. "Overdue", que depende de la fecha) se cuenta
-        // con su propio dominio.
+        // Las tarjetas con "state" salen de un único agrupado por modelo; el
+        // resto (p. ej. "Overdue", que depende de la fecha) se cuenta con su
+        // propio dominio.
         const groupedModels = [
-            ...new Set(cards.filter((card) => card.state || card.total).map((card) => card.model)),
+            ...new Set(cards.filter((card) => card.state).map((card) => card.model)),
         ];
-        const singleCards = cards.filter((card) => !card.state && !card.total);
+        const singleCards = cards.filter((card) => !card.state);
         // Todas las consultas en paralelo (incluye los permisos de creación,
         // para no enseñar botones que darían error a un lector)
         const [grouped, singleCounts, canCreateLoan, canCreateBook] = await Promise.all([
@@ -121,10 +139,8 @@ export class LibraryDashboard extends Component {
             groupedModels.map((model, index) => [model, grouped[index]])
         );
         cards.forEach((card) => {
-            if (card.total) {
-                card.count = countsByModel[card.model].total;
-            } else if (card.state) {
-                card.count = countsByModel[card.model].byState[card.state] || 0;
+            if (card.state) {
+                card.count = countsByModel[card.model][card.state] || 0;
             }
         });
         singleCards.forEach((card, index) => {
@@ -135,20 +151,8 @@ export class LibraryDashboard extends Component {
         this.state.canCreateBook = canCreateBook;
     }
 
-    // Abre la lista del modelo con el mismo filtro de la tarjeta. Las tarjetas
-    // de préstamos abren el calendario de marcadores (library.loan.event),
-    // porque la vista de barras antigua ya no se usa.
+    // Abre la lista del modelo con el mismo filtro de la tarjeta.
     openCard(card) {
-        if (card.model === "library.loan") {
-            this.action.doAction({
-                type: "ir.actions.act_window",
-                name: card.label,
-                res_model: "library.loan.event",
-                views: [[false, "calendar"], [false, "list"]],
-                domain: card.calendarDomain || [],
-            });
-            return;
-        }
         // Mismas vistas que las acciones del menú: sin kanban la lista sería
         // la única vista y no aparecerían los botones para cambiar de vista.
         const views = KANBAN_MODELS.includes(card.model)
