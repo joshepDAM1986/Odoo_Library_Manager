@@ -32,10 +32,49 @@
                     <h2 t-esc="state.heroMessage"/>
                     <p t-esc="state.heroDetail"/>
                 </div>
-                <div class="o_library_hero_shelf" aria-hidden="true">
-                    <div class="o_library_hero_book o_library_hero_book--one"><span>DON QUIJOTE</span><small>CERVANTES</small></div>
-                    <div class="o_library_hero_book o_library_hero_book--two"><span>CIEN AÑOS<br/>DE SOLEDAD</span><small>GARCÍA MÁRQUEZ</small></div>
-                    <div class="o_library_hero_book o_library_hero_book--three"><span>LA CASA DE<br/>LOS ESPÍRITUS</span><small>ISABEL ALLENDE</small></div>
+                <div t-attf-class="o_library_discover {{ state.discoverDirection === 'prev' ? 'o_library_discover--prev' : 'o_library_discover--next' }}"
+                     t-on-mouseenter="() => this.setDiscoverPaused(true)"
+                     t-on-mouseleave="() => this.setDiscoverPaused(false)"
+                     t-on-focusin="() => this.setDiscoverPaused(true)"
+                     t-on-focusout="() => this.setDiscoverPaused(false)">
+                    <div class="o_library_discover_heading">
+                        <span class="o_library_discover_label"><i class="fa fa-compass me-2"/><t t-esc="this.discoverTitle"/></span>
+                        <span class="o_library_discover_subtitle" t-esc="this.discoverSubtitle"/>
+                    </div>
+                    <t t-if="this.discoverBook">
+                        <div class="o_library_discover_body">
+                            <button type="button" class="o_library_discover_nav" t-on-click="discoverPrev" t-att-title="this.discoverPrevious" t-att-aria-label="this.discoverPrevious">
+                                <i class="fa fa-chevron-left"/>
+                            </button>
+                            <div class="o_library_discover_stage">
+                                <div t-attf-class="o_library_discover_slide {{ state.discoverDirection === 'prev' ? 'o_library_discover_slide--prev' : 'o_library_discover_slide--next' }}" t-key="state.discoverAnimKey">
+                                    <button type="button" class="o_library_discover_cover" t-on-click="openDiscoverBook" t-att-title="this.discoverOpenLabel" t-att-aria-label="this.discoverOpenLabel">
+                                        <img t-if="!this.discoverBook.coverFailed" t-att-src="this.discoverBook.coverUrl" t-att-alt="this.discoverBook.name" class="o_library_discover_cover_img" t-on-error="() => this.onDiscoverCoverError(this.discoverBook)"/>
+                                        <div t-else="" class="o_library_discover_cover_placeholder">
+                                            <i class="fa fa-book"/>
+                                            <span t-esc="this.discoverBook.name"/>
+                                        </div>
+                                    </button>
+                                    <div class="o_library_discover_meta">
+                                        <div class="o_library_discover_name" t-esc="this.discoverBook.name"/>
+                                        <div class="o_library_discover_author" t-esc="this.discoverBook.author"/>
+                                        <button type="button" class="btn btn-sm btn-light o_library_discover_open" t-on-click="openDiscoverBook">
+                                            <i class="fa fa-book me-1"/><t t-esc="this.discoverOpenLabel"/>
+                                        </button>
+                                        <div class="o_library_discover_counter">
+                                            <t t-esc="state.discoverIndex + 1"/> / <t t-esc="state.discoverBooks.length"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="o_library_discover_nav" t-on-click="discoverNext" t-att-title="this.discoverNextLabel" t-att-aria-label="this.discoverNextLabel">
+                                <i class="fa fa-chevron-right"/>
+                            </button>
+                        </div>
+                    </t>
+                    <div t-elif="state.discoverLoaded" class="o_library_discover_empty">
+                        <i class="fa fa-book me-2"/><t t-esc="this.discoverEmpty"/>
+                    </div>
                 </div>
             </section>
 

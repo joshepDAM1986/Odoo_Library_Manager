@@ -8584,3 +8584,45 @@ msgstr "editorial"
 msgid "title"
 msgstr "título"
 
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Discover a book"
+msgstr "Descubre un libro"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Available now in your library."
+msgstr "Disponible ahora en tu biblioteca."
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "No books available right now."
+msgstr "No hay libros disponibles ahora mismo."
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Previous book"
+msgstr "Libro anterior"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Next book"
+msgstr "Libro siguiente"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Open book"
+msgstr "Abrir libro"

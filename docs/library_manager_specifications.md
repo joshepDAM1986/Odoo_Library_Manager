@@ -442,7 +442,7 @@ Configured in *Settings > Library* (see section 8.3) and stored as system parame
 
 ## 10. Home dashboard
 
-First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-shelf hero, grouped counters and shortcuts. Book and author kanban views emphasize their cover/photo, while forms share a warm, theme-aware visual treatment. Sections are stacked, and each one lays its cards out in a responsive row (one row per section on desktop, two columns on tablet and mobile), keeping the original editorial look. The dashboard shows these counters:
+First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-shelf hero, grouped counters and shortcuts. The hero includes a *Discover a book* carousel that shows a random selection of up to 12 available books (cover, title and author) with previous/next arrows, a slide animation in the direction of travel and a link to open the book form; it advances automatically every 6 seconds (pausing while hovered or focused) and, on reaching the last book, loads another random batch with books not currently shown; it shows a fallback cover when the image is missing and a message when no book is available. Book and author kanban views emphasize their cover/photo, while forms share a warm, theme-aware visual treatment. Sections are stacked, and each one lays its cards out in a responsive row (one row per section on desktop, two columns on tablet and mobile), keeping the original editorial look. The dashboard shows these counters:
 
 | Section | Cards |
 |---|---|
@@ -456,6 +456,7 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 - **RF-PAN-02** The dashboard header keeps only theme selection and refresh; record creation is done from each model's regular views.
 - **RF-PAN-03** The dashboard header lets the user switch between four themes (*Editorial*, the default; *Ocean*, *Desert* and *Forest*). The selected theme is saved in the browser (`localStorage`, key `library_manager.theme`), applied to `document.body` as `o_library_theme_<id>` so library views keep the same look, and restored automatically whenever the backend is loaded.
 - **RF-PAN-04** Reservation and late-fee counters are grouped by `state` in the same batched read used for the other sections; the card labels and the *Reservations* / *Late Fees* section titles are translatable.
+- **RF-PAN-05** The *Discover a book* carousel loads a random selection of up to 12 available books on each load, advances automatically every 6 seconds (pausing while the panel is hovered or focused), and when it reaches the last book it loads another random batch made of books not currently shown; it keeps the index inside the list when moving with the arrows, marks a book whose cover fails to load so a placeholder is shown instead, and clicking the cover, the title button or the *Open book* button opens that book's form in a dialog.
 
 ## 11. Statistics
 
