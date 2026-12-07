@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- ====================== GRAFICOS ====================== -->
+    
 
-    <!-- 1) Prestamos por mes (linea) -->
+    
     <record id="view_library_loan_report_graph_months" model="ir.ui.view">
+        <!-- Vista library.loan.report.graph.months de library.loan.report -->
         <field name="name">library.loan.report.graph.months</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -15,8 +16,9 @@
         </field>
     </record>
 
-    <!-- 2) Libros mas prestados: una linea por libro (top 10) a lo largo de los meses -->
+    
     <record id="view_library_loan_report_graph_top_books" model="ir.ui.view">
+        <!-- Vista library.loan.report.graph.top.books de library.loan.report -->
         <field name="name">library.loan.report.graph.top.books</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -28,8 +30,9 @@
         </field>
     </record>
 
-    <!-- 3) Autores mas leidos: una linea por autor -->
+    
     <record id="view_library_loan_report_graph_top_authors" model="ir.ui.view">
+        <!-- Vista library.loan.report.graph.top.authors de library.loan.report -->
         <field name="name">library.loan.report.graph.top.authors</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -41,8 +44,9 @@
         </field>
     </record>
 
-    <!-- 4) Lectores mas activos: una linea por socio -->
+    
     <record id="view_library_loan_report_graph_top_readers" model="ir.ui.view">
+        <!-- Vista library.loan.report.graph.top.readers de library.loan.report -->
         <field name="name">library.loan.report.graph.top.readers</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -54,8 +58,9 @@
         </field>
     </record>
 
-    <!-- 5) Prestamos por estado (tarta) -->
+    
     <record id="view_library_loan_report_graph_status" model="ir.ui.view">
+        <!-- Vista library.loan.report.graph.status de library.loan.report -->
         <field name="name">library.loan.report.graph.status</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -66,10 +71,11 @@
         </field>
     </record>
 
-    <!-- ======================= PIVOT ======================== -->
+    
 
-    <!-- Analisis general: libros en filas, meses en columnas -->
+    
     <record id="view_library_loan_report_pivot" model="ir.ui.view">
+        <!-- Vista library.loan.report.pivot de library.loan.report -->
         <field name="name">library.loan.report.pivot</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -82,8 +88,9 @@
         </field>
     </record>
 
-    <!-- ====================== BUSQUEDA ====================== -->
+    
     <record id="view_library_loan_report_search" model="ir.ui.view">
+        <!-- Vista library.loan.report.search de library.loan.report -->
         <field name="name">library.loan.report.search</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -106,8 +113,9 @@
         </field>
     </record>
 
-    <!-- Most Borrowed Books: filtros de cuantos elementos mostrar (se pueden cambiar desde la interfaz) -->
+    
     <record id="view_library_loan_report_search_books" model="ir.ui.view">
+        <!-- Vista library.loan.report.search.books de library.loan.report -->
         <field name="name">library.loan.report.search.books</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -135,8 +143,9 @@
         </field>
     </record>
 
-    <!-- Most Read Authors: filtros de cuantos elementos mostrar (se pueden cambiar desde la interfaz) -->
+    
     <record id="view_library_loan_report_search_authors" model="ir.ui.view">
+        <!-- Vista library.loan.report.search.authors de library.loan.report -->
         <field name="name">library.loan.report.search.authors</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -164,8 +173,9 @@
         </field>
     </record>
 
-    <!-- Most Active Readers: filtros de cuantos elementos mostrar (se pueden cambiar desde la interfaz) -->
+    
     <record id="view_library_loan_report_search_readers" model="ir.ui.view">
+        <!-- Vista library.loan.report.search.readers de library.loan.report -->
         <field name="name">library.loan.report.search.readers</field>
         <field name="model">library.loan.report</field>
         <field name="arch" type="xml">
@@ -193,9 +203,10 @@
         </field>
     </record>
 
-    <!-- ======================= ACCIONES ===================== -->
+    
 
     <record id="action_library_report_months" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_report_months -->
         <field name="name">Loans per Month</field>
         <field name="res_model">library.loan.report</field>
         <field name="view_mode">graph,pivot</field>
@@ -203,6 +214,7 @@
         <field name="search_view_id" ref="view_library_loan_report_search"/>
     </record>
     <record id="action_library_report_months_graph" model="ir.actions.act_window.view">
+        <!-- Registro action_library_report_months_graph -->
         <field name="sequence">1</field>
         <field name="view_mode">graph</field>
         <field name="view_id" ref="view_library_loan_report_graph_months"/>
@@ -210,6 +222,7 @@
     </record>
 
     <record id="action_library_report_top_books" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_report_top_books -->
         <field name="name">Most Borrowed Books</field>
         <field name="res_model">library.loan.report</field>
         <field name="view_mode">graph,pivot</field>
@@ -218,6 +231,7 @@
         <field name="context">{'search_default_top_5': 1}</field>
     </record>
     <record id="action_library_report_top_books_graph" model="ir.actions.act_window.view">
+        <!-- Registro action_library_report_top_books_graph -->
         <field name="sequence">1</field>
         <field name="view_mode">graph</field>
         <field name="view_id" ref="view_library_loan_report_graph_top_books"/>
@@ -225,6 +239,7 @@
     </record>
 
     <record id="action_library_report_top_authors" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_report_top_authors -->
         <field name="name">Most Read Authors</field>
         <field name="res_model">library.loan.report</field>
         <field name="view_mode">graph,pivot</field>
@@ -233,6 +248,7 @@
         <field name="context">{'search_default_top_5': 1}</field>
     </record>
     <record id="action_library_report_top_authors_graph" model="ir.actions.act_window.view">
+        <!-- Registro action_library_report_top_authors_graph -->
         <field name="sequence">1</field>
         <field name="view_mode">graph</field>
         <field name="view_id" ref="view_library_loan_report_graph_top_authors"/>
@@ -240,6 +256,7 @@
     </record>
 
     <record id="action_library_report_top_readers" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_report_top_readers -->
         <field name="name">Most Active Readers</field>
         <field name="res_model">library.loan.report</field>
         <field name="view_mode">graph,pivot</field>
@@ -248,6 +265,7 @@
         <field name="context">{'search_default_top_5': 1}</field>
     </record>
     <record id="action_library_report_top_readers_graph" model="ir.actions.act_window.view">
+        <!-- Registro action_library_report_top_readers_graph -->
         <field name="sequence">1</field>
         <field name="view_mode">graph</field>
         <field name="view_id" ref="view_library_loan_report_graph_top_readers"/>
@@ -255,6 +273,7 @@
     </record>
 
     <record id="action_library_report_status" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_report_status -->
         <field name="name">Loans by Status</field>
         <field name="res_model">library.loan.report</field>
         <field name="view_mode">graph,pivot</field>
@@ -262,6 +281,7 @@
         <field name="search_view_id" ref="view_library_loan_report_search"/>
     </record>
     <record id="action_library_report_status_graph" model="ir.actions.act_window.view">
+        <!-- Registro action_library_report_status_graph -->
         <field name="sequence">1</field>
         <field name="view_mode">graph</field>
         <field name="view_id" ref="view_library_loan_report_graph_status"/>
@@ -269,6 +289,7 @@
     </record>
 
     <record id="action_library_report_analysis" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_report_analysis -->
         <field name="name">Loan Analysis</field>
         <field name="res_model">library.loan.report</field>
         <field name="view_mode">pivot,graph</field>

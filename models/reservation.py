@@ -1,21 +1,14 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-
-# Estados que mantienen a un socio en la lista de espera. Al devolver el libro
-# sólo se avisa al primero de ellos; el resto sigue esperando.
 ACTIVE_RESERVATION_STATES = ('pending', 'available')
 
-
 class LibraryReservation(models.Model):
-    """Lista de espera de un libro, ordenada por fecha de reserva (FIFO)."""
-
     _name = 'library.reservation'
     _description = 'Library Reservation'
     _inherit = ['mail.thread']
     _rec_name = 'reservation_label'
     _order = 'reservation_date, id'
-
     book_id = fields.Many2one(
         'library.book', string='Book', required=True,
         ondelete='restrict', tracking=True, index=True)
@@ -37,7 +30,6 @@ class LibraryReservation(models.Model):
     loan_id = fields.Many2one(
         'library.loan', string='Loan', readonly=True, copy=False,
         ondelete='set null')
-
     reservation_label = fields.Char(
         string='Reservation Label', compute='_compute_reservation_label')
     queue_position = fields.Integer(
@@ -49,7 +41,9 @@ class LibraryReservation(models.Model):
 
     @api.depends('book_id', 'member_id')
     @api.depends_context('lang')
+
     def _compute_reservation_label(self):
+        """ Calcula la etiqueta de la reserva. """
         for reservation in self:
             reservation.reservation_label = _('%(book)s (%(member)s)') % {
                 'book': reservation.book_id.name or '',
@@ -57,9 +51,8 @@ class LibraryReservation(models.Model):
             }
 
     def _compute_queue_position(self):
+        """ Calcula la posición en la cola. """
         for reservation in self:
-            # En un formulario sin guardar el estado por defecto es borrador:
-            # mostramos la posición que tendría al confirmarse.
             is_new = not isinstance(reservation.id, int)
             if (reservation.state not in ACTIVE_RESERVATION_STATES
                     and not (is_new and reservation.state == 'draft')):
@@ -73,21 +66,20 @@ class LibraryReservation(models.Model):
                 ('state', 'in', ACTIVE_RESERVATION_STATES),
             ]
             if isinstance(reservation.id, int):
-                # Fecha anterior, o misma fecha pero id menor: FIFO estricto.
                 domain += [
                     '|', ('reservation_date', '<', reservation.reservation_date),
                     '&', ('reservation_date', '=', reservation.reservation_date),
                     ('id', '<', reservation.id),
                 ]
             else:
-                # Formulario sin guardar (NewId): aún no tiene id, se cuenta
-                # como el último de la cola para poder mostrar la posición.
                 domain.append(
                     ('reservation_date', '<=', reservation.reservation_date))
             reservation.queue_position = self.search_count(domain) + 1
 
     @api.depends('book_id', 'book_id.reservation_ids.state', 'state')
+
     def _compute_waiting_count(self):
+        """ Calcula el número de personas en espera. """
         for reservation in self:
             if not reservation.book_id:
                 reservation.waiting_count = 0
@@ -96,8 +88,6 @@ class LibraryReservation(models.Model):
                 ('book_id', '=', reservation.book_id.id),
                 ('state', 'in', ACTIVE_RESERVATION_STATES),
             ])
-            # En el formulario se muestra cuánta gente espera *además* de esta
-            # reserva; en una reserva nueva todavía no existe como registro.
             if (isinstance(reservation.id, int)
                     and reservation.state in ACTIVE_RESERVATION_STATES):
                 count -= 1
@@ -105,7 +95,9 @@ class LibraryReservation(models.Model):
 
     @api.depends('book_id', 'book_id.state',
                  'book_id.loan_ids.state', 'book_id.loan_ids.due_date')
+
     def _compute_expected_available_date(self):
+        """ Calcula la fecha prevista de disponibilidad. """
         today = fields.Date.context_today(self)
         for reservation in self:
             book = reservation.book_id
@@ -120,7 +112,9 @@ class LibraryReservation(models.Model):
                     max(loans.mapped('due_date')) if loans else False)
 
     @api.constrains('member_id')
+
     def _check_member_is_active(self):
+        """ Valida que el socio esté activo. """
         for reservation in self:
             if (reservation.member_id
                     and reservation.member_id.state != 'active'):
@@ -128,7 +122,9 @@ class LibraryReservation(models.Model):
                     "Only active members can be put on a waiting list."))
 
     @api.constrains('book_id', 'member_id', 'state')
+
     def _check_one_active_reservation_per_member(self):
+        """ Valida una sola reserva activa por socio. """
         for reservation in self:
             if reservation.state not in ACTIVE_RESERVATION_STATES:
                 continue
@@ -144,7 +140,9 @@ class LibraryReservation(models.Model):
                     "for this book."))
 
     @api.constrains('book_id', 'state')
+
     def _check_book_not_lost(self):
+        """ Valida que el libro no esté perdido. """
         for reservation in self:
             if (reservation.book_id.state == 'lost'
                     and reservation.state in ACTIVE_RESERVATION_STATES):
@@ -152,8 +150,9 @@ class LibraryReservation(models.Model):
                     "Reservations cannot be created for a lost book."))
 
     @api.constrains('book_id')
+
     def _check_book_has_ongoing_loan(self):
-        """La lista de espera sólo tiene sentido para un libro en préstamo."""
+        """ Valida que el libro tenga un préstamo en curso. """
         for reservation in self:
             if not reservation.book_id:
                 continue
@@ -166,8 +165,9 @@ class LibraryReservation(models.Model):
                     "A reservation requires an ongoing loan for this book."))
 
     @api.constrains('book_id', 'member_id')
+
     def _check_member_is_not_the_borrower(self):
-        """Quien ya tiene el libro en curso debe renovar, no reservar."""
+        """ Valida que el socio no sea el prestatario. """
         for reservation in self:
             if not reservation.book_id or not reservation.member_id:
                 continue
@@ -182,7 +182,9 @@ class LibraryReservation(models.Model):
                     "use renewal instead of a reservation."))
 
     @api.ondelete(at_uninstall=False)
+
     def _unlink_only_draft(self):
+        """ Gestiona el borrado solo en borrador. """
         for reservation in self:
             if reservation.state != 'draft':
                 raise UserError(_(
@@ -190,8 +192,9 @@ class LibraryReservation(models.Model):
                     "Confirm or cancel the reservation instead."))
 
     @api.model
+
     def _notify_first_for_book(self, book):
-        """Avisa a la primera reserva pendiente y la deja lista para recoger."""
+        """ Notifica al primero en la cola del libro. """
         reservation = self.search([
             ('book_id', '=', book.id),
             ('state', '=', 'pending'),
@@ -201,8 +204,9 @@ class LibraryReservation(models.Model):
         return reservation or self.browse()
 
     @api.model
+
     def _cancel_waiting_for_lost_book(self, book):
-        """Avisa a toda la cola y la cancela cuando el libro se pierde."""
+        """ Cancela las reservas en espera de un libro perdido. """
         reservations = self.search([
             ('book_id', '=', book.id),
             ('state', 'in', ACTIVE_RESERVATION_STATES),
@@ -223,15 +227,10 @@ class LibraryReservation(models.Model):
         return reservations
 
     def action_confirm(self):
-        """Pasa la reserva de borrador a la cola desde el formulario.
-
-        Odoo guarda el registro antes de ejecutar un botón de tipo object, así
-        que este método sirve de alternativa al icono de guardar por defecto.
-        """
+        """ Ejecuta la acción confirmar. """
         for reservation in self:
             if reservation.state != 'draft':
                 raise UserError(_("Only draft reservations can be confirmed."))
-            # El libro puede haber cambiado mientras el borrador estaba abierto.
             reservation._check_book_has_ongoing_loan()
             reservation._check_member_is_not_the_borrower()
             reservation.state = 'pending'
@@ -241,6 +240,7 @@ class LibraryReservation(models.Model):
                 })
 
     def action_make_available(self):
+        """ Ejecuta la acción marcar como disponible. """
         for reservation in self:
             if reservation.state != 'pending':
                 continue
@@ -256,6 +256,7 @@ class LibraryReservation(models.Model):
                 })
 
     def _send_available_email(self):
+        """ Envía el correo de disponibilidad. """
         self.ensure_one()
         if not self.member_id.email:
             return
@@ -267,13 +268,12 @@ class LibraryReservation(models.Model):
                 self.id, force_send=False, raise_exception=False)
 
     def action_fulfill(self):
-        """Crea el préstamo del socio y cierra la reserva como cumplida."""
+        """ Ejecuta la acción cumplir la reserva. """
         Loan = self.env['library.loan']
         for reservation in self:
             if reservation.state != 'available':
                 raise UserError(_(
                     "Only available reservations can be fulfilled."))
-            # Si el bibliotecario ya creó el préstamo a mano, lo reutilizamos.
             loan = Loan.search([
                 ('book_id', '=', reservation.book_id.id),
                 ('member_id', '=', reservation.member_id.id),
@@ -281,8 +281,6 @@ class LibraryReservation(models.Model):
             ], order='id desc', limit=1)
             created = not loan
             if created:
-                # Reutilizamos la confirmación estándar: valida el socio activo,
-                # pone el libro prestado y aplica el plazo configurado.
                 loan = Loan.create({
                     'book_id': reservation.book_id.id,
                     'member_id': reservation.member_id.id,
@@ -303,14 +301,12 @@ class LibraryReservation(models.Model):
                 })
 
     def action_cancel(self):
+        """ Ejecuta la acción cancelar. """
         for reservation in self:
             if reservation.state not in ACTIVE_RESERVATION_STATES:
                 raise UserError(_(
                     "Only pending or available reservations can be cancelled."))
             book = reservation.book_id
             reservation.state = 'cancelled'
-            # Al salir de la cola puede cambiar quién es el primero. Si el libro
-            # está disponible, avisamos al siguiente pendiente para que pueda
-            # retirarlo; si está prestado, seguirá esperando a la devolución.
             if book.state == 'available':
                 self._notify_first_for_book(book)

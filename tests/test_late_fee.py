@@ -1,14 +1,13 @@
 from datetime import timedelta
-
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
-
 class TestLateFee(TransactionCase):
-
     @classmethod
+
     def setUpClass(cls):
+        """ Ejecuta setUpClass. """
         super().setUpClass()
         cls.Fee = cls.env['library.late.fee']
         cls.today = fields.Date.context_today(cls.Fee)
@@ -27,6 +26,7 @@ class TestLateFee(TransactionCase):
         })
 
     def _overdue_loan(self, days=3):
+        """ Gestiona overdue loan. """
         loan = self.env['library.loan'].create({
             'book_id': self.book.id,
             'member_id': self.member.id,
@@ -37,6 +37,7 @@ class TestLateFee(TransactionCase):
         return loan
 
     def test_cron_creates_fee_for_overdue_loan(self):
+        """ Ejecuta test cron creates fee for overdue loan. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -46,12 +47,14 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.state, 'unpaid')
 
     def test_cron_does_not_duplicate_fees(self):
+        """ Ejecuta test cron does not duplicate fees. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         self.Fee._cron_update_fees()
         self.assertEqual(self.Fee.search_count([('loan_id', '=', loan.id)]), 1)
 
     def test_grace_days_are_subtracted(self):
+        """ Ejecuta test grace days are subtracted. """
         self.env['ir.config_parameter'].sudo().set_param(
             'library_manager.late_fee_grace_days', '2')
         loan = self._overdue_loan()
@@ -61,6 +64,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.amount, 2.0)
 
     def test_max_amount_caps_the_fee(self):
+        """ Ejecuta test max amount caps the fee. """
         self.env['ir.config_parameter'].sudo().set_param(
             'library_manager.late_fee_max_amount', '4.0')
         loan = self._overdue_loan()
@@ -69,6 +73,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.amount, 4.0)
 
     def test_zero_rate_disables_fee_generation(self):
+        """ Ejecuta test zero rate disables fee generation. """
         self.env['ir.config_parameter'].sudo().set_param(
             'library_manager.late_fee_per_day', '0')
         loan = self._overdue_loan()
@@ -76,6 +81,7 @@ class TestLateFee(TransactionCase):
         self.assertFalse(self.Fee.search([('loan_id', '=', loan.id)]))
 
     def test_return_freezes_fee_at_return_date(self):
+        """ Ejecuta test return freezes fee at return date. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         loan.action_return()
@@ -85,6 +91,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.end_date, loan.return_date)
 
     def test_return_creates_historical_fee(self):
+        """ Ejecuta test return creates historical fee. """
         loan = self._overdue_loan()
         loan.action_return()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -92,6 +99,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.days_late, 3)
 
     def test_cancel_freezes_fee(self):
+        """ Ejecuta test cancel freezes fee. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         loan.action_cancel()
@@ -101,6 +109,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.end_date, self.today)
 
     def test_paid_fee_is_not_updated(self):
+        """ Ejecuta test paid fee is not updated. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -112,6 +121,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.end_date, self.today)
 
     def test_cannot_pay_twice(self):
+        """ Ejecuta test cannot pay twice. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -120,6 +130,7 @@ class TestLateFee(TransactionCase):
             fee.action_mark_paid()
 
     def test_reset_unpaid_restores_status(self):
+        """ Ejecuta test reset unpaid restores status. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -130,6 +141,7 @@ class TestLateFee(TransactionCase):
         self.assertFalse(fee.paid_by)
 
     def test_create_invoice_is_a_draft_out_invoice(self):
+        """ Ejecuta test create invoice is a draft out invoice. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -142,6 +154,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(invoice.amount_total, 6.0)
 
     def test_create_invoice_reuses_existing_one(self):
+        """ Ejecuta test create invoice reuses existing one. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -151,6 +164,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(fee.invoice_id, invoice)
 
     def test_unpaid_fee_reactivates_member_when_paid(self):
+        """ Ejecuta test unpaid fee reactivates member when paid. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -162,6 +176,7 @@ class TestLateFee(TransactionCase):
         self.assertFalse(self.member.suspension_reason)
 
     def test_manual_suspension_is_not_lifted(self):
+        """ Ejecuta test manual suspension is not lifted. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
@@ -170,6 +185,7 @@ class TestLateFee(TransactionCase):
         self.assertEqual(self.member.state, 'suspended')
 
     def test_smart_button_counts_return_the_fees(self):
+        """ Ejecuta test smart button counts return the fees. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])

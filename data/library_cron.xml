@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="ir_cron_library_overdue_email" model="ir.cron">
+        <!-- Tarea programada ir_cron_library_overdue_email -->
         <field name="name">Library: Send overdue emails</field>
         <field name="model_id" ref="model_library_loan"/>
         <field name="state">code</field>
@@ -13,6 +14,7 @@
     </record>
 
     <record id="ir_cron_library_due_soon_email" model="ir.cron">
+        <!-- Tarea programada ir_cron_library_due_soon_email -->
         <field name="name">Library: Send due soon emails</field>
         <field name="model_id" ref="model_library_loan"/>
         <field name="state">code</field>
@@ -25,6 +27,7 @@
     </record>
 
     <record id="ir_cron_library_suspend_overdue" model="ir.cron">
+        <!-- Tarea programada ir_cron_library_suspend_overdue -->
         <field name="name">Library: Suspend members with overdue loans</field>
         <field name="model_id" ref="model_library_loan"/>
         <field name="state">code</field>

@@ -1,18 +1,15 @@
 from odoo import fields, models, tools
 
-
 class LibraryLoanReport(models.Model):
     _name = 'library.loan.report'
     _description = 'Loan Statistics'
     _auto = False
     _rec_name = 'book_id'
     _order = 'loan_date desc'
-
     book_id = fields.Many2one('library.book', string='Book', readonly=True)
     author_id = fields.Many2one('library.author', string='Author', readonly=True)
     member_id = fields.Many2one('library.member', string='Member', readonly=True)
     loan_id = fields.Many2one('library.loan', string='Loan', readonly=True)
-
     loan_date = fields.Date(string='Loan Date', readonly=True)
     due_date = fields.Date(string='Due Date', readonly=True)
     return_date = fields.Date(string='Return Date', readonly=True)
@@ -21,18 +18,16 @@ class LibraryLoanReport(models.Model):
         ('returned', 'Returned'),
         ('lost', 'Lost'),
     ], string='Loan Status', readonly=True)
-
-    # Medidas (lo que se suma / promedia en los graficos)
     loan_count = fields.Integer(string='Loans', readonly=True)
     overdue_count = fields.Integer(string='Overdue Loans', readonly=True)
     days_late = fields.Float(
         string='Avg Days Late', readonly=True, digits=(16, 1), group_operator='avg')
-
     book_top_rank = fields.Integer(string='Book Rank (most borrowed)', readonly=True, group_operator='min')
     author_rank = fields.Integer(string='Author Rank', readonly=True, group_operator='min')
     member_rank = fields.Integer(string='Member Rank', readonly=True, group_operator='min')
 
     def _query(self):
+        """ Define la consulta SQL de la vista. """
         return """
             WITH book_totals AS (
                 SELECT b.id AS book_id, b.author_id AS author_id, COUNT(l.id) AS total
@@ -88,6 +83,7 @@ class LibraryLoanReport(models.Model):
         """
 
     def init(self):
+        """ Inicializa la vista SQL del modelo. """
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(
             "CREATE OR REPLACE VIEW %s AS (%s)" % (self._table, self._query()))

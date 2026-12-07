@@ -1,5 +1,4 @@
 /** @odoo-module **/
-
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { serializeDate } from "@web/core/l10n/dates";
@@ -10,8 +9,7 @@ import { CalendarCommonRenderer } from "@web/views/calendar/calendar_common/cale
 import { CalendarYearRenderer } from "@web/views/calendar/calendar_year/calendar_year_renderer";
 import { Component, onWillStart } from "@odoo/owl";
 
-// Cada día se pinta con un único color. Si en la misma fecha hay eventos de
-// categorías distintas se usa el color "multiple", sin aplicar prioridades.
+
 const KIND_COLOR = {
     start: "#5794dd",
     pending: "#dc8534",
@@ -76,9 +74,8 @@ function dayKind(kinds) {
 }
 
 function statusLabel(value) {
-    // searchRead devuelve solo la clave de la selección, no la etiqueta
-    // traducida, así que hay que traducirla aquí. El vencimiento de un préstamo
-    // devuelto a tiempo ya no existe como evento: sólo se ve la devolución.
+
+
     const key = Array.isArray(value) ? value[0] : value;
     switch (key) {
         case "start":
@@ -112,6 +109,7 @@ class LibraryLoanEventDayDialog extends Component {
         return _t("No events on this date.");
     }
 
+    // Ejecuta openLoan.
     openLoan(loanId) {
         if (this.props.close) {
             this.props.close();
@@ -120,18 +118,16 @@ class LibraryLoanEventDayDialog extends Component {
     }
 }
 
-/**
- * Calendario de préstamos sin barras ni chips: cada fecha se pinta como fondo
- * de la casilla del día. El controlador agrupa las categorías presentes en cada
- * fecha y abre un diálogo con los eventos al pinchar una casilla.
- */
+
 export class LibraryLoanEventCalendarController extends CalendarController {
+    // Inicializa el estado y servicios del componente.
     setup() {
         super.setup();
         this.eventKindsByDate = new Map();
         onWillStart(() => this.loadEventDays());
     }
 
+    // Ejecuta loadEventDays.
     async loadEventDays() {
         const events = await this.orm.searchRead(
             "library.loan.event",
@@ -169,6 +165,7 @@ export class LibraryLoanEventCalendarController extends CalendarController {
         };
     }
 
+    // Ejecuta showDayEvents.
     async showDayEvents(date) {
         const events = await this.orm.searchRead(
             "library.loan.event",
@@ -202,9 +199,10 @@ export class LibraryLoanEventCalendarController extends CalendarController {
         );
     }
 
+    // Ejecuta openLoan.
     openLoan(loanId) {
-        // Los Many2one del ORM llegan como [id, display_name]; res_id debe ser
-        // solo el id numérico (antes se pasaba "1,LN0001" y fallaba el webRead).
+
+
         let id = Array.isArray(loanId) ? loanId[0] : loanId;
         if (typeof id === "string" && id.includes(",")) {
             id = id.split(",")[0];
@@ -224,8 +222,9 @@ export class LibraryLoanEventCalendarController extends CalendarController {
     }
 }
 
-// Compartido con la vista anual, que en Odoo ya usa eventos de fondo.
+
 const backgroundDayMethods = {
+    // Ejecuta mapRecordsToEvents.
     mapRecordsToEvents() {
         const renderedDates = new Set();
         const events = [];
@@ -243,6 +242,7 @@ const backgroundDayMethods = {
         return events;
     },
 
+    // Ejecuta convertRecordToEvent.
     convertRecordToEvent(record) {
         const date = serializeDate(record.start);
         const kind = dayKind(this.props.dayKinds && this.props.dayKinds.get(date));
@@ -262,6 +262,7 @@ const backgroundDayMethods = {
         };
     },
 
+    // Ejecuta onEventRender.
     onEventRender(info) {
         const { el, event } = info;
         el.dataset.eventId = event.id;
@@ -272,9 +273,10 @@ const backgroundDayMethods = {
                 el.classList.add(KIND_CLASS[kind]);
             }
         }
-        // No se toca .fc-content: los eventos de fondo no tienen chips.
+
     },
 
+    // Ejecuta onDateClick.
     onDateClick(info) {
         if (info.jsEvent && info.jsEvent.defaultPrevented) {
             return;
@@ -282,6 +284,7 @@ const backgroundDayMethods = {
         this.props.showDayEvents(serializeDate(luxon.DateTime.fromJSDate(info.date)));
     },
 
+    // Ejecuta onEventClick.
     onEventClick(info) {
         if (
             (info.jsEvent && info.jsEvent.defaultPrevented) ||

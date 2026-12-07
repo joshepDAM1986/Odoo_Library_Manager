@@ -30,16 +30,16 @@
               action="action_library_member"
               sequence="30"/>
 
-    <!-- Desplegable Préstamos: la lista y el calendario quedan agrupados.
-         Se usa un record para poder limpiar la acción que tenía el menú antes. -->
+    
     <record id="menu_library_loan" model="ir.ui.menu">
+        <!-- Registro menu_library_loan -->
         <field name="name">Loans</field>
         <field name="parent_id" ref="menu_library_root"/>
         <field name="sequence" eval="40"/>
         <field name="action" eval="False"/>
     </record>
 
-    <!-- El calendario abre el desplegable, antes que la lista y las reservas. -->
+    
     <menuitem id="menu_library_loan_calendar"
               name="Calendar"
               parent="menu_library_loan"
@@ -58,14 +58,14 @@
               action="action_library_reservation"
               sequence="30"/>
 
-    <!-- Pestaña hermana de Préstamos, no dentro de su desplegable. -->
+    
     <menuitem id="menu_library_late_fee"
               name="Late Fees"
               parent="menu_library_root"
               action="action_library_late_fee"
               sequence="45"/>
 
-    <!-- ===== Estadisticas ===== -->
+    
     <menuitem id="menu_library_reports"
               name="Statistics"
               parent="menu_library_root"
@@ -111,7 +111,7 @@
               action="action_library_report_analysis"
               sequence="30"/>
 
-    <!-- Desplegable para datos maestros que se tocan poco -->
+    
     <menuitem id="menu_library_config"
               name="Configuration"
               parent="menu_library_root"

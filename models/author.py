@@ -5,29 +5,22 @@ import re
 import unicodedata
 from datetime import date, datetime
 import time
-
 import requests
-
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
-
 from .name_initial import INITIAL_SELECTION, name_initial
 
-
 _logger = logging.getLogger(__name__)
-
 OPEN_LIBRARY_AUTHOR_URL = 'https://openlibrary.org/authors/%s.json'
 OPEN_LIBRARY_AUTHOR_SEARCH_URL = 'https://openlibrary.org/search/authors.json'
 OPEN_LIBRARY_TIMEOUT = 30
 MAX_AUTHOR_PHOTO_BYTES = 5 * 1024 * 1024
-
 
 class LibraryAuthor(models.Model):
     _name = 'library.author'
     _description = 'Library Author'
     _inherit = ['mail.thread']
     _order = 'name'
-
     name = fields.Char(string='Author Name', required=True, index=True)
     openlibrary_key = fields.Char(
         string='Open Library ID',
@@ -49,8 +42,6 @@ class LibraryAuthor(models.Model):
         max_height=128,
         store=True,
     )
-
-    # One2many relacion con los libros
     name_initial = fields.Selection(
         INITIAL_SELECTION, string='Initial',
         compute='_compute_name_initial', store=True,
@@ -60,16 +51,12 @@ class LibraryAuthor(models.Model):
         'author_id',
         string='Books',
     )
-
-    # Contador dinamico de libros de cada autor
     book_count = fields.Integer(string='Book Count', compute='_compute_book_count')
-
     total_pages = fields.Integer(
         string='Total Pages Written',
         compute='_compute_total_pages',
         store=True,
     )
-
     _sql_constraints = [
         ('name_unique', 'UNIQUE(name)', 'The author name must be unique.'),
         ('openlibrary_key_unique', 'UNIQUE(openlibrary_key)',
@@ -77,12 +64,16 @@ class LibraryAuthor(models.Model):
     ]
 
     @api.depends('name')
+
     def _compute_name_initial(self):
+        """ Calcula la inicial del nombre. """
         for author in self:
             author.name_initial = name_initial(author.name)
 
     @api.depends('book_ids')
+
     def _compute_book_count(self):
+        """ Calcula el número de libros. """
         data = self.env['library.book']._read_group(
             [('author_id', 'in', self.ids)], ['author_id'], ['__count'])
         counts = {author.id: count for author, count in data}
@@ -90,12 +81,16 @@ class LibraryAuthor(models.Model):
             author.book_count = counts.get(author.id, 0)
 
     @api.depends('book_ids.pages')
+
     def _compute_total_pages(self):
+        """ Calcula el total de páginas. """
         for author in self:
             author.total_pages = sum(author.book_ids.mapped('pages'))
 
     @api.model
+
     def _normalize_openlibrary_name(self, name):
+        """ Normaliza el nombre para Open Library. """
         decomposed = unicodedata.normalize('NFKD', name or '')
         without_accents = ''.join(
             char for char in decomposed
@@ -106,7 +101,9 @@ class LibraryAuthor(models.Model):
         )
 
     @api.model
+
     def _openlibrary_author_key(self, reference):
+        """ Gestiona author key de Open Library. """
         match = re.search(
             r'(?:/authors/)?(OL\d+A)(?:\.json)?(?:/.*)?$',
             reference or '',
@@ -114,7 +111,9 @@ class LibraryAuthor(models.Model):
         return match.group(1) if match else False
 
     @api.model
+
     def _fetch_open_library_author(self, author_key):
+        """ Obtiene el autor en Open Library desde el servicio externo. """
         try:
             if self.env.context.get('openlibrary_bulk_refresh'):
                 time.sleep(1)
@@ -140,7 +139,9 @@ class LibraryAuthor(models.Model):
             return {}
 
     @api.model
+
     def _fetch_open_library_author_photo(self, author_key):
+        """ Obtiene la foto del autor en Open Library desde el servicio externo. """
         if not author_key:
             return False
         url = (
@@ -158,7 +159,6 @@ class LibraryAuthor(models.Model):
                 exc_info=True,
             )
             return False
-
         if not response.ok:
             return False
         content = response.content or b''
@@ -172,7 +172,9 @@ class LibraryAuthor(models.Model):
         return base64.b64encode(content).decode('ascii')
 
     @api.model
+
     def _search_open_library_author_key(self, name):
+        """ Gestiona search open library author key. """
         try:
             if self.env.context.get('openlibrary_bulk_refresh'):
                 time.sleep(1)
@@ -188,7 +190,6 @@ class LibraryAuthor(models.Model):
         except (requests.exceptions.RequestException, ValueError):
             _logger.warning('Open Library author search failed', exc_info=True)
             raise UserError(_('Could not search Open Library for this author.'))
-
         query = self._normalize_openlibrary_name(name)
         matches = []
         for item in (result.get('docs') or []) if isinstance(result, dict) else []:
@@ -206,7 +207,6 @@ class LibraryAuthor(models.Model):
             key = self._openlibrary_author_key(item.get('key'))
             if key and query in normalized_names:
                 matches.append(key)
-
         matches = list(dict.fromkeys(matches))
         if not matches:
             raise UserError(_(
@@ -220,7 +220,9 @@ class LibraryAuthor(models.Model):
         return matches[0]
 
     @api.model
+
     def _openlibrary_date(self, value):
+        """ Gestiona date de Open Library. """
         if not isinstance(value, str):
             return False
         value = value.strip()
@@ -235,7 +237,9 @@ class LibraryAuthor(models.Model):
         return False
 
     @api.model
+
     def _openlibrary_bio(self, value):
+        """ Gestiona bio de Open Library. """
         if isinstance(value, dict):
             value = value.get('value')
         return value.strip() if isinstance(value, str) and value.strip() else False
@@ -243,12 +247,11 @@ class LibraryAuthor(models.Model):
     def _apply_openlibrary_data(
         self, author_key, author_data, fallback_name=False, source_error=False,
     ):
-        """Overwrite available author metadata and log unavailable local data."""
+        """ Aplica los datos de Open Library. """
         self.ensure_one()
         author_data = author_data if isinstance(author_data, dict) else {}
         values = {}
         available = set()
-
         remote_name = (author_data.get('name') or fallback_name or '').strip()
         if remote_name:
             available.add('name')
@@ -263,7 +266,6 @@ class LibraryAuthor(models.Model):
                         'author. Resolve the duplicate and retry.'
                     ) % remote_name)
                 values['name'] = remote_name
-
         if author_key:
             available.add('openlibrary_key')
             collision = self.search([
@@ -276,25 +278,21 @@ class LibraryAuthor(models.Model):
                 ))
             if self.openlibrary_key != author_key:
                 values['openlibrary_key'] = author_key
-
         birth_date = self._openlibrary_date(author_data.get('birth_date'))
         if birth_date:
             available.add('birth_date')
             if fields.Date.to_string(self.birth_date) != birth_date:
                 values['birth_date'] = birth_date
-
         bio = self._openlibrary_bio(author_data.get('bio'))
         if bio:
             available.add('bio')
             if (self.bio or '') != bio:
                 values['bio'] = bio
-
         death_date = self._openlibrary_date(author_data.get('death_date'))
         if death_date:
             available.add('death_date')
             if fields.Date.to_string(self.death_date) != death_date:
                 values['death_date'] = death_date
-
         alternate_names = author_data.get('alternate_names') or []
         if isinstance(alternate_names, str):
             alternate_names = [alternate_names]
@@ -307,7 +305,6 @@ class LibraryAuthor(models.Model):
             available.add('alternate_names')
             if (self.alternate_names or '') != aliases_text:
                 values['alternate_names'] = aliases_text
-
         links = []
         for link in author_data.get('links') or []:
             if not isinstance(link, dict):
@@ -322,13 +319,11 @@ class LibraryAuthor(models.Model):
             available.add('external_links')
             if (self.external_links or '') != links_text:
                 values['external_links'] = links_text
-
         photo = self._fetch_open_library_author_photo(author_key)
         if photo:
             available.add('photo')
             if (self.photo or '') != photo:
                 values['photo'] = photo
-
         labels = {
             'name': _('name'),
             'openlibrary_key': _('Open Library ID'),
@@ -357,7 +352,6 @@ class LibraryAuthor(models.Model):
         changed = [labels[field_name] for field_name in values]
         if values:
             self.write(values)
-
         messages = [_('Open Library metadata check completed.')]
         if changed:
             messages.append(_('Updated fields: %s') % ', '.join(changed))
@@ -382,12 +376,12 @@ class LibraryAuthor(models.Model):
         return changed, retained, ' '.join(messages)
 
     def action_fill_from_openlibrary(self):
+        """ Ejecuta la acción rellenar desde Open Library. """
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group(
             'library_manager.group_library_manager'
         ):
             raise AccessError(_('Only librarians can use author autofill.'))
-
         try:
             author_key = self._openlibrary_author_key(self.openlibrary_key)
             if not author_key:
@@ -431,13 +425,13 @@ class LibraryAuthor(models.Model):
         }
 
     def action_queue_openlibrary_refresh(self):
+        """ Ejecuta la acción encolar la actualización de Open Library. """
         if not self:
             raise UserError(_('Select at least one author to refresh.'))
         if not self.env.su and not self.env.user.has_group(
             'library_manager.group_library_manager'
         ):
             raise AccessError(_('Only librarians can queue author refreshes.'))
-
         Queue = self.env['library.metadata.refresh'].sudo()
         existing_ids = set(Queue.search([
             ('state', 'in', ['queued', 'processing']),
@@ -446,7 +440,6 @@ class LibraryAuthor(models.Model):
         to_queue = self.filtered(lambda author: author.id not in existing_ids)
         if to_queue:
             Queue.create([{'author_id': author.id} for author in to_queue])
-
         if not to_queue:
             message = _('The selected authors already have queued refreshes.')
         else:
@@ -465,6 +458,7 @@ class LibraryAuthor(models.Model):
         }
 
     def action_view_author_books(self):
+        """ Abre la vista de los libros del autor. """
         self.ensure_one()
         return {
             'name': _('Books'),
@@ -476,11 +470,14 @@ class LibraryAuthor(models.Model):
         }
 
     def action_print_report(self):
+        """ Imprime report. """
         self.ensure_one()
         return self.env.ref('library_manager.action_report_library_author').report_action(self)
 
     @api.constrains('birth_date')
+
     def _check_birth_date(self):
+        """ Valida la fecha de nacimiento. """
         today = fields.Date.today()
         for author in self:
             if author.birth_date and author.birth_date > today:

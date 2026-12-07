@@ -453,7 +453,7 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 | Late Fees | Unpaid late fees, Paid late fees |
 
 - **RF-PAN-01** Each card shows the number of records that meet its filter, and clicking it opens the matching list with that same filter applied.
-- **RF-PAN-02** The *New Loan* and *New Book* shortcuts are only shown to users who have create permission on the model, so a reader is not offered buttons that would end in an error.
+- **RF-PAN-02** The dashboard header keeps only theme selection and refresh; record creation is done from each model's regular views.
 - **RF-PAN-03** The dashboard header lets the user switch between four themes (*Editorial*, the default; *Ocean*, *Desert* and *Forest*). The selected theme is saved in the browser (`localStorage`, key `library_manager.theme`), applied to `document.body` as `o_library_theme_<id>` so library views keep the same look, and restored automatically whenever the backend is loaded.
 - **RF-PAN-04** Reservation and late-fee counters are grouped by `state` in the same batched read used for the other sections; the card labels and the *Reservations* / *Late Fees* section titles are translatable.
 

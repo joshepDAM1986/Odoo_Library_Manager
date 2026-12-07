@@ -5,17 +5,14 @@ DEFAULT_LATE_FEE_PER_DAY = 1.0
 DEFAULT_LATE_FEE_MAX_AMOUNT = 0.0
 DEFAULT_LATE_FEE_GRACE_DAYS = 0
 
-
 class LibraryLateFee(models.Model):
     _name = 'library.late.fee'
     _description = 'Library Late Fee'
     _inherit = ['mail.thread']
     _order = 'end_date desc, id desc'
-
     name = fields.Char(
         string='Fee Reference', required=True, readonly=True,
         copy=False, default='New')
-
     loan_id = fields.Many2one(
         'library.loan', string='Loan', required=True, readonly=True,
         ondelete='restrict', index=True)
@@ -28,7 +25,6 @@ class LibraryLateFee(models.Model):
     company_id = fields.Many2one(
         'res.company', string='Company',
         default=lambda self: self.env.company, readonly=True)
-
     end_date = fields.Date(
         string='Counted Until', readonly=True,
         help='Last day included in the fee. While the loan is ongoing it is '
@@ -46,14 +42,12 @@ class LibraryLateFee(models.Model):
     currency_id = fields.Many2one(
         'res.currency', string='Currency',
         default=lambda self: self.env.company.currency_id, readonly=True)
-
     state = fields.Selection([
         ('unpaid', 'Unpaid'),
         ('paid', 'Paid'),
     ], string='Status', default='unpaid', tracking=True, index=True)
     payment_date = fields.Date(string='Paid On', readonly=True)
     paid_by = fields.Many2one('res.users', string='Paid By', readonly=True)
-
     invoice_id = fields.Many2one(
         'account.move', string='Invoice', readonly=True, copy=False,
         ondelete='set null')
@@ -62,13 +56,14 @@ class LibraryLateFee(models.Model):
         readonly=True)
     invoice_move_state = fields.Selection(
         related='invoice_id.state', string='Invoice Status', readonly=True)
-
     _sql_constraints = [
         ('loan_unique', 'UNIQUE(loan_id)', 'Only one late fee per loan.'),
     ]
 
     @api.model
+
     def _get_number_setting(self, key, default, cast=float):
+        """ Obtiene un ajuste numérico. """
         value = self.env['ir.config_parameter'].sudo().get_param(key, default)
         try:
             return cast(value)
@@ -76,7 +71,9 @@ class LibraryLateFee(models.Model):
             return default
 
     @api.model
+
     def _current_settings(self):
+        """ Gestiona la configuración actual. """
         return {
             'rate': max(self._get_number_setting(
                 'library_manager.late_fee_per_day', DEFAULT_LATE_FEE_PER_DAY), 0),
@@ -89,7 +86,9 @@ class LibraryLateFee(models.Model):
         }
 
     @api.depends('due_date', 'end_date', 'grace_days', 'rate_per_day', 'max_amount')
+
     def _compute_amounts(self):
+        """ Calcula los importes. """
         for fee in self:
             days = 0
             if fee.due_date and fee.end_date:
@@ -101,7 +100,9 @@ class LibraryLateFee(models.Model):
             fee.amount = amount
 
     @api.model_create_multi
+
     def create(self, vals_list):
+        """ Crea registros aplicando la lógica del modelo. """
         for vals in vals_list:
             if vals.get('name', 'New') == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code(
@@ -109,7 +110,9 @@ class LibraryLateFee(models.Model):
         return super().create(vals_list)
 
     @api.model
+
     def _create_for_loan(self, loan, end_date):
+        """ Crea la multa para el préstamo. """
         settings = self._current_settings()
         if settings['rate'] <= 0:
             return self.browse()
@@ -123,8 +126,9 @@ class LibraryLateFee(models.Model):
         })
 
     @api.model
+
     def _finalize_for_loans(self, loans, end_date=None):
-        """Cierra el contador de multas de los préstamos que ya terminaron."""
+        """ Gestiona las multas al finalizar préstamos. """
         end_date = end_date or fields.Date.context_today(self)
         for loan in loans:
             fee = self.search([('loan_id', '=', loan.id)], limit=1)
@@ -135,13 +139,13 @@ class LibraryLateFee(models.Model):
                 self._create_for_loan(loan, end_date)
 
     @api.model
+
     def _cron_update_fees(self):
-        """Crea y actualiza multas; no envia correos ni duplica por préstamo."""
+        """ Ejecuta la tarea programada actualizar multas. """
         today = fields.Date.context_today(self)
         settings = self._current_settings()
         if settings['rate'] <= 0:
             return
-
         loans = self.env['library.loan'].search([
             ('state', '=', 'ongoing'), ('due_date', '<', today)])
         for loan in loans:
@@ -151,9 +155,6 @@ class LibraryLateFee(models.Model):
                     fee.end_date = today
             else:
                 self._create_for_loan(loan, today)
-
-        # Préstamos ya devueltos antes de instalar la función: se genera la
-        # multa histórica una sola vez, con la fecha real de devolución.
         returned = self.env['library.loan'].search([
             ('state', '=', 'returned'), ('return_date', '!=', False)])
         for loan in returned:
@@ -167,6 +168,7 @@ class LibraryLateFee(models.Model):
                 self._create_for_loan(loan, loan.return_date)
 
     def action_mark_paid(self):
+        """ Ejecuta la acción marcar como pagada. """
         for fee in self:
             if fee.state != 'unpaid':
                 raise UserError(_("Only unpaid late fees can be paid."))
@@ -178,6 +180,7 @@ class LibraryLateFee(models.Model):
         self._maybe_reactivate_members(self.mapped('member_id'))
 
     def action_reset_unpaid(self):
+        """ Ejecuta la acción restablecer como no pagada. """
         for fee in self:
             if fee.state != 'paid':
                 raise UserError(_("Only paid late fees can be reset."))
@@ -188,13 +191,13 @@ class LibraryLateFee(models.Model):
             })
 
     @api.model
+
     def _maybe_reactivate_members(self, members):
+        """ Ejecuta condicionalmente la reactivación de socios. """
         today = fields.Date.context_today(self)
         for member in members:
             if member.state != 'suspended':
                 continue
-            # Las suspensiones manuales (y las antiguas sin motivo) nunca se
-            # levantan automáticamente al pagar una multa.
             if member.suspension_reason not in ('overdue', 'late_fee'):
                 continue
             if self.search_count([
@@ -207,12 +210,7 @@ class LibraryLateFee(models.Model):
             member.action_activate()
 
     def _get_income_account(self):
-        """Devuelve la cuenta de ingresos de multas y la crea si falta.
-
-        En una instalación nueva sin datos demo, el plan contable puede
-        terminar de cargarse después de los datos del módulo, por lo que el
-        registro XML de la cuenta todavía no exista al facturar por primera
-        vez."""
+        """ Obtiene la cuenta de ingresos. """
         account = self.env.ref(
             'library_manager.account_library_late_fee',
             raise_if_not_found=False)
@@ -226,6 +224,7 @@ class LibraryLateFee(models.Model):
         })
 
     def action_create_invoice(self):
+        """ Ejecuta la acción crear la factura. """
         self.ensure_one()
         if not self.env.user.has_group('account.group_account_invoice'):
             raise UserError(_(

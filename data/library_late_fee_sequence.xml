@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="seq_library_late_fee" model="ir.sequence">
+        <!-- Secuencia seq_library_late_fee -->
         <field name="name">Library Late Fee</field>
         <field name="code">library.late.fee</field>
         <field name="prefix">MF</field>

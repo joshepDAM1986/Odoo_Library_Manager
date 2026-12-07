@@ -1,9 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<!-- Préstamos demo de 2026: 5 por socio, 67 libros cubiertos, estados
-     returned/cancelled/ongoing y 9 en retraso. Marcas de aviso rellenas
-     para no llenar la cola de correos al cargar los datos. -->
+
 <odoo noupdate="1">
     <record id="loan_demo_001" model="library.loan">
+        <!-- Registro loan_demo_001 -->
         <field name="book_id" ref="book_ol32895958m"/>
         <field name="member_id" ref="member_demo_1"/>
         <field name="loan_date">2026-01-05</field>
@@ -12,6 +11,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_002" model="library.loan">
+        <!-- Registro loan_demo_002 -->
         <field name="book_id" ref="book_ol26876025m"/>
         <field name="member_id" ref="member_demo_1"/>
         <field name="loan_date">2026-02-18</field>
@@ -20,6 +20,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_003" model="library.loan">
+        <!-- Registro loan_demo_003 -->
         <field name="book_id" ref="book_ol13241589m"/>
         <field name="member_id" ref="member_demo_1"/>
         <field name="loan_date">2026-04-08</field>
@@ -27,6 +28,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_004" model="library.loan">
+        <!-- Registro loan_demo_004 -->
         <field name="book_id" ref="book_ol24730107m"/>
         <field name="member_id" ref="member_demo_1"/>
         <field name="loan_date">2026-06-20</field>
@@ -35,6 +37,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_005" model="library.loan">
+        <!-- Registro loan_demo_005 -->
         <field name="book_id" ref="book_ol6884672m"/>
         <field name="member_id" ref="member_demo_1"/>
         <field name="loan_date">2026-09-01</field>
@@ -44,6 +47,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_006" model="library.loan">
+        <!-- Registro loan_demo_006 -->
         <field name="book_id" ref="book_ol45612824m"/>
         <field name="member_id" ref="member_demo_2"/>
         <field name="loan_date">2026-01-06</field>
@@ -52,6 +56,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_007" model="library.loan">
+        <!-- Registro loan_demo_007 -->
         <field name="book_id" ref="book_ol1878713m"/>
         <field name="member_id" ref="member_demo_2"/>
         <field name="loan_date">2026-02-19</field>
@@ -60,6 +65,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_008" model="library.loan">
+        <!-- Registro loan_demo_008 -->
         <field name="book_id" ref="book_ol12989845m"/>
         <field name="member_id" ref="member_demo_2"/>
         <field name="loan_date">2026-04-09</field>
@@ -67,6 +73,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_009" model="library.loan">
+        <!-- Registro loan_demo_009 -->
         <field name="book_id" ref="book_ol26575304m"/>
         <field name="member_id" ref="member_demo_2"/>
         <field name="loan_date">2026-06-21</field>
@@ -75,6 +82,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_010" model="library.loan">
+        <!-- Registro loan_demo_010 -->
         <field name="book_id" ref="book_ol36151968m"/>
         <field name="member_id" ref="member_demo_2"/>
         <field name="loan_date">2026-11-13</field>
@@ -84,6 +92,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_011" model="library.loan">
+        <!-- Registro loan_demo_011 -->
         <field name="book_id" ref="book_ol9724283m"/>
         <field name="member_id" ref="member_demo_3"/>
         <field name="loan_date">2026-01-07</field>
@@ -92,6 +101,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_012" model="library.loan">
+        <!-- Registro loan_demo_012 -->
         <field name="book_id" ref="book_ol47151946m"/>
         <field name="member_id" ref="member_demo_3"/>
         <field name="loan_date">2026-02-20</field>
@@ -100,6 +110,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_013" model="library.loan">
+        <!-- Registro loan_demo_013 -->
         <field name="book_id" ref="book_ol13355288m"/>
         <field name="member_id" ref="member_demo_3"/>
         <field name="loan_date">2026-04-10</field>
@@ -107,6 +118,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_014" model="library.loan">
+        <!-- Registro loan_demo_014 -->
         <field name="book_id" ref="book_ol47394363m"/>
         <field name="member_id" ref="member_demo_3"/>
         <field name="loan_date">2026-06-22</field>
@@ -115,6 +127,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_015" model="library.loan">
+        <!-- Registro loan_demo_015 -->
         <field name="book_id" ref="book_ol47476144m"/>
         <field name="member_id" ref="member_demo_3"/>
         <field name="loan_date">2026-09-07</field>
@@ -123,6 +136,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_016" model="library.loan">
+        <!-- Registro loan_demo_016 -->
         <field name="book_id" ref="book_ol9889988m"/>
         <field name="member_id" ref="member_demo_4"/>
         <field name="loan_date">2026-01-08</field>
@@ -131,6 +145,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_017" model="library.loan">
+        <!-- Registro loan_demo_017 -->
         <field name="book_id" ref="book_ol13189123m"/>
         <field name="member_id" ref="member_demo_4"/>
         <field name="loan_date">2026-02-21</field>
@@ -139,6 +154,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_018" model="library.loan">
+        <!-- Registro loan_demo_018 -->
         <field name="book_id" ref="book_ol13268197m"/>
         <field name="member_id" ref="member_demo_4"/>
         <field name="loan_date">2026-04-11</field>
@@ -146,6 +162,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_019" model="library.loan">
+        <!-- Registro loan_demo_019 -->
         <field name="book_id" ref="book_ol33148613m"/>
         <field name="member_id" ref="member_demo_4"/>
         <field name="loan_date">2026-06-23</field>
@@ -154,6 +171,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_020" model="library.loan">
+        <!-- Registro loan_demo_020 -->
         <field name="book_id" ref="book_ol31935416m"/>
         <field name="member_id" ref="member_demo_4"/>
         <field name="loan_date">2026-09-08</field>
@@ -162,6 +180,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_021" model="library.loan">
+        <!-- Registro loan_demo_021 -->
         <field name="book_id" ref="book_ol9666447m"/>
         <field name="member_id" ref="member_demo_5"/>
         <field name="loan_date">2026-01-09</field>
@@ -170,6 +189,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_022" model="library.loan">
+        <!-- Registro loan_demo_022 -->
         <field name="book_id" ref="book_ol9137998m"/>
         <field name="member_id" ref="member_demo_5"/>
         <field name="loan_date">2026-02-22</field>
@@ -178,6 +198,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_023" model="library.loan">
+        <!-- Registro loan_demo_023 -->
         <field name="book_id" ref="book_ol13192371m"/>
         <field name="member_id" ref="member_demo_5"/>
         <field name="loan_date">2026-04-12</field>
@@ -185,6 +206,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_024" model="library.loan">
+        <!-- Registro loan_demo_024 -->
         <field name="book_id" ref="book_ol60608500m"/>
         <field name="member_id" ref="member_demo_5"/>
         <field name="loan_date">2026-06-24</field>
@@ -193,6 +215,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_025" model="library.loan">
+        <!-- Registro loan_demo_025 -->
         <field name="book_id" ref="book_ol110968w"/>
         <field name="member_id" ref="member_demo_5"/>
         <field name="loan_date">2026-09-09</field>
@@ -201,6 +224,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_026" model="library.loan">
+        <!-- Registro loan_demo_026 -->
         <field name="book_id" ref="book_ol25930507m"/>
         <field name="member_id" ref="member_demo_6"/>
         <field name="loan_date">2026-01-10</field>
@@ -209,6 +233,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_027" model="library.loan">
+        <!-- Registro loan_demo_027 -->
         <field name="book_id" ref="book_ol24962011m"/>
         <field name="member_id" ref="member_demo_6"/>
         <field name="loan_date">2026-02-23</field>
@@ -217,6 +242,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_028" model="library.loan">
+        <!-- Registro loan_demo_028 -->
         <field name="book_id" ref="book_ol25891386m"/>
         <field name="member_id" ref="member_demo_6"/>
         <field name="loan_date">2026-04-13</field>
@@ -224,6 +250,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_029" model="library.loan">
+        <!-- Registro loan_demo_029 -->
         <field name="book_id" ref="book_ol37039928m"/>
         <field name="member_id" ref="member_demo_6"/>
         <field name="loan_date">2026-06-25</field>
@@ -232,6 +259,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_030" model="library.loan">
+        <!-- Registro loan_demo_030 -->
         <field name="book_id" ref="book_ol37812648m"/>
         <field name="member_id" ref="member_demo_6"/>
         <field name="loan_date">2026-09-10</field>
@@ -240,6 +268,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_031" model="library.loan">
+        <!-- Registro loan_demo_031 -->
         <field name="book_id" ref="book_ol292866m"/>
         <field name="member_id" ref="member_demo_7"/>
         <field name="loan_date">2026-01-11</field>
@@ -248,6 +277,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_032" model="library.loan">
+        <!-- Registro loan_demo_032 -->
         <field name="book_id" ref="book_ol9522104m"/>
         <field name="member_id" ref="member_demo_7"/>
         <field name="loan_date">2026-02-24</field>
@@ -256,6 +286,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_033" model="library.loan">
+        <!-- Registro loan_demo_033 -->
         <field name="book_id" ref="book_ol9128878m"/>
         <field name="member_id" ref="member_demo_7"/>
         <field name="loan_date">2026-04-14</field>
@@ -263,6 +294,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_034" model="library.loan">
+        <!-- Registro loan_demo_034 -->
         <field name="book_id" ref="book_ol25662728m"/>
         <field name="member_id" ref="member_demo_7"/>
         <field name="loan_date">2026-06-26</field>
@@ -271,6 +303,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_035" model="library.loan">
+        <!-- Registro loan_demo_035 -->
         <field name="book_id" ref="book_ol27506465m"/>
         <field name="member_id" ref="member_demo_7"/>
         <field name="loan_date">2026-09-07</field>
@@ -280,6 +313,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_036" model="library.loan">
+        <!-- Registro loan_demo_036 -->
         <field name="book_id" ref="book_ol30621390m"/>
         <field name="member_id" ref="member_demo_8"/>
         <field name="loan_date">2026-01-12</field>
@@ -288,6 +322,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_037" model="library.loan">
+        <!-- Registro loan_demo_037 -->
         <field name="book_id" ref="book_ol26384784m"/>
         <field name="member_id" ref="member_demo_8"/>
         <field name="loan_date">2026-02-25</field>
@@ -296,6 +331,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_038" model="library.loan">
+        <!-- Registro loan_demo_038 -->
         <field name="book_id" ref="book_ol35630649m"/>
         <field name="member_id" ref="member_demo_8"/>
         <field name="loan_date">2026-04-15</field>
@@ -303,6 +339,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_039" model="library.loan">
+        <!-- Registro loan_demo_039 -->
         <field name="book_id" ref="book_ol32370806m"/>
         <field name="member_id" ref="member_demo_8"/>
         <field name="loan_date">2026-06-27</field>
@@ -311,6 +348,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_040" model="library.loan">
+        <!-- Registro loan_demo_040 -->
         <field name="book_id" ref="book_ol878232m"/>
         <field name="member_id" ref="member_demo_8"/>
         <field name="loan_date">2026-11-19</field>
@@ -320,6 +358,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_041" model="library.loan">
+        <!-- Registro loan_demo_041 -->
         <field name="book_id" ref="book_ol58656056m"/>
         <field name="member_id" ref="member_demo_9"/>
         <field name="loan_date">2026-01-13</field>
@@ -328,6 +367,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_042" model="library.loan">
+        <!-- Registro loan_demo_042 -->
         <field name="book_id" ref="book_ol17147642m"/>
         <field name="member_id" ref="member_demo_9"/>
         <field name="loan_date">2026-02-26</field>
@@ -336,6 +376,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_043" model="library.loan">
+        <!-- Registro loan_demo_043 -->
         <field name="book_id" ref="book_ol12986660m"/>
         <field name="member_id" ref="member_demo_9"/>
         <field name="loan_date">2026-04-16</field>
@@ -343,6 +384,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_044" model="library.loan">
+        <!-- Registro loan_demo_044 -->
         <field name="book_id" ref="book_ol25773986m"/>
         <field name="member_id" ref="member_demo_9"/>
         <field name="loan_date">2026-06-28</field>
@@ -351,6 +393,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_045" model="library.loan">
+        <!-- Registro loan_demo_045 -->
         <field name="book_id" ref="book_ol26956623m"/>
         <field name="member_id" ref="member_demo_9"/>
         <field name="loan_date">2026-09-13</field>
@@ -359,6 +402,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_046" model="library.loan">
+        <!-- Registro loan_demo_046 -->
         <field name="book_id" ref="book_ol47267791m"/>
         <field name="member_id" ref="member_demo_10"/>
         <field name="loan_date">2026-01-14</field>
@@ -367,6 +411,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_047" model="library.loan">
+        <!-- Registro loan_demo_047 -->
         <field name="book_id" ref="book_ol20925793m"/>
         <field name="member_id" ref="member_demo_10"/>
         <field name="loan_date">2026-02-27</field>
@@ -375,6 +420,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_048" model="library.loan">
+        <!-- Registro loan_demo_048 -->
         <field name="book_id" ref="book_ol47410909m"/>
         <field name="member_id" ref="member_demo_10"/>
         <field name="loan_date">2026-04-17</field>
@@ -382,6 +428,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_049" model="library.loan">
+        <!-- Registro loan_demo_049 -->
         <field name="book_id" ref="book_ol47548249m"/>
         <field name="member_id" ref="member_demo_10"/>
         <field name="loan_date">2026-06-29</field>
@@ -390,6 +437,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_050" model="library.loan">
+        <!-- Registro loan_demo_050 -->
         <field name="book_id" ref="book_ol12952757m"/>
         <field name="member_id" ref="member_demo_10"/>
         <field name="loan_date">2026-09-14</field>
@@ -398,6 +446,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_051" model="library.loan">
+        <!-- Registro loan_demo_051 -->
         <field name="book_id" ref="book_ol37622845m"/>
         <field name="member_id" ref="member_demo_11"/>
         <field name="loan_date">2026-01-15</field>
@@ -406,6 +455,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_052" model="library.loan">
+        <!-- Registro loan_demo_052 -->
         <field name="book_id" ref="book_ol3174961m"/>
         <field name="member_id" ref="member_demo_11"/>
         <field name="loan_date">2026-02-28</field>
@@ -414,6 +464,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_053" model="library.loan">
+        <!-- Registro loan_demo_053 -->
         <field name="book_id" ref="book_ol13268279m"/>
         <field name="member_id" ref="member_demo_11"/>
         <field name="loan_date">2026-04-18</field>
@@ -421,6 +472,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_054" model="library.loan">
+        <!-- Registro loan_demo_054 -->
         <field name="book_id" ref="book_ol9130091m"/>
         <field name="member_id" ref="member_demo_11"/>
         <field name="loan_date">2026-06-30</field>
@@ -429,6 +481,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_055" model="library.loan">
+        <!-- Registro loan_demo_055 -->
         <field name="book_id" ref="book_ol28340325m"/>
         <field name="member_id" ref="member_demo_11"/>
         <field name="loan_date">2026-09-15</field>
@@ -437,6 +490,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_056" model="library.loan">
+        <!-- Registro loan_demo_056 -->
         <field name="book_id" ref="book_ol18341081m"/>
         <field name="member_id" ref="member_demo_12"/>
         <field name="loan_date">2026-01-16</field>
@@ -445,6 +499,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_057" model="library.loan">
+        <!-- Registro loan_demo_057 -->
         <field name="book_id" ref="book_ol13190261m"/>
         <field name="member_id" ref="member_demo_12"/>
         <field name="loan_date">2026-03-01</field>
@@ -453,6 +508,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_058" model="library.loan">
+        <!-- Registro loan_demo_058 -->
         <field name="book_id" ref="book_ol47352840m"/>
         <field name="member_id" ref="member_demo_12"/>
         <field name="loan_date">2026-04-19</field>
@@ -460,6 +516,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_059" model="library.loan">
+        <!-- Registro loan_demo_059 -->
         <field name="book_id" ref="book_ol13187031m"/>
         <field name="member_id" ref="member_demo_12"/>
         <field name="loan_date">2026-07-01</field>
@@ -468,6 +525,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_060" model="library.loan">
+        <!-- Registro loan_demo_060 -->
         <field name="book_id" ref="book_ol35617822m"/>
         <field name="member_id" ref="member_demo_12"/>
         <field name="loan_date">2026-09-16</field>
@@ -476,6 +534,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_061" model="library.loan">
+        <!-- Registro loan_demo_061 -->
         <field name="book_id" ref="book_ol33119651m"/>
         <field name="member_id" ref="member_demo_13"/>
         <field name="loan_date">2026-01-05</field>
@@ -484,6 +543,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_062" model="library.loan">
+        <!-- Registro loan_demo_062 -->
         <field name="book_id" ref="book_ol3569779m"/>
         <field name="member_id" ref="member_demo_13"/>
         <field name="loan_date">2026-03-02</field>
@@ -492,6 +552,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_063" model="library.loan">
+        <!-- Registro loan_demo_063 -->
         <field name="book_id" ref="book_ol32557466m"/>
         <field name="member_id" ref="member_demo_13"/>
         <field name="loan_date">2026-04-20</field>
@@ -499,6 +560,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_064" model="library.loan">
+        <!-- Registro loan_demo_064 -->
         <field name="book_id" ref="book_ol13241592m"/>
         <field name="member_id" ref="member_demo_13"/>
         <field name="loan_date">2026-07-02</field>
@@ -507,6 +569,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_065" model="library.loan">
+        <!-- Registro loan_demo_065 -->
         <field name="book_id" ref="book_ol9117032m"/>
         <field name="member_id" ref="member_demo_13"/>
         <field name="loan_date">2026-09-13</field>
@@ -516,6 +579,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_066" model="library.loan">
+        <!-- Registro loan_demo_066 -->
         <field name="book_id" ref="book_ol9618808m"/>
         <field name="member_id" ref="member_demo_14"/>
         <field name="loan_date">2026-01-06</field>
@@ -524,6 +588,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_067" model="library.loan">
+        <!-- Registro loan_demo_067 -->
         <field name="book_id" ref="book_ol47151948m"/>
         <field name="member_id" ref="member_demo_14"/>
         <field name="loan_date">2026-03-03</field>
@@ -532,6 +597,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_068" model="library.loan">
+        <!-- Registro loan_demo_068 -->
         <field name="book_id" ref="book_ol32895958m"/>
         <field name="member_id" ref="member_demo_14"/>
         <field name="loan_date">2026-04-21</field>
@@ -539,6 +605,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_069" model="library.loan">
+        <!-- Registro loan_demo_069 -->
         <field name="book_id" ref="book_ol26876025m"/>
         <field name="member_id" ref="member_demo_14"/>
         <field name="loan_date">2026-07-03</field>
@@ -547,6 +614,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_070" model="library.loan">
+        <!-- Registro loan_demo_070 -->
         <field name="book_id" ref="book_ol13241589m"/>
         <field name="member_id" ref="member_demo_14"/>
         <field name="loan_date">2026-11-15</field>
@@ -556,6 +624,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_071" model="library.loan">
+        <!-- Registro loan_demo_071 -->
         <field name="book_id" ref="book_ol24730107m"/>
         <field name="member_id" ref="member_demo_15"/>
         <field name="loan_date">2026-01-07</field>
@@ -564,6 +633,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_072" model="library.loan">
+        <!-- Registro loan_demo_072 -->
         <field name="book_id" ref="book_ol6884672m"/>
         <field name="member_id" ref="member_demo_15"/>
         <field name="loan_date">2026-02-18</field>
@@ -572,6 +642,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_073" model="library.loan">
+        <!-- Registro loan_demo_073 -->
         <field name="book_id" ref="book_ol45612824m"/>
         <field name="member_id" ref="member_demo_15"/>
         <field name="loan_date">2026-04-08</field>
@@ -579,6 +650,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_074" model="library.loan">
+        <!-- Registro loan_demo_074 -->
         <field name="book_id" ref="book_ol1878713m"/>
         <field name="member_id" ref="member_demo_15"/>
         <field name="loan_date">2026-07-04</field>
@@ -587,6 +659,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_075" model="library.loan">
+        <!-- Registro loan_demo_075 -->
         <field name="book_id" ref="book_ol12989845m"/>
         <field name="member_id" ref="member_demo_15"/>
         <field name="loan_date">2026-09-19</field>
@@ -595,6 +668,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_076" model="library.loan">
+        <!-- Registro loan_demo_076 -->
         <field name="book_id" ref="book_ol26575304m"/>
         <field name="member_id" ref="member_demo_16"/>
         <field name="loan_date">2026-01-08</field>
@@ -603,6 +677,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_077" model="library.loan">
+        <!-- Registro loan_demo_077 -->
         <field name="book_id" ref="book_ol36151968m"/>
         <field name="member_id" ref="member_demo_16"/>
         <field name="loan_date">2026-02-19</field>
@@ -611,6 +686,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_078" model="library.loan">
+        <!-- Registro loan_demo_078 -->
         <field name="book_id" ref="book_ol9724283m"/>
         <field name="member_id" ref="member_demo_16"/>
         <field name="loan_date">2026-04-09</field>
@@ -618,6 +694,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_079" model="library.loan">
+        <!-- Registro loan_demo_079 -->
         <field name="book_id" ref="book_ol47151946m"/>
         <field name="member_id" ref="member_demo_16"/>
         <field name="loan_date">2026-07-05</field>
@@ -626,6 +703,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_080" model="library.loan">
+        <!-- Registro loan_demo_080 -->
         <field name="book_id" ref="book_ol13355288m"/>
         <field name="member_id" ref="member_demo_16"/>
         <field name="loan_date">2026-09-20</field>
@@ -634,6 +712,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_081" model="library.loan">
+        <!-- Registro loan_demo_081 -->
         <field name="book_id" ref="book_ol47394363m"/>
         <field name="member_id" ref="member_demo_17"/>
         <field name="loan_date">2026-01-09</field>
@@ -642,6 +721,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_082" model="library.loan">
+        <!-- Registro loan_demo_082 -->
         <field name="book_id" ref="book_ol47476144m"/>
         <field name="member_id" ref="member_demo_17"/>
         <field name="loan_date">2026-02-20</field>
@@ -650,6 +730,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_083" model="library.loan">
+        <!-- Registro loan_demo_083 -->
         <field name="book_id" ref="book_ol9889988m"/>
         <field name="member_id" ref="member_demo_17"/>
         <field name="loan_date">2026-04-10</field>
@@ -657,6 +738,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_084" model="library.loan">
+        <!-- Registro loan_demo_084 -->
         <field name="book_id" ref="book_ol13189123m"/>
         <field name="member_id" ref="member_demo_17"/>
         <field name="loan_date">2026-06-20</field>
@@ -665,6 +747,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_085" model="library.loan">
+        <!-- Registro loan_demo_085 -->
         <field name="book_id" ref="book_ol13268197m"/>
         <field name="member_id" ref="member_demo_17"/>
         <field name="loan_date">2026-09-21</field>
@@ -673,6 +756,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_086" model="library.loan">
+        <!-- Registro loan_demo_086 -->
         <field name="book_id" ref="book_ol33148613m"/>
         <field name="member_id" ref="member_demo_18"/>
         <field name="loan_date">2026-01-10</field>
@@ -681,6 +765,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_087" model="library.loan">
+        <!-- Registro loan_demo_087 -->
         <field name="book_id" ref="book_ol31935416m"/>
         <field name="member_id" ref="member_demo_18"/>
         <field name="loan_date">2026-02-21</field>
@@ -689,6 +774,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_088" model="library.loan">
+        <!-- Registro loan_demo_088 -->
         <field name="book_id" ref="book_ol9666447m"/>
         <field name="member_id" ref="member_demo_18"/>
         <field name="loan_date">2026-04-11</field>
@@ -696,6 +782,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_089" model="library.loan">
+        <!-- Registro loan_demo_089 -->
         <field name="book_id" ref="book_ol9137998m"/>
         <field name="member_id" ref="member_demo_18"/>
         <field name="loan_date">2026-06-21</field>
@@ -704,6 +791,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_090" model="library.loan">
+        <!-- Registro loan_demo_090 -->
         <field name="book_id" ref="book_ol13192371m"/>
         <field name="member_id" ref="member_demo_18"/>
         <field name="loan_date">2026-09-22</field>
@@ -712,6 +800,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_091" model="library.loan">
+        <!-- Registro loan_demo_091 -->
         <field name="book_id" ref="book_ol60608500m"/>
         <field name="member_id" ref="member_demo_19"/>
         <field name="loan_date">2026-01-11</field>
@@ -720,6 +809,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_092" model="library.loan">
+        <!-- Registro loan_demo_092 -->
         <field name="book_id" ref="book_ol110968w"/>
         <field name="member_id" ref="member_demo_19"/>
         <field name="loan_date">2026-02-22</field>
@@ -728,6 +818,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_093" model="library.loan">
+        <!-- Registro loan_demo_093 -->
         <field name="book_id" ref="book_ol25930507m"/>
         <field name="member_id" ref="member_demo_19"/>
         <field name="loan_date">2026-04-12</field>
@@ -735,6 +826,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_094" model="library.loan">
+        <!-- Registro loan_demo_094 -->
         <field name="book_id" ref="book_ol24962011m"/>
         <field name="member_id" ref="member_demo_19"/>
         <field name="loan_date">2026-06-22</field>
@@ -743,6 +835,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_095" model="library.loan">
+        <!-- Registro loan_demo_095 -->
         <field name="book_id" ref="book_ol25891386m"/>
         <field name="member_id" ref="member_demo_19"/>
         <field name="loan_date">2026-09-19</field>
@@ -752,6 +845,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_096" model="library.loan">
+        <!-- Registro loan_demo_096 -->
         <field name="book_id" ref="book_ol37039928m"/>
         <field name="member_id" ref="member_demo_20"/>
         <field name="loan_date">2026-01-12</field>
@@ -760,6 +854,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_097" model="library.loan">
+        <!-- Registro loan_demo_097 -->
         <field name="book_id" ref="book_ol37812648m"/>
         <field name="member_id" ref="member_demo_20"/>
         <field name="loan_date">2026-02-23</field>
@@ -768,6 +863,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_098" model="library.loan">
+        <!-- Registro loan_demo_098 -->
         <field name="book_id" ref="book_ol292866m"/>
         <field name="member_id" ref="member_demo_20"/>
         <field name="loan_date">2026-04-13</field>
@@ -775,6 +871,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_099" model="library.loan">
+        <!-- Registro loan_demo_099 -->
         <field name="book_id" ref="book_ol9522104m"/>
         <field name="member_id" ref="member_demo_20"/>
         <field name="loan_date">2026-06-23</field>
@@ -783,6 +880,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_100" model="library.loan">
+        <!-- Registro loan_demo_100 -->
         <field name="book_id" ref="book_ol9128878m"/>
         <field name="member_id" ref="member_demo_20"/>
         <field name="loan_date">2026-11-21</field>
@@ -792,6 +890,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_101" model="library.loan">
+        <!-- Registro loan_demo_101 -->
         <field name="book_id" ref="book_ol25662728m"/>
         <field name="member_id" ref="member_demo_21"/>
         <field name="loan_date">2026-01-13</field>
@@ -800,6 +899,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_102" model="library.loan">
+        <!-- Registro loan_demo_102 -->
         <field name="book_id" ref="book_ol27506465m"/>
         <field name="member_id" ref="member_demo_21"/>
         <field name="loan_date">2026-02-24</field>
@@ -808,6 +908,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_103" model="library.loan">
+        <!-- Registro loan_demo_103 -->
         <field name="book_id" ref="book_ol30621390m"/>
         <field name="member_id" ref="member_demo_21"/>
         <field name="loan_date">2026-04-14</field>
@@ -815,6 +916,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_104" model="library.loan">
+        <!-- Registro loan_demo_104 -->
         <field name="book_id" ref="book_ol26384784m"/>
         <field name="member_id" ref="member_demo_21"/>
         <field name="loan_date">2026-06-24</field>
@@ -823,6 +925,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_105" model="library.loan">
+        <!-- Registro loan_demo_105 -->
         <field name="book_id" ref="book_ol35630649m"/>
         <field name="member_id" ref="member_demo_21"/>
         <field name="loan_date">2026-09-25</field>
@@ -831,6 +934,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_106" model="library.loan">
+        <!-- Registro loan_demo_106 -->
         <field name="book_id" ref="book_ol32370806m"/>
         <field name="member_id" ref="member_demo_22"/>
         <field name="loan_date">2026-01-14</field>
@@ -839,6 +943,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_107" model="library.loan">
+        <!-- Registro loan_demo_107 -->
         <field name="book_id" ref="book_ol878232m"/>
         <field name="member_id" ref="member_demo_22"/>
         <field name="loan_date">2026-02-25</field>
@@ -847,6 +952,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_108" model="library.loan">
+        <!-- Registro loan_demo_108 -->
         <field name="book_id" ref="book_ol58656056m"/>
         <field name="member_id" ref="member_demo_22"/>
         <field name="loan_date">2026-04-15</field>
@@ -854,6 +960,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_109" model="library.loan">
+        <!-- Registro loan_demo_109 -->
         <field name="book_id" ref="book_ol17147642m"/>
         <field name="member_id" ref="member_demo_22"/>
         <field name="loan_date">2026-06-25</field>
@@ -862,6 +969,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_110" model="library.loan">
+        <!-- Registro loan_demo_110 -->
         <field name="book_id" ref="book_ol12986660m"/>
         <field name="member_id" ref="member_demo_22"/>
         <field name="loan_date">2026-09-26</field>
@@ -870,6 +978,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_111" model="library.loan">
+        <!-- Registro loan_demo_111 -->
         <field name="book_id" ref="book_ol25773986m"/>
         <field name="member_id" ref="member_demo_23"/>
         <field name="loan_date">2026-01-15</field>
@@ -878,6 +987,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_112" model="library.loan">
+        <!-- Registro loan_demo_112 -->
         <field name="book_id" ref="book_ol26956623m"/>
         <field name="member_id" ref="member_demo_23"/>
         <field name="loan_date">2026-02-26</field>
@@ -886,6 +996,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_113" model="library.loan">
+        <!-- Registro loan_demo_113 -->
         <field name="book_id" ref="book_ol47267791m"/>
         <field name="member_id" ref="member_demo_23"/>
         <field name="loan_date">2026-04-16</field>
@@ -893,6 +1004,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_114" model="library.loan">
+        <!-- Registro loan_demo_114 -->
         <field name="book_id" ref="book_ol20925793m"/>
         <field name="member_id" ref="member_demo_23"/>
         <field name="loan_date">2026-06-26</field>
@@ -901,6 +1013,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_115" model="library.loan">
+        <!-- Registro loan_demo_115 -->
         <field name="book_id" ref="book_ol47410909m"/>
         <field name="member_id" ref="member_demo_23"/>
         <field name="loan_date">2026-09-27</field>
@@ -909,6 +1022,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_116" model="library.loan">
+        <!-- Registro loan_demo_116 -->
         <field name="book_id" ref="book_ol47548249m"/>
         <field name="member_id" ref="member_demo_24"/>
         <field name="loan_date">2026-01-16</field>
@@ -917,6 +1031,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_117" model="library.loan">
+        <!-- Registro loan_demo_117 -->
         <field name="book_id" ref="book_ol12952757m"/>
         <field name="member_id" ref="member_demo_24"/>
         <field name="loan_date">2026-02-27</field>
@@ -925,6 +1040,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_118" model="library.loan">
+        <!-- Registro loan_demo_118 -->
         <field name="book_id" ref="book_ol37622845m"/>
         <field name="member_id" ref="member_demo_24"/>
         <field name="loan_date">2026-04-17</field>
@@ -932,6 +1048,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_119" model="library.loan">
+        <!-- Registro loan_demo_119 -->
         <field name="book_id" ref="book_ol3174961m"/>
         <field name="member_id" ref="member_demo_24"/>
         <field name="loan_date">2026-06-27</field>
@@ -940,6 +1057,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_120" model="library.loan">
+        <!-- Registro loan_demo_120 -->
         <field name="book_id" ref="book_ol13268279m"/>
         <field name="member_id" ref="member_demo_24"/>
         <field name="loan_date">2026-09-28</field>
@@ -948,6 +1066,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_121" model="library.loan">
+        <!-- Registro loan_demo_121 -->
         <field name="book_id" ref="book_ol9130091m"/>
         <field name="member_id" ref="member_demo_25"/>
         <field name="loan_date">2026-01-05</field>
@@ -956,6 +1075,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_122" model="library.loan">
+        <!-- Registro loan_demo_122 -->
         <field name="book_id" ref="book_ol28340325m"/>
         <field name="member_id" ref="member_demo_25"/>
         <field name="loan_date">2026-02-28</field>
@@ -964,6 +1084,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_123" model="library.loan">
+        <!-- Registro loan_demo_123 -->
         <field name="book_id" ref="book_ol18341081m"/>
         <field name="member_id" ref="member_demo_25"/>
         <field name="loan_date">2026-04-18</field>
@@ -971,6 +1092,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_124" model="library.loan">
+        <!-- Registro loan_demo_124 -->
         <field name="book_id" ref="book_ol13190261m"/>
         <field name="member_id" ref="member_demo_25"/>
         <field name="loan_date">2026-06-28</field>
@@ -979,6 +1101,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_125" model="library.loan">
+        <!-- Registro loan_demo_125 -->
         <field name="book_id" ref="book_ol47352840m"/>
         <field name="member_id" ref="member_demo_25"/>
         <field name="loan_date">2026-09-05</field>
@@ -988,6 +1111,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_126" model="library.loan">
+        <!-- Registro loan_demo_126 -->
         <field name="book_id" ref="book_ol13187031m"/>
         <field name="member_id" ref="member_demo_26"/>
         <field name="loan_date">2026-01-06</field>
@@ -996,6 +1120,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_127" model="library.loan">
+        <!-- Registro loan_demo_127 -->
         <field name="book_id" ref="book_ol35617822m"/>
         <field name="member_id" ref="member_demo_26"/>
         <field name="loan_date">2026-03-01</field>
@@ -1004,6 +1129,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_128" model="library.loan">
+        <!-- Registro loan_demo_128 -->
         <field name="book_id" ref="book_ol33119651m"/>
         <field name="member_id" ref="member_demo_26"/>
         <field name="loan_date">2026-04-19</field>
@@ -1011,6 +1137,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_129" model="library.loan">
+        <!-- Registro loan_demo_129 -->
         <field name="book_id" ref="book_ol3569779m"/>
         <field name="member_id" ref="member_demo_26"/>
         <field name="loan_date">2026-06-29</field>
@@ -1019,6 +1146,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_130" model="library.loan">
+        <!-- Registro loan_demo_130 -->
         <field name="book_id" ref="book_ol32557466m"/>
         <field name="member_id" ref="member_demo_26"/>
         <field name="loan_date">2026-11-17</field>
@@ -1028,6 +1156,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_131" model="library.loan">
+        <!-- Registro loan_demo_131 -->
         <field name="book_id" ref="book_ol13241592m"/>
         <field name="member_id" ref="member_demo_27"/>
         <field name="loan_date">2026-01-07</field>
@@ -1036,6 +1165,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_132" model="library.loan">
+        <!-- Registro loan_demo_132 -->
         <field name="book_id" ref="book_ol9117032m"/>
         <field name="member_id" ref="member_demo_27"/>
         <field name="loan_date">2026-03-02</field>
@@ -1044,6 +1174,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_133" model="library.loan">
+        <!-- Registro loan_demo_133 -->
         <field name="book_id" ref="book_ol9618808m"/>
         <field name="member_id" ref="member_demo_27"/>
         <field name="loan_date">2026-04-20</field>
@@ -1051,6 +1182,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_134" model="library.loan">
+        <!-- Registro loan_demo_134 -->
         <field name="book_id" ref="book_ol47151948m"/>
         <field name="member_id" ref="member_demo_27"/>
         <field name="loan_date">2026-06-30</field>
@@ -1059,6 +1191,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_135" model="library.loan">
+        <!-- Registro loan_demo_135 -->
         <field name="book_id" ref="book_ol32895958m"/>
         <field name="member_id" ref="member_demo_27"/>
         <field name="loan_date">2026-09-06</field>
@@ -1067,6 +1200,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_136" model="library.loan">
+        <!-- Registro loan_demo_136 -->
         <field name="book_id" ref="book_ol26876025m"/>
         <field name="member_id" ref="member_demo_28"/>
         <field name="loan_date">2026-01-08</field>
@@ -1075,6 +1209,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_137" model="library.loan">
+        <!-- Registro loan_demo_137 -->
         <field name="book_id" ref="book_ol13241589m"/>
         <field name="member_id" ref="member_demo_28"/>
         <field name="loan_date">2026-03-03</field>
@@ -1083,6 +1218,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_138" model="library.loan">
+        <!-- Registro loan_demo_138 -->
         <field name="book_id" ref="book_ol24730107m"/>
         <field name="member_id" ref="member_demo_28"/>
         <field name="loan_date">2026-04-21</field>
@@ -1090,6 +1226,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_139" model="library.loan">
+        <!-- Registro loan_demo_139 -->
         <field name="book_id" ref="book_ol6884672m"/>
         <field name="member_id" ref="member_demo_28"/>
         <field name="loan_date">2026-07-01</field>
@@ -1098,6 +1235,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_140" model="library.loan">
+        <!-- Registro loan_demo_140 -->
         <field name="book_id" ref="book_ol45612824m"/>
         <field name="member_id" ref="member_demo_28"/>
         <field name="loan_date">2026-09-07</field>
@@ -1106,6 +1244,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_141" model="library.loan">
+        <!-- Registro loan_demo_141 -->
         <field name="book_id" ref="book_ol1878713m"/>
         <field name="member_id" ref="member_demo_29"/>
         <field name="loan_date">2026-01-09</field>
@@ -1114,6 +1253,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_142" model="library.loan">
+        <!-- Registro loan_demo_142 -->
         <field name="book_id" ref="book_ol12989845m"/>
         <field name="member_id" ref="member_demo_29"/>
         <field name="loan_date">2026-02-18</field>
@@ -1122,6 +1262,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_143" model="library.loan">
+        <!-- Registro loan_demo_143 -->
         <field name="book_id" ref="book_ol26575304m"/>
         <field name="member_id" ref="member_demo_29"/>
         <field name="loan_date">2026-04-08</field>
@@ -1129,6 +1270,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_144" model="library.loan">
+        <!-- Registro loan_demo_144 -->
         <field name="book_id" ref="book_ol36151968m"/>
         <field name="member_id" ref="member_demo_29"/>
         <field name="loan_date">2026-07-02</field>
@@ -1137,6 +1279,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_145" model="library.loan">
+        <!-- Registro loan_demo_145 -->
         <field name="book_id" ref="book_ol9724283m"/>
         <field name="member_id" ref="member_demo_29"/>
         <field name="loan_date">2026-09-08</field>
@@ -1145,6 +1288,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_146" model="library.loan">
+        <!-- Registro loan_demo_146 -->
         <field name="book_id" ref="book_ol47151946m"/>
         <field name="member_id" ref="member_demo_30"/>
         <field name="loan_date">2026-01-10</field>
@@ -1153,6 +1297,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_147" model="library.loan">
+        <!-- Registro loan_demo_147 -->
         <field name="book_id" ref="book_ol13355288m"/>
         <field name="member_id" ref="member_demo_30"/>
         <field name="loan_date">2026-02-19</field>
@@ -1161,6 +1306,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_148" model="library.loan">
+        <!-- Registro loan_demo_148 -->
         <field name="book_id" ref="book_ol47394363m"/>
         <field name="member_id" ref="member_demo_30"/>
         <field name="loan_date">2026-04-09</field>
@@ -1168,6 +1314,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_149" model="library.loan">
+        <!-- Registro loan_demo_149 -->
         <field name="book_id" ref="book_ol47476144m"/>
         <field name="member_id" ref="member_demo_30"/>
         <field name="loan_date">2026-07-03</field>
@@ -1176,6 +1323,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_150" model="library.loan">
+        <!-- Registro loan_demo_150 -->
         <field name="book_id" ref="book_ol9889988m"/>
         <field name="member_id" ref="member_demo_30"/>
         <field name="loan_date">2026-09-09</field>
@@ -1184,6 +1332,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_151" model="library.loan">
+        <!-- Registro loan_demo_151 -->
         <field name="book_id" ref="book_ol13189123m"/>
         <field name="member_id" ref="member_demo_31"/>
         <field name="loan_date">2026-01-11</field>
@@ -1192,6 +1341,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_152" model="library.loan">
+        <!-- Registro loan_demo_152 -->
         <field name="book_id" ref="book_ol13268197m"/>
         <field name="member_id" ref="member_demo_31"/>
         <field name="loan_date">2026-02-20</field>
@@ -1200,6 +1350,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_153" model="library.loan">
+        <!-- Registro loan_demo_153 -->
         <field name="book_id" ref="book_ol33148613m"/>
         <field name="member_id" ref="member_demo_31"/>
         <field name="loan_date">2026-04-10</field>
@@ -1207,6 +1358,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_154" model="library.loan">
+        <!-- Registro loan_demo_154 -->
         <field name="book_id" ref="book_ol31935416m"/>
         <field name="member_id" ref="member_demo_31"/>
         <field name="loan_date">2026-07-04</field>
@@ -1215,6 +1367,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_155" model="library.loan">
+        <!-- Registro loan_demo_155 -->
         <field name="book_id" ref="book_ol9666447m"/>
         <field name="member_id" ref="member_demo_31"/>
         <field name="loan_date">2026-09-11</field>
@@ -1224,6 +1377,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_156" model="library.loan">
+        <!-- Registro loan_demo_156 -->
         <field name="book_id" ref="book_ol9137998m"/>
         <field name="member_id" ref="member_demo_32"/>
         <field name="loan_date">2026-01-12</field>
@@ -1232,6 +1386,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_157" model="library.loan">
+        <!-- Registro loan_demo_157 -->
         <field name="book_id" ref="book_ol13192371m"/>
         <field name="member_id" ref="member_demo_32"/>
         <field name="loan_date">2026-02-21</field>
@@ -1240,6 +1395,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_158" model="library.loan">
+        <!-- Registro loan_demo_158 -->
         <field name="book_id" ref="book_ol60608500m"/>
         <field name="member_id" ref="member_demo_32"/>
         <field name="loan_date">2026-04-11</field>
@@ -1247,6 +1403,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_159" model="library.loan">
+        <!-- Registro loan_demo_159 -->
         <field name="book_id" ref="book_ol110968w"/>
         <field name="member_id" ref="member_demo_32"/>
         <field name="loan_date">2026-07-05</field>
@@ -1255,6 +1412,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_160" model="library.loan">
+        <!-- Registro loan_demo_160 -->
         <field name="book_id" ref="book_ol25930507m"/>
         <field name="member_id" ref="member_demo_32"/>
         <field name="loan_date">2026-11-13</field>
@@ -1264,6 +1422,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_161" model="library.loan">
+        <!-- Registro loan_demo_161 -->
         <field name="book_id" ref="book_ol24962011m"/>
         <field name="member_id" ref="member_demo_33"/>
         <field name="loan_date">2026-01-13</field>
@@ -1272,6 +1431,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_162" model="library.loan">
+        <!-- Registro loan_demo_162 -->
         <field name="book_id" ref="book_ol25891386m"/>
         <field name="member_id" ref="member_demo_33"/>
         <field name="loan_date">2026-02-22</field>
@@ -1280,6 +1440,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_163" model="library.loan">
+        <!-- Registro loan_demo_163 -->
         <field name="book_id" ref="book_ol37039928m"/>
         <field name="member_id" ref="member_demo_33"/>
         <field name="loan_date">2026-04-12</field>
@@ -1287,6 +1448,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_164" model="library.loan">
+        <!-- Registro loan_demo_164 -->
         <field name="book_id" ref="book_ol37812648m"/>
         <field name="member_id" ref="member_demo_33"/>
         <field name="loan_date">2026-06-20</field>
@@ -1295,6 +1457,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_165" model="library.loan">
+        <!-- Registro loan_demo_165 -->
         <field name="book_id" ref="book_ol292866m"/>
         <field name="member_id" ref="member_demo_33"/>
         <field name="loan_date">2026-09-12</field>
@@ -1303,6 +1466,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_166" model="library.loan">
+        <!-- Registro loan_demo_166 -->
         <field name="book_id" ref="book_ol9522104m"/>
         <field name="member_id" ref="member_demo_34"/>
         <field name="loan_date">2026-01-14</field>
@@ -1311,6 +1475,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_167" model="library.loan">
+        <!-- Registro loan_demo_167 -->
         <field name="book_id" ref="book_ol9128878m"/>
         <field name="member_id" ref="member_demo_34"/>
         <field name="loan_date">2026-02-23</field>
@@ -1319,6 +1484,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_168" model="library.loan">
+        <!-- Registro loan_demo_168 -->
         <field name="book_id" ref="book_ol25662728m"/>
         <field name="member_id" ref="member_demo_34"/>
         <field name="loan_date">2026-04-13</field>
@@ -1326,6 +1492,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_169" model="library.loan">
+        <!-- Registro loan_demo_169 -->
         <field name="book_id" ref="book_ol27506465m"/>
         <field name="member_id" ref="member_demo_34"/>
         <field name="loan_date">2026-06-21</field>
@@ -1334,6 +1501,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_170" model="library.loan">
+        <!-- Registro loan_demo_170 -->
         <field name="book_id" ref="book_ol30621390m"/>
         <field name="member_id" ref="member_demo_34"/>
         <field name="loan_date">2026-09-13</field>
@@ -1342,6 +1510,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_171" model="library.loan">
+        <!-- Registro loan_demo_171 -->
         <field name="book_id" ref="book_ol26384784m"/>
         <field name="member_id" ref="member_demo_35"/>
         <field name="loan_date">2026-01-15</field>
@@ -1350,6 +1519,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_172" model="library.loan">
+        <!-- Registro loan_demo_172 -->
         <field name="book_id" ref="book_ol35630649m"/>
         <field name="member_id" ref="member_demo_35"/>
         <field name="loan_date">2026-02-24</field>
@@ -1358,6 +1528,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_173" model="library.loan">
+        <!-- Registro loan_demo_173 -->
         <field name="book_id" ref="book_ol32370806m"/>
         <field name="member_id" ref="member_demo_35"/>
         <field name="loan_date">2026-04-14</field>
@@ -1365,6 +1536,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_174" model="library.loan">
+        <!-- Registro loan_demo_174 -->
         <field name="book_id" ref="book_ol878232m"/>
         <field name="member_id" ref="member_demo_35"/>
         <field name="loan_date">2026-06-22</field>
@@ -1373,6 +1545,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_175" model="library.loan">
+        <!-- Registro loan_demo_175 -->
         <field name="book_id" ref="book_ol58656056m"/>
         <field name="member_id" ref="member_demo_35"/>
         <field name="loan_date">2026-09-14</field>
@@ -1381,6 +1554,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_176" model="library.loan">
+        <!-- Registro loan_demo_176 -->
         <field name="book_id" ref="book_ol17147642m"/>
         <field name="member_id" ref="member_demo_36"/>
         <field name="loan_date">2026-01-16</field>
@@ -1389,6 +1563,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_177" model="library.loan">
+        <!-- Registro loan_demo_177 -->
         <field name="book_id" ref="book_ol12986660m"/>
         <field name="member_id" ref="member_demo_36"/>
         <field name="loan_date">2026-02-25</field>
@@ -1397,6 +1572,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_178" model="library.loan">
+        <!-- Registro loan_demo_178 -->
         <field name="book_id" ref="book_ol25773986m"/>
         <field name="member_id" ref="member_demo_36"/>
         <field name="loan_date">2026-04-15</field>
@@ -1404,6 +1580,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_179" model="library.loan">
+        <!-- Registro loan_demo_179 -->
         <field name="book_id" ref="book_ol26956623m"/>
         <field name="member_id" ref="member_demo_36"/>
         <field name="loan_date">2026-06-23</field>
@@ -1412,6 +1589,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_180" model="library.loan">
+        <!-- Registro loan_demo_180 -->
         <field name="book_id" ref="book_ol47267791m"/>
         <field name="member_id" ref="member_demo_36"/>
         <field name="loan_date">2026-09-15</field>
@@ -1420,6 +1598,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_181" model="library.loan">
+        <!-- Registro loan_demo_181 -->
         <field name="book_id" ref="book_ol20925793m"/>
         <field name="member_id" ref="member_demo_37"/>
         <field name="loan_date">2026-01-05</field>
@@ -1428,6 +1607,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_182" model="library.loan">
+        <!-- Registro loan_demo_182 -->
         <field name="book_id" ref="book_ol47410909m"/>
         <field name="member_id" ref="member_demo_37"/>
         <field name="loan_date">2026-02-26</field>
@@ -1436,6 +1616,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_183" model="library.loan">
+        <!-- Registro loan_demo_183 -->
         <field name="book_id" ref="book_ol47548249m"/>
         <field name="member_id" ref="member_demo_37"/>
         <field name="loan_date">2026-04-16</field>
@@ -1443,6 +1624,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_184" model="library.loan">
+        <!-- Registro loan_demo_184 -->
         <field name="book_id" ref="book_ol12952757m"/>
         <field name="member_id" ref="member_demo_37"/>
         <field name="loan_date">2026-06-24</field>
@@ -1451,6 +1633,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_185" model="library.loan">
+        <!-- Registro loan_demo_185 -->
         <field name="book_id" ref="book_ol37622845m"/>
         <field name="member_id" ref="member_demo_37"/>
         <field name="loan_date">2026-09-17</field>
@@ -1460,6 +1643,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_186" model="library.loan">
+        <!-- Registro loan_demo_186 -->
         <field name="book_id" ref="book_ol3174961m"/>
         <field name="member_id" ref="member_demo_38"/>
         <field name="loan_date">2026-01-06</field>
@@ -1468,6 +1652,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_187" model="library.loan">
+        <!-- Registro loan_demo_187 -->
         <field name="book_id" ref="book_ol13268279m"/>
         <field name="member_id" ref="member_demo_38"/>
         <field name="loan_date">2026-02-27</field>
@@ -1476,6 +1661,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_188" model="library.loan">
+        <!-- Registro loan_demo_188 -->
         <field name="book_id" ref="book_ol9130091m"/>
         <field name="member_id" ref="member_demo_38"/>
         <field name="loan_date">2026-04-17</field>
@@ -1483,6 +1669,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_189" model="library.loan">
+        <!-- Registro loan_demo_189 -->
         <field name="book_id" ref="book_ol28340325m"/>
         <field name="member_id" ref="member_demo_38"/>
         <field name="loan_date">2026-06-25</field>
@@ -1491,6 +1678,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_190" model="library.loan">
+        <!-- Registro loan_demo_190 -->
         <field name="book_id" ref="book_ol18341081m"/>
         <field name="member_id" ref="member_demo_38"/>
         <field name="loan_date">2026-11-19</field>
@@ -1500,6 +1688,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_191" model="library.loan">
+        <!-- Registro loan_demo_191 -->
         <field name="book_id" ref="book_ol13190261m"/>
         <field name="member_id" ref="member_demo_39"/>
         <field name="loan_date">2026-01-07</field>
@@ -1508,6 +1697,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_192" model="library.loan">
+        <!-- Registro loan_demo_192 -->
         <field name="book_id" ref="book_ol47352840m"/>
         <field name="member_id" ref="member_demo_39"/>
         <field name="loan_date">2026-02-28</field>
@@ -1516,6 +1706,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_193" model="library.loan">
+        <!-- Registro loan_demo_193 -->
         <field name="book_id" ref="book_ol13187031m"/>
         <field name="member_id" ref="member_demo_39"/>
         <field name="loan_date">2026-04-18</field>
@@ -1523,6 +1714,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_194" model="library.loan">
+        <!-- Registro loan_demo_194 -->
         <field name="book_id" ref="book_ol35617822m"/>
         <field name="member_id" ref="member_demo_39"/>
         <field name="loan_date">2026-06-26</field>
@@ -1531,6 +1723,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_195" model="library.loan">
+        <!-- Registro loan_demo_195 -->
         <field name="book_id" ref="book_ol33119651m"/>
         <field name="member_id" ref="member_demo_39"/>
         <field name="loan_date">2026-09-18</field>
@@ -1539,6 +1732,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_196" model="library.loan">
+        <!-- Registro loan_demo_196 -->
         <field name="book_id" ref="book_ol3569779m"/>
         <field name="member_id" ref="member_demo_40"/>
         <field name="loan_date">2026-01-08</field>
@@ -1547,6 +1741,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_197" model="library.loan">
+        <!-- Registro loan_demo_197 -->
         <field name="book_id" ref="book_ol32557466m"/>
         <field name="member_id" ref="member_demo_40"/>
         <field name="loan_date">2026-03-01</field>
@@ -1555,6 +1750,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_198" model="library.loan">
+        <!-- Registro loan_demo_198 -->
         <field name="book_id" ref="book_ol13241592m"/>
         <field name="member_id" ref="member_demo_40"/>
         <field name="loan_date">2026-04-19</field>
@@ -1562,6 +1758,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_199" model="library.loan">
+        <!-- Registro loan_demo_199 -->
         <field name="book_id" ref="book_ol9117032m"/>
         <field name="member_id" ref="member_demo_40"/>
         <field name="loan_date">2026-06-27</field>
@@ -1570,6 +1767,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_200" model="library.loan">
+        <!-- Registro loan_demo_200 -->
         <field name="book_id" ref="book_ol9618808m"/>
         <field name="member_id" ref="member_demo_40"/>
         <field name="loan_date">2026-09-19</field>
@@ -1578,6 +1776,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_201" model="library.loan">
+        <!-- Registro loan_demo_201 -->
         <field name="book_id" ref="book_ol47151948m"/>
         <field name="member_id" ref="member_demo_41"/>
         <field name="loan_date">2026-01-09</field>
@@ -1586,6 +1785,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_202" model="library.loan">
+        <!-- Registro loan_demo_202 -->
         <field name="book_id" ref="book_ol32895958m"/>
         <field name="member_id" ref="member_demo_41"/>
         <field name="loan_date">2026-03-02</field>
@@ -1594,6 +1794,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_203" model="library.loan">
+        <!-- Registro loan_demo_203 -->
         <field name="book_id" ref="book_ol26876025m"/>
         <field name="member_id" ref="member_demo_41"/>
         <field name="loan_date">2026-04-20</field>
@@ -1601,6 +1802,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_204" model="library.loan">
+        <!-- Registro loan_demo_204 -->
         <field name="book_id" ref="book_ol13241589m"/>
         <field name="member_id" ref="member_demo_41"/>
         <field name="loan_date">2026-06-28</field>
@@ -1609,6 +1811,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_205" model="library.loan">
+        <!-- Registro loan_demo_205 -->
         <field name="book_id" ref="book_ol24730107m"/>
         <field name="member_id" ref="member_demo_41"/>
         <field name="loan_date">2026-09-20</field>
@@ -1617,6 +1820,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_206" model="library.loan">
+        <!-- Registro loan_demo_206 -->
         <field name="book_id" ref="book_ol6884672m"/>
         <field name="member_id" ref="member_demo_42"/>
         <field name="loan_date">2026-01-10</field>
@@ -1625,6 +1829,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_207" model="library.loan">
+        <!-- Registro loan_demo_207 -->
         <field name="book_id" ref="book_ol45612824m"/>
         <field name="member_id" ref="member_demo_42"/>
         <field name="loan_date">2026-03-03</field>
@@ -1633,6 +1838,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_208" model="library.loan">
+        <!-- Registro loan_demo_208 -->
         <field name="book_id" ref="book_ol1878713m"/>
         <field name="member_id" ref="member_demo_42"/>
         <field name="loan_date">2026-04-21</field>
@@ -1640,6 +1846,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_209" model="library.loan">
+        <!-- Registro loan_demo_209 -->
         <field name="book_id" ref="book_ol12989845m"/>
         <field name="member_id" ref="member_demo_42"/>
         <field name="loan_date">2026-06-29</field>
@@ -1648,6 +1855,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_210" model="library.loan">
+        <!-- Registro loan_demo_210 -->
         <field name="book_id" ref="book_ol26575304m"/>
         <field name="member_id" ref="member_demo_42"/>
         <field name="loan_date">2026-09-21</field>
@@ -1656,6 +1864,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_211" model="library.loan">
+        <!-- Registro loan_demo_211 -->
         <field name="book_id" ref="book_ol36151968m"/>
         <field name="member_id" ref="member_demo_43"/>
         <field name="loan_date">2026-01-11</field>
@@ -1664,6 +1873,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_212" model="library.loan">
+        <!-- Registro loan_demo_212 -->
         <field name="book_id" ref="book_ol9724283m"/>
         <field name="member_id" ref="member_demo_43"/>
         <field name="loan_date">2026-02-18</field>
@@ -1672,6 +1882,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_213" model="library.loan">
+        <!-- Registro loan_demo_213 -->
         <field name="book_id" ref="book_ol47151946m"/>
         <field name="member_id" ref="member_demo_43"/>
         <field name="loan_date">2026-04-08</field>
@@ -1679,6 +1890,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_214" model="library.loan">
+        <!-- Registro loan_demo_214 -->
         <field name="book_id" ref="book_ol13355288m"/>
         <field name="member_id" ref="member_demo_43"/>
         <field name="loan_date">2026-06-30</field>
@@ -1687,6 +1899,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_215" model="library.loan">
+        <!-- Registro loan_demo_215 -->
         <field name="book_id" ref="book_ol47394363m"/>
         <field name="member_id" ref="member_demo_43"/>
         <field name="loan_date">2026-09-03</field>
@@ -1696,6 +1909,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_216" model="library.loan">
+        <!-- Registro loan_demo_216 -->
         <field name="book_id" ref="book_ol47476144m"/>
         <field name="member_id" ref="member_demo_44"/>
         <field name="loan_date">2026-01-12</field>
@@ -1704,6 +1918,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_217" model="library.loan">
+        <!-- Registro loan_demo_217 -->
         <field name="book_id" ref="book_ol9889988m"/>
         <field name="member_id" ref="member_demo_44"/>
         <field name="loan_date">2026-02-19</field>
@@ -1712,6 +1927,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_218" model="library.loan">
+        <!-- Registro loan_demo_218 -->
         <field name="book_id" ref="book_ol13189123m"/>
         <field name="member_id" ref="member_demo_44"/>
         <field name="loan_date">2026-04-09</field>
@@ -1719,6 +1935,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_219" model="library.loan">
+        <!-- Registro loan_demo_219 -->
         <field name="book_id" ref="book_ol13268197m"/>
         <field name="member_id" ref="member_demo_44"/>
         <field name="loan_date">2026-07-01</field>
@@ -1727,6 +1944,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_220" model="library.loan">
+        <!-- Registro loan_demo_220 -->
         <field name="book_id" ref="book_ol33148613m"/>
         <field name="member_id" ref="member_demo_44"/>
         <field name="loan_date">2026-11-15</field>
@@ -1736,6 +1954,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_221" model="library.loan">
+        <!-- Registro loan_demo_221 -->
         <field name="book_id" ref="book_ol31935416m"/>
         <field name="member_id" ref="member_demo_45"/>
         <field name="loan_date">2026-01-13</field>
@@ -1744,6 +1963,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_222" model="library.loan">
+        <!-- Registro loan_demo_222 -->
         <field name="book_id" ref="book_ol9666447m"/>
         <field name="member_id" ref="member_demo_45"/>
         <field name="loan_date">2026-02-20</field>
@@ -1752,6 +1972,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_223" model="library.loan">
+        <!-- Registro loan_demo_223 -->
         <field name="book_id" ref="book_ol9137998m"/>
         <field name="member_id" ref="member_demo_45"/>
         <field name="loan_date">2026-04-10</field>
@@ -1759,6 +1980,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_224" model="library.loan">
+        <!-- Registro loan_demo_224 -->
         <field name="book_id" ref="book_ol13192371m"/>
         <field name="member_id" ref="member_demo_45"/>
         <field name="loan_date">2026-07-02</field>
@@ -1767,6 +1989,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_225" model="library.loan">
+        <!-- Registro loan_demo_225 -->
         <field name="book_id" ref="book_ol60608500m"/>
         <field name="member_id" ref="member_demo_45"/>
         <field name="loan_date">2026-09-24</field>
@@ -1775,6 +1998,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_226" model="library.loan">
+        <!-- Registro loan_demo_226 -->
         <field name="book_id" ref="book_ol110968w"/>
         <field name="member_id" ref="member_demo_46"/>
         <field name="loan_date">2026-01-14</field>
@@ -1783,6 +2007,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_227" model="library.loan">
+        <!-- Registro loan_demo_227 -->
         <field name="book_id" ref="book_ol25930507m"/>
         <field name="member_id" ref="member_demo_46"/>
         <field name="loan_date">2026-02-21</field>
@@ -1791,6 +2016,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_228" model="library.loan">
+        <!-- Registro loan_demo_228 -->
         <field name="book_id" ref="book_ol24962011m"/>
         <field name="member_id" ref="member_demo_46"/>
         <field name="loan_date">2026-04-11</field>
@@ -1798,6 +2024,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_229" model="library.loan">
+        <!-- Registro loan_demo_229 -->
         <field name="book_id" ref="book_ol25891386m"/>
         <field name="member_id" ref="member_demo_46"/>
         <field name="loan_date">2026-07-03</field>
@@ -1806,6 +2033,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_230" model="library.loan">
+        <!-- Registro loan_demo_230 -->
         <field name="book_id" ref="book_ol37039928m"/>
         <field name="member_id" ref="member_demo_46"/>
         <field name="loan_date">2026-09-25</field>
@@ -1814,6 +2042,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_231" model="library.loan">
+        <!-- Registro loan_demo_231 -->
         <field name="book_id" ref="book_ol37812648m"/>
         <field name="member_id" ref="member_demo_47"/>
         <field name="loan_date">2026-01-15</field>
@@ -1822,6 +2051,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_232" model="library.loan">
+        <!-- Registro loan_demo_232 -->
         <field name="book_id" ref="book_ol292866m"/>
         <field name="member_id" ref="member_demo_47"/>
         <field name="loan_date">2026-02-22</field>
@@ -1830,6 +2060,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_233" model="library.loan">
+        <!-- Registro loan_demo_233 -->
         <field name="book_id" ref="book_ol9522104m"/>
         <field name="member_id" ref="member_demo_47"/>
         <field name="loan_date">2026-04-12</field>
@@ -1837,6 +2068,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_234" model="library.loan">
+        <!-- Registro loan_demo_234 -->
         <field name="book_id" ref="book_ol9128878m"/>
         <field name="member_id" ref="member_demo_47"/>
         <field name="loan_date">2026-07-04</field>
@@ -1845,6 +2077,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_235" model="library.loan">
+        <!-- Registro loan_demo_235 -->
         <field name="book_id" ref="book_ol25662728m"/>
         <field name="member_id" ref="member_demo_47"/>
         <field name="loan_date">2026-09-26</field>
@@ -1853,6 +2086,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_236" model="library.loan">
+        <!-- Registro loan_demo_236 -->
         <field name="book_id" ref="book_ol27506465m"/>
         <field name="member_id" ref="member_demo_48"/>
         <field name="loan_date">2026-01-16</field>
@@ -1861,6 +2095,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_237" model="library.loan">
+        <!-- Registro loan_demo_237 -->
         <field name="book_id" ref="book_ol30621390m"/>
         <field name="member_id" ref="member_demo_48"/>
         <field name="loan_date">2026-02-23</field>
@@ -1869,6 +2104,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_238" model="library.loan">
+        <!-- Registro loan_demo_238 -->
         <field name="book_id" ref="book_ol26384784m"/>
         <field name="member_id" ref="member_demo_48"/>
         <field name="loan_date">2026-04-13</field>
@@ -1876,6 +2112,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_239" model="library.loan">
+        <!-- Registro loan_demo_239 -->
         <field name="book_id" ref="book_ol35630649m"/>
         <field name="member_id" ref="member_demo_48"/>
         <field name="loan_date">2026-07-05</field>
@@ -1884,6 +2121,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_240" model="library.loan">
+        <!-- Registro loan_demo_240 -->
         <field name="book_id" ref="book_ol32370806m"/>
         <field name="member_id" ref="member_demo_48"/>
         <field name="loan_date">2026-09-27</field>
@@ -1892,6 +2130,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_241" model="library.loan">
+        <!-- Registro loan_demo_241 -->
         <field name="book_id" ref="book_ol878232m"/>
         <field name="member_id" ref="member_demo_49"/>
         <field name="loan_date">2026-01-05</field>
@@ -1900,6 +2139,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_242" model="library.loan">
+        <!-- Registro loan_demo_242 -->
         <field name="book_id" ref="book_ol58656056m"/>
         <field name="member_id" ref="member_demo_49"/>
         <field name="loan_date">2026-02-24</field>
@@ -1908,6 +2148,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_243" model="library.loan">
+        <!-- Registro loan_demo_243 -->
         <field name="book_id" ref="book_ol17147642m"/>
         <field name="member_id" ref="member_demo_49"/>
         <field name="loan_date">2026-04-14</field>
@@ -1915,6 +2156,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_244" model="library.loan">
+        <!-- Registro loan_demo_244 -->
         <field name="book_id" ref="book_ol12986660m"/>
         <field name="member_id" ref="member_demo_49"/>
         <field name="loan_date">2026-06-20</field>
@@ -1923,6 +2165,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_245" model="library.loan">
+        <!-- Registro loan_demo_245 -->
         <field name="book_id" ref="book_ol25773986m"/>
         <field name="member_id" ref="member_demo_49"/>
         <field name="loan_date">2026-09-09</field>
@@ -1932,6 +2175,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_246" model="library.loan">
+        <!-- Registro loan_demo_246 -->
         <field name="book_id" ref="book_ol26956623m"/>
         <field name="member_id" ref="member_demo_50"/>
         <field name="loan_date">2026-01-06</field>
@@ -1940,6 +2184,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_247" model="library.loan">
+        <!-- Registro loan_demo_247 -->
         <field name="book_id" ref="book_ol47267791m"/>
         <field name="member_id" ref="member_demo_50"/>
         <field name="loan_date">2026-02-25</field>
@@ -1948,6 +2193,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_248" model="library.loan">
+        <!-- Registro loan_demo_248 -->
         <field name="book_id" ref="book_ol20925793m"/>
         <field name="member_id" ref="member_demo_50"/>
         <field name="loan_date">2026-04-15</field>
@@ -1955,6 +2201,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_249" model="library.loan">
+        <!-- Registro loan_demo_249 -->
         <field name="book_id" ref="book_ol47410909m"/>
         <field name="member_id" ref="member_demo_50"/>
         <field name="loan_date">2026-06-21</field>
@@ -1963,6 +2210,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_250" model="library.loan">
+        <!-- Registro loan_demo_250 -->
         <field name="book_id" ref="book_ol47548249m"/>
         <field name="member_id" ref="member_demo_50"/>
         <field name="loan_date">2026-11-21</field>
@@ -1972,6 +2220,7 @@
         <field name="reminder_email_sent_at">2026-11-26 00:00:00</field>
     </record>
     <record id="loan_demo_251" model="library.loan">
+        <!-- Registro loan_demo_251 -->
         <field name="book_id" ref="book_ol12952757m"/>
         <field name="member_id" ref="member_demo_51"/>
         <field name="loan_date">2026-01-07</field>
@@ -1980,6 +2229,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_252" model="library.loan">
+        <!-- Registro loan_demo_252 -->
         <field name="book_id" ref="book_ol37622845m"/>
         <field name="member_id" ref="member_demo_51"/>
         <field name="loan_date">2026-02-26</field>
@@ -1988,6 +2238,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_253" model="library.loan">
+        <!-- Registro loan_demo_253 -->
         <field name="book_id" ref="book_ol3174961m"/>
         <field name="member_id" ref="member_demo_51"/>
         <field name="loan_date">2026-04-16</field>
@@ -1995,6 +2246,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_254" model="library.loan">
+        <!-- Registro loan_demo_254 -->
         <field name="book_id" ref="book_ol13268279m"/>
         <field name="member_id" ref="member_demo_51"/>
         <field name="loan_date">2026-06-22</field>
@@ -2003,6 +2255,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_255" model="library.loan">
+        <!-- Registro loan_demo_255 -->
         <field name="book_id" ref="book_ol9130091m"/>
         <field name="member_id" ref="member_demo_51"/>
         <field name="loan_date">2026-09-05</field>
@@ -2011,6 +2264,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_256" model="library.loan">
+        <!-- Registro loan_demo_256 -->
         <field name="book_id" ref="book_ol28340325m"/>
         <field name="member_id" ref="member_demo_52"/>
         <field name="loan_date">2026-01-08</field>
@@ -2019,6 +2273,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_257" model="library.loan">
+        <!-- Registro loan_demo_257 -->
         <field name="book_id" ref="book_ol18341081m"/>
         <field name="member_id" ref="member_demo_52"/>
         <field name="loan_date">2026-02-27</field>
@@ -2027,6 +2282,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_258" model="library.loan">
+        <!-- Registro loan_demo_258 -->
         <field name="book_id" ref="book_ol13190261m"/>
         <field name="member_id" ref="member_demo_52"/>
         <field name="loan_date">2026-04-17</field>
@@ -2034,6 +2290,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_259" model="library.loan">
+        <!-- Registro loan_demo_259 -->
         <field name="book_id" ref="book_ol47352840m"/>
         <field name="member_id" ref="member_demo_52"/>
         <field name="loan_date">2026-06-23</field>
@@ -2042,6 +2299,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_260" model="library.loan">
+        <!-- Registro loan_demo_260 -->
         <field name="book_id" ref="book_ol13187031m"/>
         <field name="member_id" ref="member_demo_52"/>
         <field name="loan_date">2026-09-06</field>
@@ -2050,6 +2308,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_261" model="library.loan">
+        <!-- Registro loan_demo_261 -->
         <field name="book_id" ref="book_ol35617822m"/>
         <field name="member_id" ref="member_demo_53"/>
         <field name="loan_date">2026-01-09</field>
@@ -2058,6 +2317,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_262" model="library.loan">
+        <!-- Registro loan_demo_262 -->
         <field name="book_id" ref="book_ol33119651m"/>
         <field name="member_id" ref="member_demo_53"/>
         <field name="loan_date">2026-02-28</field>
@@ -2066,6 +2326,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_263" model="library.loan">
+        <!-- Registro loan_demo_263 -->
         <field name="book_id" ref="book_ol3569779m"/>
         <field name="member_id" ref="member_demo_53"/>
         <field name="loan_date">2026-04-18</field>
@@ -2073,6 +2334,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_264" model="library.loan">
+        <!-- Registro loan_demo_264 -->
         <field name="book_id" ref="book_ol32557466m"/>
         <field name="member_id" ref="member_demo_53"/>
         <field name="loan_date">2026-06-24</field>
@@ -2081,6 +2343,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_265" model="library.loan">
+        <!-- Registro loan_demo_265 -->
         <field name="book_id" ref="book_ol13241592m"/>
         <field name="member_id" ref="member_demo_53"/>
         <field name="loan_date">2026-09-07</field>
@@ -2089,6 +2352,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_266" model="library.loan">
+        <!-- Registro loan_demo_266 -->
         <field name="book_id" ref="book_ol9117032m"/>
         <field name="member_id" ref="member_demo_54"/>
         <field name="loan_date">2026-01-10</field>
@@ -2097,6 +2361,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_267" model="library.loan">
+        <!-- Registro loan_demo_267 -->
         <field name="book_id" ref="book_ol9618808m"/>
         <field name="member_id" ref="member_demo_54"/>
         <field name="loan_date">2026-03-01</field>
@@ -2105,6 +2370,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_268" model="library.loan">
+        <!-- Registro loan_demo_268 -->
         <field name="book_id" ref="book_ol47151948m"/>
         <field name="member_id" ref="member_demo_54"/>
         <field name="loan_date">2026-04-19</field>
@@ -2112,6 +2378,7 @@
         <field name="state">cancelled</field>
     </record>
     <record id="loan_demo_269" model="library.loan">
+        <!-- Registro loan_demo_269 -->
         <field name="book_id" ref="book_ol32895958m"/>
         <field name="member_id" ref="member_demo_54"/>
         <field name="loan_date">2026-06-25</field>
@@ -2120,6 +2387,7 @@
         <field name="state">returned</field>
     </record>
     <record id="loan_demo_270" model="library.loan">
+        <!-- Registro loan_demo_270 -->
         <field name="book_id" ref="book_ol26876025m"/>
         <field name="member_id" ref="member_demo_54"/>
         <field name="loan_date">2026-09-08</field>
@@ -2128,84 +2396,111 @@
         <field name="state">returned</field>
     </record>
     <record id="book_ol13241589m" model="library.book">
+        <!-- Registro book_ol13241589m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol18341081m" model="library.book">
+        <!-- Registro book_ol18341081m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol25773986m" model="library.book">
+        <!-- Registro book_ol25773986m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol25891386m" model="library.book">
+        <!-- Registro book_ol25891386m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol25930507m" model="library.book">
+        <!-- Registro book_ol25930507m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol27506465m" model="library.book">
+        <!-- Registro book_ol27506465m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol32557466m" model="library.book">
+        <!-- Registro book_ol32557466m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol33148613m" model="library.book">
+        <!-- Registro book_ol33148613m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol36151968m" model="library.book">
+        <!-- Registro book_ol36151968m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol37622845m" model="library.book">
+        <!-- Registro book_ol37622845m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol47352840m" model="library.book">
+        <!-- Registro book_ol47352840m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol47394363m" model="library.book">
+        <!-- Registro book_ol47394363m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol47548249m" model="library.book">
+        <!-- Registro book_ol47548249m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol6884672m" model="library.book">
+        <!-- Registro book_ol6884672m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol878232m" model="library.book">
+        <!-- Registro book_ol878232m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol9117032m" model="library.book">
+        <!-- Registro book_ol9117032m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol9128878m" model="library.book">
+        <!-- Registro book_ol9128878m -->
         <field name="state">borrowed</field>
     </record>
     <record id="book_ol9666447m" model="library.book">
+        <!-- Registro book_ol9666447m -->
         <field name="state">borrowed</field>
     </record>
     <record id="member_demo_1" model="library.member">
+        <!-- Registro member_demo_1 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_13" model="library.member">
+        <!-- Registro member_demo_13 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_19" model="library.member">
+        <!-- Registro member_demo_19 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_25" model="library.member">
+        <!-- Registro member_demo_25 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_31" model="library.member">
+        <!-- Registro member_demo_31 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_37" model="library.member">
+        <!-- Registro member_demo_37 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_43" model="library.member">
+        <!-- Registro member_demo_43 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_49" model="library.member">
+        <!-- Registro member_demo_49 -->
         <field name="state">suspended</field>
     </record>
     <record id="member_demo_7" model="library.member">
+        <!-- Registro member_demo_7 -->
         <field name="state">suspended</field>
     </record>
 </odoo>

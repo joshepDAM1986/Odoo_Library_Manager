@@ -1,15 +1,14 @@
 import re
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-
 class ResPartner(models.Model):
-    # Sin _name: se AÑADEN campos y metodos al modelo existente res.partner
     _inherit = 'res.partner'
 
     @api.constrains('vat')
+
     def _check_library_member_vat_unique(self):
+        """ Valida la unicidad del NIF del socio. """
         Member = self.env['library.member'].sudo()
         member_partner_ids = set(Member.search([
             ('partner_id', 'in', self.ids),
@@ -33,8 +32,6 @@ class ResPartner(models.Model):
                 raise ValidationError(
                     _('A library member already uses this DNI / Tax ID.')
                 )
-
-    # groups: los usuarios sin permisos de biblioteca no ven estos campos
     member_ids = fields.One2many(
         'library.member', 'partner_id',
         string='Library Memberships',
@@ -45,7 +42,9 @@ class ResPartner(models.Model):
         groups='library_manager.group_library_user')
 
     @api.depends('member_ids')
+
     def _compute_library_member_count(self):
+        """ Calcula el número de socios de biblioteca. """
         data = self.env['library.member']._read_group(
             [('partner_id', 'in', self.ids)], ['partner_id'], ['__count'])
         counts = {partner.id: count for partner, count in data}
@@ -53,6 +52,7 @@ class ResPartner(models.Model):
             partner.library_member_count = counts.get(partner.id, 0)
 
     def action_view_library_member(self):
+        """ Abre la vista de el socio de biblioteca. """
         self.ensure_one()
         return {
             'name': _('Library Memberships'),
@@ -63,7 +63,7 @@ class ResPartner(models.Model):
         }
 
     def action_create_library_member(self):
-        """Convierte contactos existentes en socios (sin duplicar el contacto)."""
+        """ Ejecuta la acción create library member. """
         Member = self.env['library.member']
         existing = Member.with_context(active_test=False).search(
             [('partner_id', 'in', self.ids)]).mapped('partner_id')

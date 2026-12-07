@@ -1,7 +1,5 @@
 from odoo import _, api, fields, models
-
 from .name_initial import INITIAL_SELECTION, name_initial
-
 
 class LibraryMember(models.Model):
     _name = 'library.member'
@@ -9,7 +7,6 @@ class LibraryMember(models.Model):
     _inherits = {'res.partner': 'partner_id'}
     _inherit = ['mail.thread']
     _order = 'member_number desc'
-
     partner_id = fields.Many2one(
         'res.partner',
         string='Linked Contact',
@@ -42,7 +39,6 @@ class LibraryMember(models.Model):
         INITIAL_SELECTION, string='Initial',
         compute='_compute_name_initial', store=True,
         help='First letter of the name, used by the side panel filter.')
-
     loan_ids = fields.One2many('library.loan', 'member_id', string='Loans')
     loan_count = fields.Integer(string='Loan Count', compute='_compute_loan_count')
     late_fee_ids = fields.One2many(
@@ -57,23 +53,28 @@ class LibraryMember(models.Model):
     currency_id = fields.Many2one(
         'res.currency', related='partner_id.company_id.currency_id',
         string='Currency', readonly=True)
-
     _sql_constraints = [
         ('member_number_unique', 'UNIQUE(member_number)',
          'The member number must be unique.'),
     ]
 
     @api.constrains('partner_id')
+
     def _check_unique_member_vat(self):
+        """ Valida la unicidad del NIF del socio. """
         self.mapped('partner_id')._check_library_member_vat_unique()
 
     @api.depends('partner_id.name')
+
     def _compute_name_initial(self):
+        """ Calcula la inicial del nombre. """
         for member in self:
             member.name_initial = name_initial(member.partner_id.name)
 
     @api.depends('loan_ids')
+
     def _compute_loan_count(self):
+        """ Calcula el número de préstamos. """
         data = self.env['library.loan']._read_group(
             [('member_id', 'in', self.ids)], ['member_id'], ['__count'])
         counts = {member.id: count for member, count in data}
@@ -81,9 +82,9 @@ class LibraryMember(models.Model):
             member.loan_count = counts.get(member.id, 0)
 
     @api.depends('late_fee_ids.state', 'late_fee_ids.amount')
+
     def _compute_late_fee_counts(self):
-        # _read_group no permite dos veces __count con dominios distintos:
-        # se calcula en dos pasadas para respetar el estado de cada multa.
+        """ Calcula los contadores de multas. """
         unpaid = self.env['library.late.fee']._read_group(
             [('member_id', 'in', self.ids), ('state', '=', 'unpaid')],
             ['member_id'], ['__count'])
@@ -102,8 +103,9 @@ class LibraryMember(models.Model):
 
     @api.depends('name', 'state')
     @api.depends_context('lang')
+
     def _compute_display_name(self):
-        # Los socios suspendidos salen marcados en cualquier desplegable
+        """ Calcula el nombre a mostrar. """
         for member in self:
             name = member.name or ''
             if member.state == 'suspended':
@@ -111,13 +113,16 @@ class LibraryMember(models.Model):
             member.display_name = name
 
     @api.model_create_multi
+
     def create(self, vals_list):
+        """ Crea registros aplicando la lógica del modelo. """
         for vals in vals_list:
             if not vals.get('member_number'):
                 vals['member_number'] = self.env['ir.sequence'].next_by_code('library.member')
         return super().create(vals_list)
 
     def _send_suspension_email(self):
+        """ Envía el correo de suspensión. """
         template = self.env.ref(
             'library_manager.mail_template_library_member_suspended',
             raise_if_not_found=False,
@@ -134,6 +139,7 @@ class LibraryMember(models.Model):
             )
 
     def _send_activation_email(self):
+        """ Envía el correo de activación. """
         template = self.env.ref(
             'library_manager.mail_template_library_member_activated',
             raise_if_not_found=False,
@@ -150,6 +156,7 @@ class LibraryMember(models.Model):
             )
 
     def action_suspend(self, reason='manual'):
+        """ Ejecuta la acción suspender. """
         to_notify = self.filtered(lambda member: member.state != 'suspended')
         if not to_notify:
             return
@@ -160,6 +167,7 @@ class LibraryMember(models.Model):
         to_notify._send_suspension_email()
 
     def action_activate(self):
+        """ Ejecuta la acción activar. """
         to_notify = self.filtered(lambda member: member.state != 'active')
         if not to_notify:
             return
@@ -170,6 +178,7 @@ class LibraryMember(models.Model):
         to_notify._send_activation_email()
 
     def action_view_late_fees(self):
+        """ Abre la vista de las multas. """
         self.ensure_one()
         return {
             'name': _('Late Fees'),
@@ -181,6 +190,7 @@ class LibraryMember(models.Model):
         }
 
     def action_view_loans(self):
+        """ Abre la vista de los préstamos. """
         self.ensure_one()
         return {
             'name': _('Loans'),

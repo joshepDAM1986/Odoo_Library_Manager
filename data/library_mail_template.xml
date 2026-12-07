@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="mail_template_library_loan_overdue" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_loan_overdue -->
         <field name="name">Library: Overdue loan notice</field>
         <field name="model_id" ref="model_library_loan"/>
-        <!-- El cron corre como OdooBot: sin email_from explícito el remitente
-             sería odoobot. Se usa siempre el correo del usuario admin. -->
+        
         <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
         <field name="subject">Overdue loan notice - {{ object.book_id.name }}</field>
         <field name="email_to">{{ object.member_id.email }}</field>
@@ -26,6 +26,7 @@
     </record>
 
     <record id="mail_template_library_loan_due_soon" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_loan_due_soon -->
         <field name="name">Library: Loan due soon notice</field>
         <field name="model_id" ref="model_library_loan"/>
         <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
@@ -49,6 +50,7 @@
     </record>
 
     <record id="mail_template_library_member_suspended" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_member_suspended -->
         <field name="name">Library: Membership suspended notice</field>
         <field name="model_id" ref="model_library_member"/>
         <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
@@ -67,6 +69,7 @@
     </record>
 
     <record id="mail_template_library_member_activated" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_member_activated -->
         <field name="name">Library: Membership reactivated notice</field>
         <field name="model_id" ref="model_library_member"/>
         <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
@@ -85,6 +88,7 @@
     </record>
 
     <record id="mail_template_library_reservation_available" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_reservation_available -->
         <field name="name">Library: Reservation available notice</field>
         <field name="model_id" ref="model_library_reservation"/>
         <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
@@ -107,6 +111,7 @@
     </record>
 
     <record id="mail_template_library_reservation_lost" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_reservation_lost -->
         <field name="name">Library: Reservation cancelled (book lost) notice</field>
         <field name="model_id" ref="model_library_reservation"/>
         <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>

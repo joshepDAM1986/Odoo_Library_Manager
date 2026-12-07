@@ -1,5 +1,4 @@
 /** @odoo-module **/
-
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -10,10 +9,10 @@ import {
     getStoredLibraryTheme,
 } from "@library_manager/js/library_theme_service";
 
-// Modelos cuya acción de menú tiene vista kanban (kanban,tree,form)
+
 const KANBAN_MODELS = ["library.book", "library.author", "library.member"];
 
-// Fecha de hoy en formato YYYY-MM-DD (hora local del navegador)
+
 function todayString() {
     const d = new Date();
     const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -24,6 +23,7 @@ function todayString() {
 export class LibraryDashboard extends Component {
     static template = "library_manager.Dashboard";
 
+    // Inicializa el estado y servicios del componente.
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
@@ -32,8 +32,6 @@ export class LibraryDashboard extends Component {
         this.refreshLabel = _t("Refresh");
         this.state = useState({
             sections: [],
-            canCreateLoan: false,
-            canCreateBook: false,
             theme: getStoredLibraryTheme(),
             heroTitle: _t("Your library, in good company."),
             heroSubtitle: _t("A thoughtful overview of books, readers and loans."),
@@ -45,11 +43,13 @@ export class LibraryDashboard extends Component {
         onWillStart(() => this.loadStats());
     }
 
+    // Aplica el tema seleccionado.
     setTheme(themeId) {
         this.state.theme = applyLibraryTheme(themeId);
     }
 
-    // Definicion de las tarjetas: que contar y con que filtro
+
+    // Define las secciones y tarjetas del dashboard.
     getSections() {
         const today = todayString();
         return [
@@ -74,10 +74,10 @@ export class LibraryDashboard extends Component {
                 title: _t("Loans"),
                 icon: "fa-exchange",
                 cards: [
-                    { label: _t("Draft loans"), model: "library.loan", domain: [["state", "=", "draft"]], state: "draft", color: "secondary", icon: "fa-pencil" },
-                    { label: _t("Ongoing loans"), model: "library.loan", domain: [["state", "=", "ongoing"]], state: "ongoing", color: "primary", icon: "fa-exchange" },
+                    { label: _t("Draft loans"), model: "library.loan", domain: [["state", "=", "draft"]], state: "draft", color: "info", icon: "fa-pencil" },
+                    { label: _t("Ongoing loans"), model: "library.loan", domain: [["state", "=", "ongoing"]], state: "ongoing", color: "warning", icon: "fa-exchange" },
                     { label: _t("Overdue loans"), model: "library.loan", domain: [["state", "=", "ongoing"], ["due_date", "<", today]], color: "danger", icon: "fa-clock-o" },
-                    { label: _t("Returned loans"), model: "library.loan", domain: [["state", "=", "returned"]], state: "returned", color: "secondary", icon: "fa-undo" },
+                    { label: _t("Returned loans"), model: "library.loan", domain: [["state", "=", "returned"]], state: "returned", color: "success", icon: "fa-undo" },
                     { label: _t("Cancelled loans"), model: "library.loan", domain: [["state", "=", "cancelled"]], state: "cancelled", color: "secondary", icon: "fa-ban" },
                 ],
             },
@@ -85,10 +85,10 @@ export class LibraryDashboard extends Component {
                 title: _t("Reservations"),
                 icon: "fa-list-ol",
                 cards: [
-                    { label: _t("Draft reservations"), model: "library.reservation", domain: [["state", "=", "draft"]], state: "draft", color: "secondary", icon: "fa-pencil" },
+                    { label: _t("Draft reservations"), model: "library.reservation", domain: [["state", "=", "draft"]], state: "draft", color: "info", icon: "fa-pencil" },
                     { label: _t("Pending reservations"), model: "library.reservation", domain: [["state", "=", "pending"]], state: "pending", color: "warning", icon: "fa-clock-o" },
-                    { label: _t("Available reservations"), model: "library.reservation", domain: [["state", "=", "available"]], state: "available", color: "success", icon: "fa-check-circle" },
-                    { label: _t("Fulfilled reservations"), model: "library.reservation", domain: [["state", "=", "fulfilled"]], state: "fulfilled", color: "primary", icon: "fa-check" },
+                    { label: _t("Available reservations"), model: "library.reservation", domain: [["state", "=", "available"]], state: "available", color: "primary", icon: "fa-check-circle" },
+                    { label: _t("Fulfilled reservations"), model: "library.reservation", domain: [["state", "=", "fulfilled"]], state: "fulfilled", color: "success", icon: "fa-check" },
                     { label: _t("Cancelled reservations"), model: "library.reservation", domain: [["state", "=", "cancelled"]], state: "cancelled", color: "secondary", icon: "fa-ban" },
                 ],
             },
@@ -103,8 +103,8 @@ export class LibraryDashboard extends Component {
         ];
     }
 
-    // Cuenta los registros de un modelo agrupados por estado con UNA sola
-    // consulta (en lugar de un searchCount por tarjeta).
+
+    // Cuenta registros agrupados por estado.
     async countByState(model) {
         const groups = await this.orm.readGroup(model, [], ["state"], ["state"]);
         const byState = {};
@@ -115,25 +115,22 @@ export class LibraryDashboard extends Component {
         return byState;
     }
 
+    // Carga los contadores del dashboard.
     async loadStats() {
         const sections = this.getSections();
         const cards = sections.flatMap((section) => section.cards);
-        // Las tarjetas con "state" salen de un único agrupado por modelo; el
-        // resto (p. ej. "Overdue", que depende de la fecha) se cuenta con su
-        // propio dominio.
+
+
         const groupedModels = [
             ...new Set(cards.filter((card) => card.state).map((card) => card.model)),
         ];
         const singleCards = cards.filter((card) => !card.state);
-        // Todas las consultas en paralelo (incluye los permisos de creación,
-        // para no enseñar botones que darían error a un lector)
-        const [grouped, singleCounts, canCreateLoan, canCreateBook] = await Promise.all([
+
+        const [grouped, singleCounts] = await Promise.all([
             Promise.all(groupedModels.map((model) => this.countByState(model))),
             Promise.all(
                 singleCards.map((card) => this.orm.searchCount(card.model, card.domain))
             ),
-            this.orm.call("library.loan", "check_access_rights", ["create", false]),
-            this.orm.call("library.book", "check_access_rights", ["create", false]),
         ]);
         const countsByModel = Object.fromEntries(
             groupedModels.map((model, index) => [model, grouped[index]])
@@ -147,14 +144,13 @@ export class LibraryDashboard extends Component {
             card.count = singleCounts[index];
         });
         this.state.sections = sections;
-        this.state.canCreateLoan = canCreateLoan;
-        this.state.canCreateBook = canCreateBook;
     }
 
-    // Abre la lista del modelo con el mismo filtro de la tarjeta.
+
+    // Abre la lista filtrada de la tarjeta.
     openCard(card) {
-        // Mismas vistas que las acciones del menú: sin kanban la lista sería
-        // la única vista y no aparecerían los botones para cambiar de vista.
+
+
         const views = KANBAN_MODELS.includes(card.model)
             ? [[false, "kanban"], [false, "list"], [false, "form"]]
             : [[false, "list"], [false, "form"]];
@@ -164,24 +160,6 @@ export class LibraryDashboard extends Component {
             res_model: card.model,
             views,
             domain: card.domain,
-        });
-    }
-
-    newLoan() {
-        this.newRecord("library.loan", _t("New Loan"));
-    }
-
-    newBook() {
-        this.newRecord("library.book", _t("New Book"));
-    }
-
-    // Abre un formulario vacio para crear un registro nuevo
-    newRecord(model, name) {
-        this.action.doAction({
-            type: "ir.actions.act_window",
-            name: name,
-            res_model: model,
-            views: [[false, "form"]],
         });
     }
 }

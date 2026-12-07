@@ -1,12 +1,13 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-
 from .late_fee import (
+
     DEFAULT_LATE_FEE_GRACE_DAYS,
     DEFAULT_LATE_FEE_MAX_AMOUNT,
     DEFAULT_LATE_FEE_PER_DAY,
 )
 from .loan import (
+
     DEFAULT_GRACE_DAYS,
     DEFAULT_LOAN_DAYS,
     DEFAULT_MAX_RENEWALS,
@@ -14,13 +15,8 @@ from .loan import (
     DEFAULT_RENEWAL_DAYS,
 )
 
-
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
-
-    # Los campos con config_parameter se guardan solos en ir.config_parameter
-    # al pulsar Guardar; se mantienen las mismas claves que ya usaba el módulo
-    # para no romper instalaciones existentes.
     library_gemini_api_key = fields.Char(
         string='Gemini API Key',
         config_parameter='library_manager.gemini_api_key',
@@ -95,7 +91,9 @@ class ResConfigSettings(models.TransientModel):
         'library_late_fee_per_day', 'library_late_fee_max_amount',
         'library_late_fee_grace_days',
     )
+
     def _check_library_settings(self):
+        """ Valida los ajustes de la biblioteca. """
         for settings in self:
             if settings.library_loan_days < 1:
                 raise ValidationError(

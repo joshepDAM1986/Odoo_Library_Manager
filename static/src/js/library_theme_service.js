@@ -1,5 +1,4 @@
 /** @odoo-module **/
-
 import { registry } from "@web/core/registry";
 
 export const LIBRARY_THEMES = [
@@ -34,12 +33,13 @@ export function applyLibraryTheme(themeId) {
     try {
         localStorage.setItem(LIBRARY_THEME_STORAGE_KEY, theme);
     } catch {
-        // Ignore storage errors (private mode/quota).
+
     }
     return theme;
 }
 
 export const libraryThemeService = {
+    // Inicia el servicio.
     start() {
         applyLibraryTheme(getStoredLibraryTheme());
         return {
@@ -50,8 +50,7 @@ export const libraryThemeService = {
     },
 };
 
-// Apply the saved theme on every backend load, not only when the dashboard is
-// opened. Services are lazy in Odoo, so this cannot rely on service.start().
+
 function bootstrapLibraryTheme() {
     applyLibraryTheme(getStoredLibraryTheme());
 }

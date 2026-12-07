@@ -1,20 +1,16 @@
 import logging
 from datetime import timedelta
-
 from odoo import SUPERUSER_ID, _, api, fields, models
-
 
 _logger = logging.getLogger(__name__)
 REFRESH_BATCH_SIZE = 10
 REFRESH_INTERVAL_SECONDS = 60
 DEFAULT_REFRESH_SECONDS = 20
 
-
 class LibraryMetadataRefresh(models.Model):
     _name = 'library.metadata.refresh'
     _description = 'Library Open Library Metadata Refresh'
     _order = 'id desc'
-
     name = fields.Char(compute='_compute_name', store=True)
     book_id = fields.Many2one(
         'library.book', ondelete='cascade', index=True,
@@ -38,7 +34,6 @@ class LibraryMetadataRefresh(models.Model):
         string='Estimated Processing Time',
         compute='_compute_estimated_at',
     )
-
     _sql_constraints = [
         (
             'exactly_one_target',
@@ -48,7 +43,9 @@ class LibraryMetadataRefresh(models.Model):
     ]
 
     @api.depends('book_id.display_name', 'author_id.display_name')
+
     def _compute_name(self):
+        """ Calcula name. """
         for job in self:
             if job.book_id:
                 job.name = _('Book: %s', job.book_id.display_name)
@@ -58,15 +55,14 @@ class LibraryMetadataRefresh(models.Model):
                 job.name = _('Deleted record')
 
     @api.depends('state', 'create_date', 'started_at', 'processed_at')
+
     def _compute_estimated_at(self):
-        # Solo los trabajos en cola tienen estimación: si no hay ninguno, se
-        # evitan las búsquedas de la cola y de los trabajos completados.
+        """ Calcula la fecha estimada. """
         queued_jobs = self.filtered(lambda job: job.state == 'queued')
         for job in self - queued_jobs:
             job.estimated_at = False
         if not queued_jobs:
             return
-
         now = fields.Datetime.now()
         queued = self.search([('state', '=', 'queued')], order='id')
         positions = {job.id: position for position, job in enumerate(queued)}
@@ -85,7 +81,6 @@ class LibraryMetadataRefresh(models.Model):
             sum(durations) / len(durations) if durations
             else DEFAULT_REFRESH_SECONDS
         )
-
         cron = self.env.ref(
             'library_manager.ir_cron_library_metadata_refresh',
             raise_if_not_found=False,
@@ -93,7 +88,6 @@ class LibraryMetadataRefresh(models.Model):
         nextcall = cron.nextcall if cron else False
         first_run = max(now, nextcall or now)
         first_run += timedelta(seconds=average_seconds * processing_count)
-
         for job in queued_jobs:
             if job.id not in positions:
                 job.estimated_at = False
@@ -105,8 +99,9 @@ class LibraryMetadataRefresh(models.Model):
             )
 
     @api.model
+
     def _cron_process_pending(self):
-        """Process a small queue batch so metadata refreshes do not block users."""
+        """ Ejecuta la tarea programada los trabajos pendientes. """
         stale_cutoff = fields.Datetime.now() - timedelta(minutes=10)
         stale_jobs = self.sudo().search([
             ('state', '=', 'processing'),
@@ -118,7 +113,6 @@ class LibraryMetadataRefresh(models.Model):
                 'started_at': False,
                 'message': _('Requeued after a refresh job stopped responding.'),
             })
-
         jobs = self.sudo().search(
             [('state', '=', 'queued')], order='id', limit=REFRESH_BATCH_SIZE
         )
@@ -126,22 +120,19 @@ class LibraryMetadataRefresh(models.Model):
             self._process_refresh_job(job_id)
 
     @api.model
+
     def _process_refresh_job(self, job_id):
-        """Process and commit one queue item so progress is visible immediately."""
+        """ Procesa el trabajo de actualización. """
         with self.env.registry.cursor() as cr:
             env = api.Environment(cr, SUPERUSER_ID, {})
             job = env[self._name].browse(job_id).exists()
             if not job or job.state != 'queued':
                 return
-
             job.write({
                 'state': 'processing',
                 'started_at': fields.Datetime.now(),
             })
-            # This cursor was created locally; commit the claim before making
-            # slow external requests so the UI can show this job as processing.
             cr.commit()
-
             try:
                 with cr.savepoint():
                     context = {

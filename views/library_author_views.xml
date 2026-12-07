@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Vista lista de autores -->
+    
     <record id="view_library_author_tree" model="ir.ui.view">
+        <!-- Vista library.author.tree de library.author -->
         <field name="name">library.author.tree</field>
         <field name="model">library.author</field>
         <field name="arch" type="xml">
@@ -25,8 +26,9 @@
         </field>
     </record>
 
-    <!-- Vista kanban de autores con fotografía -->
+    
     <record id="view_library_author_kanban" model="ir.ui.view">
+        <!-- Vista library.author.kanban de library.author -->
         <field name="name">library.author.kanban</field>
         <field name="model">library.author</field>
         <field name="arch" type="xml">
@@ -40,6 +42,7 @@
                 <field name="book_count"/>
                 <templates>
                     <t t-name="kanban-box">
+        <!-- Plantilla QWeb kanban-box -->
                         <div class="oe_kanban_card oe_kanban_global_click p-2 shadow-sm rounded border o_library_author_card">
                             <div class="o_dropdown_kanban dropdown">
                                 <a role="button" class="dropdown-toggle o-no-caret btn btn-sm btn-link text-muted" data-bs-toggle="dropdown" href="#" aria-label="Dropdown menu" title="Dropdown menu">
@@ -96,8 +99,9 @@
         </field>
     </record>
 
-    <!-- Vista de formulario de autores -->
+    
     <record id="view_library_author_form" model="ir.ui.view">
+        <!-- Vista library.author.form de library.author -->
         <field name="name">library.author.form</field>
         <field name="model">library.author</field>
         <field name="arch" type="xml">
@@ -155,15 +159,17 @@
         </field>
     </record>
 
-    <!-- Acción y Menús de Autores -->
+    
     <record id="action_library_author" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_author -->
         <field name="name">Authors</field>
         <field name="res_model">library.author</field>
         <field name="view_mode">kanban,tree,form</field>
     </record>
 
-    <!-- Vista de busqueda de autores -->
+    
     <record id="view_library_author_search" model="ir.ui.view">
+        <!-- Vista library.author.search de library.author -->
         <field name="name">library.author.search</field>
         <field name="model">library.author</field>
         <field name="arch" type="xml">
@@ -172,7 +178,7 @@
                 <field name="bio"/>
                 <field name="alternate_names"/>
                 <field name="openlibrary_key"/>
-                <!-- Panel lateral: filtro por letra inicial, con contadores -->
+                
                 <searchpanel>
                     <field name="name_initial" string="Initial" icon="fa-sort-alpha-asc" enable_counters="1"/>
                 </searchpanel>

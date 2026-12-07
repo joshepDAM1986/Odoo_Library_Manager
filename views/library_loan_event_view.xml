@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Calendario de marcadores: una fecha = un evento, sin barras -->
+    
     <record id="view_library_loan_event_calendar" model="ir.ui.view">
+        <!-- Vista library.loan.event.calendar de library.loan.event -->
         <field name="name">library.loan.event.calendar</field>
         <field name="model">library.loan.event</field>
         <field name="arch" type="xml">
@@ -24,6 +25,7 @@
     </record>
 
     <record id="view_library_loan_event_tree" model="ir.ui.view">
+        <!-- Vista library.loan.event.tree de library.loan.event -->
         <field name="name">library.loan.event.tree</field>
         <field name="model">library.loan.event</field>
         <field name="arch" type="xml">
@@ -43,6 +45,7 @@
     </record>
 
     <record id="view_library_loan_event_form" model="ir.ui.view">
+        <!-- Vista library.loan.event.form de library.loan.event -->
         <field name="name">library.loan.event.form</field>
         <field name="model">library.loan.event</field>
         <field name="arch" type="xml">
@@ -72,6 +75,7 @@
     </record>
 
     <record id="view_library_loan_event_search" model="ir.ui.view">
+        <!-- Vista library.loan.event.search de library.loan.event -->
         <field name="name">library.loan.event.search</field>
         <field name="model">library.loan.event</field>
         <field name="arch" type="xml">
@@ -106,6 +110,7 @@
     </record>
 
     <record id="action_library_loan_event_calendar" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_loan_event_calendar -->
         <field name="name">Calendar</field>
         <field name="res_model">library.loan.event</field>
         <field name="view_mode">calendar,tree,form</field>

@@ -1,3 +1,4 @@
+/* Estilos de dashboard. */
 .o_library_dashboard {
     --lm-ink: var(--bs-body-color, #21342c);
     --lm-muted: var(--bs-secondary-color, #6b756f);
@@ -241,19 +242,35 @@
         font-size: 0.9rem;
     }
 
+
     .o_library_card_icon--warning {
-        color: #94671b;
-        background: color-mix(in srgb, #d6a640 16%, var(--lm-surface));
+        color: color-mix(in srgb, #ffac00 72%, #000);
+        background: color-mix(in srgb, #ffac00 18%, var(--lm-surface));
     }
 
     .o_library_card_icon--danger {
-        color: #9d483c;
-        background: color-mix(in srgb, #b65a4c 14%, var(--lm-surface));
+        color: color-mix(in srgb, #dc3545 82%, #000);
+        background: color-mix(in srgb, #dc3545 14%, var(--lm-surface));
     }
 
     .o_library_card_icon--secondary {
-        color: var(--lm-muted);
-        background: color-mix(in srgb, var(--lm-muted) 12%, var(--lm-surface));
+        color: color-mix(in srgb, #dee2e6 65%, #000);
+        background: color-mix(in srgb, #dee2e6 55%, var(--lm-surface));
+    }
+
+    .o_library_card_icon--info {
+        color: color-mix(in srgb, #17a2b8 72%, #000);
+        background: color-mix(in srgb, #17a2b8 16%, var(--lm-surface));
+    }
+
+    .o_library_card_icon--primary {
+        color: color-mix(in srgb, #71639e 82%, #000);
+        background: color-mix(in srgb, #71639e 16%, var(--lm-surface));
+    }
+
+    .o_library_card_icon--success {
+        color: color-mix(in srgb, #28a745 82%, #000);
+        background: color-mix(in srgb, #28a745 15%, var(--lm-surface));
     }
 
     @media (max-width: 767.98px) {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="ir_cron_library_metadata_refresh" model="ir.cron">
+        <!-- Tarea programada ir_cron_library_metadata_refresh -->
         <field name="name">Library: Refresh Open Library metadata queue</field>
         <field name="model_id" ref="model_library_metadata_refresh"/>
         <field name="state">code</field>

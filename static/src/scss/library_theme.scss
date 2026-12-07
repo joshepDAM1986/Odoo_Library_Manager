@@ -1,3 +1,4 @@
+/* Estilos de library theme. */
 .o_kanban_view.o_library_book_kanban,
 .o_kanban_view.o_library_author_kanban,
 .o_kanban_view.o_library_member_kanban {
@@ -177,7 +178,7 @@
     width: 100%;
 }
 
-/* Library user-selectable themes */
+
 body.o_library_theme_ocean {
     --lm-theme-accent: #1f7a8c;
     --lm-theme-accent-soft: rgba(31, 122, 140, 0.14);

@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_library_reservation_tree" model="ir.ui.view">
+        <!-- Vista library.reservation.tree de library.reservation -->
         <field name="name">library.reservation.tree</field>
         <field name="model">library.reservation</field>
         <field name="arch" type="xml">
             <tree string="Reservations"
-                  decoration-success="state == 'available'"
-                  decoration-muted="state in ('draft', 'fulfilled', 'cancelled')">
+                  decoration-muted="state == 'cancelled'">
                 <field name="reservation_date"/>
                 <field name="queue_position"/>
                 <field name="book_id"/>
                 <field name="member_id"/>
+                
                 <field name="state" widget="badge"
-                       decoration-info="state == 'pending'"
-                       decoration-success="state == 'available'"/>
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending'"
+                       decoration-primary="state == 'available'"
+                       decoration-success="state == 'fulfilled'"/>
             </tree>
         </field>
     </record>
 
     <record id="view_library_reservation_form" model="ir.ui.view">
+        <!-- Vista library.reservation.form de library.reservation -->
         <field name="name">library.reservation.form</field>
         <field name="model">library.reservation</field>
         <field name="arch" type="xml">
@@ -66,6 +70,7 @@
     </record>
 
     <record id="view_library_reservation_search" model="ir.ui.view">
+        <!-- Vista library.reservation.search de library.reservation -->
         <field name="name">library.reservation.search</field>
         <field name="model">library.reservation</field>
         <field name="arch" type="xml">
@@ -90,7 +95,7 @@
                     <filter name="group_by_state" string="Status"
                             context="{'group_by': 'state'}"/>
                 </group>
-                <!-- Panel lateral: estados de reserva con contadores -->
+                
                 <searchpanel>
                     <field name="state" string="Status" icon="fa-flag" enable_counters="1"/>
                 </searchpanel>
@@ -99,6 +104,7 @@
     </record>
 
     <record id="action_library_reservation" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_reservation -->
         <field name="name">Reservations</field>
         <field name="res_model">library.reservation</field>
         <field name="view_mode">tree,form</field>

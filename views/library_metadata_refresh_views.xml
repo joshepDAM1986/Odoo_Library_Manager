@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_library_metadata_refresh_tree" model="ir.ui.view">
+        <!-- Vista library.metadata.refresh.tree de library.metadata.refresh -->
         <field name="name">library.metadata.refresh.tree</field>
         <field name="model">library.metadata.refresh</field>
         <field name="arch" type="xml">
@@ -20,6 +21,7 @@
     </record>
 
     <record id="view_library_metadata_refresh_search" model="ir.ui.view">
+        <!-- Vista library.metadata.refresh.search de library.metadata.refresh -->
         <field name="name">library.metadata.refresh.search</field>
         <field name="model">library.metadata.refresh</field>
         <field name="arch" type="xml">
@@ -35,6 +37,7 @@
     </record>
 
     <record id="action_library_metadata_refresh" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_metadata_refresh -->
         <field name="name">Open Library Refreshes</field>
         <field name="res_model">library.metadata.refresh</field>
         <field name="view_mode">tree</field>

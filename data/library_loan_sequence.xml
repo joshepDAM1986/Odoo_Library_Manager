@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="seq_library_loan" model="ir.sequence">
+        <!-- Secuencia seq_library_loan -->
         <field name="name">Library Loan</field>
         <field name="code">library.loan</field>
         <field name="prefix">LN</field>
