@@ -8039,13 +8039,6 @@ msgstr ""
 msgid "Top 5"
 msgstr ""
 
-#. module: library_manager
-#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_authors
-#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_books
-#: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_report_search_readers
-msgid "Top 50"
-msgstr ""
-
 #. modules: account, library_manager
 #: model:ir.model.fields,field_description:account.field_res_partner__total_invoiced
 #: model:ir.model.fields,field_description:account.field_res_users__total_invoiced

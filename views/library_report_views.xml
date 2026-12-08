@@ -127,7 +127,6 @@
                 <filter name="top_5" string="Top 5" domain="[('book_top_rank', '&lt;=', 5)]"/>
                 <filter name="top_10" string="Top 10" domain="[('book_top_rank', '&lt;=', 10)]"/>
                 <filter name="top_20" string="Top 20" domain="[('book_top_rank', '&lt;=', 20)]"/>
-                <filter name="top_50" string="Top 50" domain="[('book_top_rank', '&lt;=', 50)]"/>
                 <separator/>
                 <filter name="filter_ongoing" string="Ongoing" domain="[('loan_state', '=', 'ongoing')]"/>
                 <filter name="filter_returned" string="Returned" domain="[('loan_state', '=', 'returned')]"/>
@@ -157,7 +156,6 @@
                 <filter name="top_5" string="Top 5" domain="[('author_rank', '&lt;=', 5)]"/>
                 <filter name="top_10" string="Top 10" domain="[('author_rank', '&lt;=', 10)]"/>
                 <filter name="top_20" string="Top 20" domain="[('author_rank', '&lt;=', 20)]"/>
-                <filter name="top_50" string="Top 50" domain="[('author_rank', '&lt;=', 50)]"/>
                 <separator/>
                 <filter name="filter_ongoing" string="Ongoing" domain="[('loan_state', '=', 'ongoing')]"/>
                 <filter name="filter_returned" string="Returned" domain="[('loan_state', '=', 'returned')]"/>
@@ -187,7 +185,6 @@
                 <filter name="top_5" string="Top 5" domain="[('member_rank', '&lt;=', 5)]"/>
                 <filter name="top_10" string="Top 10" domain="[('member_rank', '&lt;=', 10)]"/>
                 <filter name="top_20" string="Top 20" domain="[('member_rank', '&lt;=', 20)]"/>
-                <filter name="top_50" string="Top 50" domain="[('member_rank', '&lt;=', 50)]"/>
                 <separator/>
                 <filter name="filter_ongoing" string="Ongoing" domain="[('loan_state', '=', 'ongoing')]"/>
                 <filter name="filter_returned" string="Returned" domain="[('loan_state', '=', 'returned')]"/>
@@ -228,7 +225,7 @@
         <field name="view_mode">graph,pivot</field>
         <field name="domain">[('loan_id', '!=', False)]</field>
         <field name="search_view_id" ref="view_library_loan_report_search_books"/>
-        <field name="context">{'search_default_top_5': 1}</field>
+        <field name="context">{'search_default_top_5': 1, 'fill_temporal': False}</field>
     </record>
     <record id="action_library_report_top_books_graph" model="ir.actions.act_window.view">
         <!-- Registro action_library_report_top_books_graph -->
@@ -245,7 +242,7 @@
         <field name="view_mode">graph,pivot</field>
         <field name="domain">[('loan_id', '!=', False)]</field>
         <field name="search_view_id" ref="view_library_loan_report_search_authors"/>
-        <field name="context">{'search_default_top_5': 1}</field>
+        <field name="context">{'search_default_top_5': 1, 'fill_temporal': False}</field>
     </record>
     <record id="action_library_report_top_authors_graph" model="ir.actions.act_window.view">
         <!-- Registro action_library_report_top_authors_graph -->
@@ -262,7 +259,7 @@
         <field name="view_mode">graph,pivot</field>
         <field name="domain">[('loan_id', '!=', False)]</field>
         <field name="search_view_id" ref="view_library_loan_report_search_readers"/>
-        <field name="context">{'search_default_top_5': 1}</field>
+        <field name="context">{'search_default_top_5': 1, 'fill_temporal': False}</field>
     </record>
     <record id="action_library_report_top_readers_graph" model="ir.actions.act_window.view">
         <!-- Registro action_library_report_top_readers_graph -->

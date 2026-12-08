@@ -9,7 +9,7 @@
             <tree string="Authors" sample="1" class="o_library_list">
                 <header>
                     <button name="action_queue_openlibrary_refresh"
-                            string="Queue Open Library Refresh" type="object"
+                            string="Actualizar datos desde Open Library" type="object"
                             display="always" class="btn-primary"
                             icon="fa-refresh"
                             groups="library_manager.group_library_manager"/>
@@ -108,7 +108,7 @@
             <form string="Author" class="o_library_form">
             <header>
                 <button name="action_fill_from_openlibrary"
-                        string="Autofill from Open Library" type="object"
+                        string="Actualizar datos desde Open Library" type="object"
                         class="btn-outline-primary" icon="fa-download"
                         groups="library_manager.group_library_manager"/>
                 <button name="action_print_report" string="Print PDF" type="object"

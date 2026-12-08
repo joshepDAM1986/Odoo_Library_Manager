@@ -473,7 +473,7 @@ First tab of the menu (*Home*). An editorial-style OWL dashboard with a book-she
 
 - **RF-EST-01** Only `ongoing`, `returned` and `lost` loans count. Drafts and cancelled loans do not appear in any statistic. Because the report starts from the catalogue, every book without counted loans still appears as one row with 0 loans and no loan data: it adds nothing to the counts but is visible in lists and groupings.
 - **RF-EST-02** Available measures: number of loans, number of overdue loans and average days late. The days late of a loan are the larger of 0 and (return date, or today when there is none) − due date; lost loans and rows without a loan carry no value, so they do not enter that average.
-- **RF-EST-03** The three popularity reports open with the **Top 10** filter active, and offer Top 5 / 10 / 20 / 50 filters to change the displayed ranking.
+- **RF-EST-03** The three popularity reports open with the **Top 5** filter active and offer Top 5 / 10 / 20 filters to change the displayed ranking. Empty months are not filled with a synthetic *None* series, so a Top N chart shows exactly N entities.
 - **RF-EST-04** Ranking positions are calculated over the full history and without ties: with the same number of loans, the order is by identifier. They are not recalculated when other filters (for example, a date range) are applied.
 - **RF-EST-05** All reports can be filtered by *Ongoing*, *Returned* and *Overdue*, and grouped by book, author, member, month and status. There is no filter for lost loans; they can be seen by grouping by status.
 
