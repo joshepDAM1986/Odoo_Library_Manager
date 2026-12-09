@@ -140,11 +140,41 @@ class TestLateFee(TransactionCase):
         self.assertFalse(fee.payment_date)
         self.assertFalse(fee.paid_by)
 
+    def test_paid_fee_with_invoice_payment_cannot_be_reset(self):
+        """ Ejecuta test paid fee with invoice payment cannot be reset. """
+        loan = self._overdue_loan()
+        self.Fee._cron_update_fees()
+        fee = self.Fee.search([('loan_id', '=', loan.id)])
+        fee.action_mark_paid()
+        fee.action_create_invoice()
+        fee.invoice_id.payment_state = 'paid'
+        with self.assertRaises(UserError):
+            fee.action_reset_unpaid()
+        self.assertEqual(fee.state, 'paid')
+
+    def test_fee_cannot_be_deleted(self):
+        """ Ejecuta test fee cannot be deleted. """
+        loan = self._overdue_loan()
+        self.Fee._cron_update_fees()
+        fee = self.Fee.search([('loan_id', '=', loan.id)])
+        with self.assertRaises(UserError):
+            fee.unlink()
+
+    def test_unpaid_fee_cannot_be_invoiced(self):
+        """ Ejecuta test unpaid fee cannot be invoiced. """
+        loan = self._overdue_loan()
+        self.Fee._cron_update_fees()
+        fee = self.Fee.search([('loan_id', '=', loan.id)])
+        with self.assertRaises(UserError):
+            fee.action_create_invoice()
+        self.assertFalse(fee.invoice_id)
+
     def test_create_invoice_is_a_draft_out_invoice(self):
         """ Ejecuta test create invoice is a draft out invoice. """
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
+        fee.action_mark_paid()
         action = fee.action_create_invoice()
         self.assertEqual(action['res_model'], 'account.move')
         invoice = fee.invoice_id
@@ -158,6 +188,7 @@ class TestLateFee(TransactionCase):
         loan = self._overdue_loan()
         self.Fee._cron_update_fees()
         fee = self.Fee.search([('loan_id', '=', loan.id)])
+        fee.action_mark_paid()
         fee.action_create_invoice()
         invoice = fee.invoice_id
         fee.action_create_invoice()

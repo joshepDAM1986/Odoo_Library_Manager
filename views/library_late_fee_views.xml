@@ -5,7 +5,7 @@
         <field name="name">library.late.fee.tree</field>
         <field name="model">library.late.fee</field>
         <field name="arch" type="xml">
-            <tree string="Late Fees" class="o_library_list"
+            <tree string="Late Fees" class="o_library_list" delete="false"
                   decoration-danger="state == 'unpaid'"
                   decoration-success="state == 'paid'">
                 <field name="name"/>
@@ -17,11 +17,19 @@
                 <field name="days_late"/>
                 <field name="rate_per_day"/>
                 <field name="amount"/>
+                <field name="invoice_id" optional="hide"/>
+                <field name="invoice_state" optional="hide"/>
                 <field name="state" widget="badge"
                        decoration-danger="state == 'unpaid'"
                        decoration-success="state == 'paid'"/>
-                <field name="invoice_id" optional="hide"/>
-                <field name="invoice_state" optional="hide"/>
+                <button name="action_mark_paid" type="object" string="Mark as Paid"
+                        icon="fa-check" class="text-success"
+                        invisible="state != 'unpaid'"
+                        groups="library_manager.group_library_manager"/>
+                <button name="action_reset_unpaid" type="object" string="Mark as Unpaid"
+                        icon="fa-undo" class="text-warning"
+                        invisible="state != 'paid'"
+                        groups="library_manager.group_library_manager"/>
             </tree>
         </field>
     </record>
@@ -43,7 +51,7 @@
                             groups="library_manager.group_library_manager"/>
                     <button name="action_create_invoice" string="Create Invoice"
                             type="object" class="btn-secondary"
-                            invisible="invoice_id"
+                            invisible="state != 'paid' or invoice_id"
                             groups="account.group_account_invoice"/>
                     <button name="action_create_invoice" string="View Invoice"
                             type="object"

@@ -109,6 +109,10 @@ class LibraryLateFee(models.Model):
                     'library.late.fee')
         return super().create(vals_list)
 
+    def unlink(self):
+        """ Impide eliminar multas. """
+        raise UserError(_("Late fees cannot be deleted."))
+
     @api.model
 
     def _create_for_loan(self, loan, end_date):
@@ -184,6 +188,11 @@ class LibraryLateFee(models.Model):
         for fee in self:
             if fee.state != 'paid':
                 raise UserError(_("Only paid late fees can be reset."))
+            if fee.invoice_id and fee.invoice_id.payment_state in (
+                    'partial', 'in_payment', 'paid'):
+                raise UserError(_(
+                    "You cannot mark this late fee as unpaid because its "
+                    "invoice already has a registered payment."))
             fee.write({
                 'state': 'unpaid',
                 'payment_date': False,
@@ -230,6 +239,8 @@ class LibraryLateFee(models.Model):
             raise UserError(_(
                 "You need invoicing rights to create a late fee invoice."))
         if not self.invoice_id:
+            if self.state != 'paid':
+                raise UserError(_("Only paid late fees can be invoiced."))
             journal = self.env['account.journal'].search([
                 ('type', '=', 'sale'),
                 ('company_id', '=', self.company_id.id),

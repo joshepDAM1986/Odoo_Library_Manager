@@ -5159,6 +5159,13 @@ msgstr "Multas"
 msgid "Late fee - %(book)s (%(loan)s)"
 msgstr "Multa - %(book)s (%(loan)s)"
 
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/late_fee.py:0
+#, python-format
+msgid "Late fees cannot be deleted."
+msgstr "Las multas no se pueden eliminar."
+
 #. modules: account, library_manager
 #: model:ir.model.fields,field_description:account.field_res_partner__last_time_entries_checked
 #: model:ir.model.fields,field_description:account.field_res_users__last_time_entries_checked
@@ -5543,11 +5550,13 @@ msgstr "Marcar como perdido"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_tree
 msgid "Mark as Paid"
 msgstr "Marcar como pagada"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_tree
 msgid "Mark as Unpaid"
 msgstr "Marcar como impagada"
 
@@ -6394,6 +6403,13 @@ msgstr "Solo se pueden renovar préstamos en curso."
 #, python-format
 msgid "Only ongoing loans can be returned."
 msgstr "Solo se pueden devolver préstamos en curso."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/late_fee.py:0
+#, python-format
+msgid "Only paid late fees can be invoiced."
+msgstr "Solo se pueden facturar las multas pagadas."
 
 #. module: library_manager
 #. odoo-python
@@ -8344,6 +8360,13 @@ msgstr ""
 #, python-format
 msgid "Year"
 msgstr "Año"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/late_fee.py:0
+#, python-format
+msgid "You cannot mark this late fee as unpaid because its invoice already has a registered payment."
+msgstr "No se puede marcar esta multa como impagada porque su factura ya tiene un pago registrado."
 
 #. module: library_manager
 #. odoo-python
