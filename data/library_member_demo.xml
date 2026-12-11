@@ -6,6 +6,7 @@
         <field name="vat">12345670Y</field>
         <field name="email">anamartinez@example.com</field>
         <field name="phone">600111222</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_2" model="library.member">
         <!-- Registro member_demo_2 -->
@@ -13,6 +14,7 @@
         <field name="vat">12345671F</field>
         <field name="email">luisfernandez@example.com</field>
         <field name="phone">600333444</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_3" model="library.member">
         <!-- Registro member_demo_3 -->
@@ -20,6 +22,7 @@
         <field name="vat">12345672P</field>
         <field name="email">carmenruiz@example.com</field>
         <field name="phone">600555666</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_4" model="library.member">
         <!-- Registro member_demo_4 -->
@@ -27,6 +30,7 @@
         <field name="vat">12345673D</field>
         <field name="email">juangarcia@example.com</field>
         <field name="phone">658280388</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_5" model="library.member">
         <!-- Registro member_demo_5 -->
@@ -34,6 +38,7 @@
         <field name="vat">12345674X</field>
         <field name="email">mariarodriguez@example.com</field>
         <field name="phone">684264816</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_6" model="library.member">
         <!-- Registro member_demo_6 -->
@@ -41,6 +46,7 @@
         <field name="vat">12345675B</field>
         <field name="email">josemartinez@example.com</field>
         <field name="phone">692100595</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_7" model="library.member">
         <!-- Registro member_demo_7 -->
@@ -48,6 +54,7 @@
         <field name="vat">12345676N</field>
         <field name="email">doloressanchez@example.com</field>
         <field name="phone">617562478</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_8" model="library.member">
         <!-- Registro member_demo_8 -->
@@ -55,6 +62,7 @@
         <field name="vat">12345677J</field>
         <field name="email">franciscoperez@example.com</field>
         <field name="phone">694411827</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_9" model="library.member">
         <!-- Registro member_demo_9 -->
@@ -62,6 +70,7 @@
         <field name="vat">12345678Z</field>
         <field name="email">antoniogomez@example.com</field>
         <field name="phone">639606398</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_10" model="library.member">
         <!-- Registro member_demo_10 -->
@@ -69,6 +78,7 @@
         <field name="vat">12345679S</field>
         <field name="email">pilarmartin@example.com</field>
         <field name="phone">615519991</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_11" model="library.member">
         <!-- Registro member_demo_11 -->
@@ -76,6 +86,7 @@
         <field name="vat">12345680Q</field>
         <field name="email">manueljimenez@example.com</field>
         <field name="phone">601903561</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_12" model="library.member">
         <!-- Registro member_demo_12 -->
@@ -83,6 +94,7 @@
         <field name="vat">12345681V</field>
         <field name="email">concepcionruiz@example.com</field>
         <field name="phone">614343918</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_13" model="library.member">
         <!-- Registro member_demo_13 -->
@@ -90,6 +102,7 @@
         <field name="vat">12345682H</field>
         <field name="email">pedrohernandez@example.com</field>
         <field name="phone">622415933</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_14" model="library.member">
         <!-- Registro member_demo_14 -->
@@ -97,6 +110,7 @@
         <field name="vat">12345683L</field>
         <field name="email">joseluisdiaz@example.com</field>
         <field name="phone">637185634</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_15" model="library.member">
         <!-- Registro member_demo_15 -->
@@ -104,6 +118,7 @@
         <field name="vat">12345684C</field>
         <field name="email">isabelmoreno@example.com</field>
         <field name="phone">653984307</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_16" model="library.member">
         <!-- Registro member_demo_16 -->
@@ -111,6 +126,7 @@
         <field name="vat">12345685K</field>
         <field name="email">javiermunoz@example.com</field>
         <field name="phone">647203240</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_17" model="library.member">
         <!-- Registro member_demo_17 -->
@@ -118,6 +134,7 @@
         <field name="vat">12345686E</field>
         <field name="email">angelesalvarez@example.com</field>
         <field name="phone">657237706</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_18" model="library.member">
         <!-- Registro member_demo_18 -->
@@ -125,6 +142,7 @@
         <field name="vat">12345687T</field>
         <field name="email">miguelromero@example.com</field>
         <field name="phone">619822141</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_19" model="library.member">
         <!-- Registro member_demo_19 -->
@@ -132,6 +150,7 @@
         <field name="vat">12345688R</field>
         <field name="email">alonsoalonso@example.com</field>
         <field name="phone">613608111</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_20" model="library.member">
         <!-- Registro member_demo_20 -->
@@ -139,6 +158,7 @@
         <field name="vat">12345689W</field>
         <field name="email">lauragutierrez@example.com</field>
         <field name="phone">639826492</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_21" model="library.member">
         <!-- Registro member_demo_21 -->
@@ -146,6 +166,7 @@
         <field name="vat">12345690A</field>
         <field name="email">santiagonavarro@example.com</field>
         <field name="phone">669689650</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_22" model="library.member">
         <!-- Registro member_demo_22 -->
@@ -153,6 +174,7 @@
         <field name="vat">12345691G</field>
         <field name="email">cristinatorres@example.com</field>
         <field name="phone">630723476</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_23" model="library.member">
         <!-- Registro member_demo_23 -->
@@ -160,6 +182,7 @@
         <field name="vat">12345692M</field>
         <field name="email">diegodominguez@example.com</field>
         <field name="phone">660544525</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_24" model="library.member">
         <!-- Registro member_demo_24 -->
@@ -167,6 +190,7 @@
         <field name="vat">12345693Y</field>
         <field name="email">elenaramos@example.com</field>
         <field name="phone">608837226</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_25" model="library.member">
         <!-- Registro member_demo_25 -->
@@ -174,6 +198,7 @@
         <field name="vat">12345694F</field>
         <field name="email">carlosvazquez@example.com</field>
         <field name="phone">629565295</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_26" model="library.member">
         <!-- Registro member_demo_26 -->
@@ -181,6 +206,7 @@
         <field name="vat">12345695P</field>
         <field name="email">martaramirez@example.com</field>
         <field name="phone">613368287</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_27" model="library.member">
         <!-- Registro member_demo_27 -->
@@ -188,6 +214,7 @@
         <field name="vat">12345696D</field>
         <field name="email">ignacioserrano@example.com</field>
         <field name="phone">625150773</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_28" model="library.member">
         <!-- Registro member_demo_28 -->
@@ -195,6 +222,7 @@
         <field name="vat">12345697X</field>
         <field name="email">anabelenblanco@example.com</field>
         <field name="phone">678455987</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_29" model="library.member">
         <!-- Registro member_demo_29 -->
@@ -202,6 +230,7 @@
         <field name="vat">12345698B</field>
         <field name="email">ramonmolina@example.com</field>
         <field name="phone">651506618</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_30" model="library.member">
         <!-- Registro member_demo_30 -->
@@ -209,6 +238,7 @@
         <field name="vat">12345699N</field>
         <field name="email">beatrizmorales@example.com</field>
         <field name="phone">627481308</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_31" model="library.member">
         <!-- Registro member_demo_31 -->
@@ -216,6 +246,7 @@
         <field name="vat">12345700J</field>
         <field name="email">albertoortega@example.com</field>
         <field name="phone">689763685</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_32" model="library.member">
         <!-- Registro member_demo_32 -->
@@ -223,6 +254,7 @@
         <field name="vat">12345701Z</field>
         <field name="email">juliadelgado@example.com</field>
         <field name="phone">643573553</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_33" model="library.member">
         <!-- Registro member_demo_33 -->
@@ -230,6 +262,7 @@
         <field name="vat">12345702S</field>
         <field name="email">fernandocastro@example.com</field>
         <field name="phone">602248421</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_34" model="library.member">
         <!-- Registro member_demo_34 -->
@@ -237,6 +270,7 @@
         <field name="vat">12345703Q</field>
         <field name="email">rosaortiz@example.com</field>
         <field name="phone">616482919</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_35" model="library.member">
         <!-- Registro member_demo_35 -->
@@ -244,6 +278,7 @@
         <field name="vat">12345704V</field>
         <field name="email">jorgerubi@example.com</field>
         <field name="phone">620838767</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_36" model="library.member">
         <!-- Registro member_demo_36 -->
@@ -251,6 +286,7 @@
         <field name="vat">12345705H</field>
         <field name="email">saramarin@example.com</field>
         <field name="phone">675817208</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_37" model="library.member">
         <!-- Registro member_demo_37 -->
@@ -258,6 +294,7 @@
         <field name="vat">12345706L</field>
         <field name="email">raulsanz@example.com</field>
         <field name="phone">627629945</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_38" model="library.member">
         <!-- Registro member_demo_38 -->
@@ -265,6 +302,7 @@
         <field name="vat">12345707C</field>
         <field name="email">patricianunez@example.com</field>
         <field name="phone">639933720</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_39" model="library.member">
         <!-- Registro member_demo_39 -->
@@ -272,6 +310,7 @@
         <field name="vat">12345708K</field>
         <field name="email">enriqueiglesias@example.com</field>
         <field name="phone">618194659</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_40" model="library.member">
         <!-- Registro member_demo_40 -->
@@ -279,6 +318,7 @@
         <field name="vat">12345709E</field>
         <field name="email">silviamedrano@example.com</field>
         <field name="phone">637104630</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_41" model="library.member">
         <!-- Registro member_demo_41 -->
@@ -286,6 +326,7 @@
         <field name="vat">12345710T</field>
         <field name="email">sergiogarrido@example.com</field>
         <field name="phone">617227132</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_42" model="library.member">
         <!-- Registro member_demo_42 -->
@@ -293,6 +334,7 @@
         <field name="vat">12345711R</field>
         <field name="email">teresacortes@example.com</field>
         <field name="phone">686342978</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_43" model="library.member">
         <!-- Registro member_demo_43 -->
@@ -300,6 +342,7 @@
         <field name="vat">12345712W</field>
         <field name="email">andrescastillo@example.com</field>
         <field name="phone">677656712</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_44" model="library.member">
         <!-- Registro member_demo_44 -->
@@ -307,6 +350,7 @@
         <field name="vat">12345713A</field>
         <field name="email">veronicasantos@example.com</field>
         <field name="phone">695575965</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_45" model="library.member">
         <!-- Registro member_demo_45 -->
@@ -314,6 +358,7 @@
         <field name="vat">12345714G</field>
         <field name="email">pablolozano@example.com</field>
         <field name="phone">645119328</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_46" model="library.member">
         <!-- Registro member_demo_46 -->
@@ -321,6 +366,7 @@
         <field name="vat">12345715M</field>
         <field name="email">luciaguerrero@example.com</field>
         <field name="phone">630882747</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_47" model="library.member">
         <!-- Registro member_demo_47 -->
@@ -328,6 +374,7 @@
         <field name="vat">12345716Y</field>
         <field name="email">ivancano@example.com</field>
         <field name="phone">680183758</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_48" model="library.member">
         <!-- Registro member_demo_48 -->
@@ -335,6 +382,7 @@
         <field name="vat">12345717F</field>
         <field name="email">ireneprieto@example.com</field>
         <field name="phone">699438926</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_49" model="library.member">
         <!-- Registro member_demo_49 -->
@@ -342,6 +390,7 @@
         <field name="vat">12345718P</field>
         <field name="email">guillermomendez@example.com</field>
         <field name="phone">647428865</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
     <record id="member_demo_50" model="library.member">
         <!-- Registro member_demo_50 -->
@@ -349,6 +398,7 @@
         <field name="vat">12345719D</field>
         <field name="email">alvarocruz@example.com</field>
         <field name="phone">687311525</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_51" model="library.member">
         <!-- Registro member_demo_51 -->
@@ -356,6 +406,7 @@
         <field name="vat">12345720X</field>
         <field name="email">monicagallego@example.com</field>
         <field name="phone">647923175</field>
+        <field name="membership_type_id" ref="membership_type_demo_premium"/>
     </record>
     <record id="member_demo_52" model="library.member">
         <!-- Registro member_demo_52 -->
@@ -363,6 +414,7 @@
         <field name="vat">12345721B</field>
         <field name="email">tomasvidal@example.com</field>
         <field name="phone">667662782</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_53" model="library.member">
         <!-- Registro member_demo_53 -->
@@ -370,6 +422,7 @@
         <field name="vat">12345722N</field>
         <field name="email">nataliapascual@example.com</field>
         <field name="phone">611294883</field>
+        <field name="membership_type_id" ref="membership_type_demo_standard"/>
     </record>
     <record id="member_demo_54" model="library.member">
         <!-- Registro member_demo_54 -->
@@ -377,5 +430,6 @@
         <field name="vat">12345670JM</field>
         <field name="email">josefafernandez@example.com</field>
         <field name="phone">621586459</field>
+        <field name="membership_type_id" ref="membership_type_demo_basic"/>
     </record>
 </odoo>

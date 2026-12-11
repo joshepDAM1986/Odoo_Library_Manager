@@ -1154,7 +1154,7 @@ class LibraryBook(models.Model):
             message = _("The selected books already have queued refreshes.")
         else:
             message = _(
-                "Queued %s book refreshes. Check Configuration > Open Library Refreshes for progress."
+                "Queued %s book refreshes. Check Others > Open Library Queue for progress."
             ) % len(to_queue)
         if skipped:
             message += " " + _(

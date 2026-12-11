@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="membership_type_demo_basic" model="library.membership.type">
+        <!-- Registro membership_type_demo_basic -->
+        <field name="name">Básica</field>
+        <field name="monthly_fee">10.0</field>
+        <field name="monthly_loan_limit">3</field>
+        <field name="suspension_grace_days">5</field>
+        <field name="late_interest_rate">0.5</field>
+        <field name="description">Membresía básica: 3 préstamos al mes y un interés diario del 0,5 % por impago.</field>
+    </record>
+    <record id="membership_type_demo_standard" model="library.membership.type">
+        <!-- Registro membership_type_demo_standard -->
+        <field name="name">Estándar</field>
+        <field name="monthly_fee">15.0</field>
+        <field name="monthly_loan_limit">5</field>
+        <field name="suspension_grace_days">7</field>
+        <field name="late_interest_rate">1.0</field>
+        <field name="description">Membresía estándar: 5 préstamos al mes y un interés diario del 1 % por impago.</field>
+    </record>
+    <record id="membership_type_demo_premium" model="library.membership.type">
+        <!-- Registro membership_type_demo_premium -->
+        <field name="name">Premium</field>
+        <field name="monthly_fee">25.0</field>
+        <field name="monthly_loan_limit">10</field>
+        <field name="suspension_grace_days">10</field>
+        <field name="late_interest_rate">1.5</field>
+        <field name="description">Membresía premium: 10 préstamos al mes y un interés diario del 1,5 % por impago.</field>
+    </record>
+</odoo>

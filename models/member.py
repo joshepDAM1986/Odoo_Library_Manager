@@ -1,3 +1,4 @@
+from datetime import timedelta
 from odoo import _, api, fields, models
 from .name_initial import INITIAL_SELECTION, name_initial
 
@@ -31,6 +32,7 @@ class LibraryMember(models.Model):
     suspension_reason = fields.Selection([
         ('overdue', 'Overdue loan'),
         ('late_fee', 'Unpaid late fee'),
+        ('membership', 'Unpaid membership fee'),
         ('manual', 'Manual'),
     ], string='Suspension Reason', readonly=True)
     notes = fields.Text(string='Member Notes')
@@ -50,6 +52,29 @@ class LibraryMember(models.Model):
     late_fee_unpaid_amount = fields.Monetary(
         string='Unpaid Late Fees', compute='_compute_late_fee_counts',
         currency_field='currency_id')
+    membership_type_id = fields.Many2one(
+        'library.membership.type', string='Membership Type',
+        ondelete='restrict', index=True)
+    monthly_loan_limit = fields.Integer(
+        string='Monthly Loan Limit',
+        related='membership_type_id.monthly_loan_limit', readonly=True)
+    monthly_loan_count = fields.Integer(
+        string='Loans This Month', compute='_compute_monthly_loan_count')
+    membership_payment_ids = fields.One2many(
+        'library.membership.payment', 'member_id', string='Membership Fees')
+    membership_payment_count = fields.Integer(
+        string='Membership Payment Count',
+        compute='_compute_membership_payments')
+    membership_unpaid_count = fields.Integer(
+        string='Unpaid Membership Payment Count',
+        compute='_compute_membership_payments')
+    membership_unpaid_amount = fields.Monetary(
+        string='Unpaid Membership Fees',
+        compute='_compute_membership_payments',
+        currency_field='currency_id')
+    membership_next_due_date = fields.Date(
+        string='Next Membership Due Date',
+        compute='_compute_membership_payments')
     currency_id = fields.Many2one(
         'res.currency', related='partner_id.company_id.currency_id',
         string='Currency', readonly=True)
@@ -100,6 +125,51 @@ class LibraryMember(models.Model):
             member.late_fee_count = total_counts.get(member.id, 0)
             member.late_fee_unpaid_count = unpaid_counts.get(member.id, 0)
             member.late_fee_unpaid_amount = amount_totals.get(member.id, 0.0)
+
+    @api.depends(
+        'membership_payment_ids.state', 'membership_payment_ids.total_amount',
+        'membership_payment_ids.due_date')
+
+    def _compute_membership_payments(self):
+        """ Calcula los contadores de cuotas de membresía. """
+        Payment = self.env['library.membership.payment']
+        totals = Payment._read_group(
+            [('member_id', 'in', self.ids)], ['member_id'], ['__count'])
+        total_counts = {member.id: count for member, count in totals}
+        unpaid = Payment._read_group(
+            [('member_id', 'in', self.ids), ('state', '=', 'pending')],
+            ['member_id'], ['__count'])
+        unpaid_counts = {member.id: count for member, count in unpaid}
+        amounts = Payment._read_group(
+            [('member_id', 'in', self.ids), ('state', '=', 'pending')],
+            ['member_id'], ['total_amount:sum'])
+        amount_totals = {member.id: amount for member, amount in amounts}
+        next_due = Payment._read_group(
+            [('member_id', 'in', self.ids), ('state', '=', 'pending')],
+            ['member_id'], ['due_date:min'])
+        next_dates = {member.id: due_date for member, due_date in next_due}
+        for member in self:
+            member.membership_payment_count = total_counts.get(member.id, 0)
+            member.membership_unpaid_count = unpaid_counts.get(member.id, 0)
+            member.membership_unpaid_amount = amount_totals.get(member.id, 0.0)
+            member.membership_next_due_date = next_dates.get(member.id)
+
+    @api.depends('loan_ids.state', 'loan_ids.loan_date')
+
+    def _compute_monthly_loan_count(self):
+        """ Calcula los préstamos del mes natural actual. """
+        today = fields.Date.context_today(self)
+        first_day = today.replace(day=1)
+        next_month = (first_day + timedelta(days=32)).replace(day=1)
+        data = self.env['library.loan']._read_group([
+            ('member_id', 'in', self.ids),
+            ('state', 'in', ('ongoing', 'returned', 'lost')),
+            ('loan_date', '>=', first_day),
+            ('loan_date', '<', next_month),
+        ], ['member_id'], ['__count'])
+        counts = {member.id: count for member, count in data}
+        for member in self:
+            member.monthly_loan_count = counts.get(member.id, 0)
 
     @api.depends('name', 'state')
     @api.depends_context('lang')
@@ -184,6 +254,18 @@ class LibraryMember(models.Model):
             'name': _('Late Fees'),
             'type': 'ir.actions.act_window',
             'res_model': 'library.late.fee',
+            'view_mode': 'tree,form',
+            'domain': [('member_id', '=', self.id)],
+            'context': {'default_member_id': self.id},
+        }
+
+    def action_view_membership_payments(self):
+        """ Abre la vista de las cuotas de membresía. """
+        self.ensure_one()
+        return {
+            'name': _('Membership Fees'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.membership.payment',
             'view_mode': 'tree,form',
             'domain': [('member_id', '=', self.id)],
             'context': {'default_member_id': self.id},

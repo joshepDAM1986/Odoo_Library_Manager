@@ -444,7 +444,7 @@ class LibraryAuthor(models.Model):
             message = _('The selected authors already have queued refreshes.')
         else:
             message = _(
-                'Queued %s author refreshes. Check Configuration > Open Library Refreshes for progress.'
+                'Queued %s author refreshes. Check Others > Open Library Queue for progress.'
             ) % len(to_queue)
         return {
             'type': 'ir.actions.client',

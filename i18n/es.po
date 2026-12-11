@@ -435,6 +435,7 @@ msgstr "Cuentas por cobrar"
 #: model:ir.model.fields,field_description:product.field_product_product__message_needaction
 #: model:ir.model.fields,field_description:product.field_product_template__message_needaction
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_needaction
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_needaction
 msgid "Action Needed"
 msgstr "Acción requerida"
 
@@ -517,6 +518,8 @@ msgstr "Activar"
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_view_search
 #: model_terms:ir.ui.view,arch_db:product.product_supplierinfo_search_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_attribute_value_view_search
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__active
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_search
 msgid "Active"
 msgstr "Activo"
 
@@ -765,6 +768,7 @@ msgstr "Importe cobrado por cada día de retraso. Usa 0 para desactivar las mult
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_search
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_resource_search
 #: model_terms:ir.ui.view,arch_db:uom.uom_uom_view_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_search
 #, python-format
 msgid "Archived"
 msgstr "Archivado"
@@ -801,6 +805,7 @@ msgstr "Archivado"
 #: model:ir.model.fields,field_description:product.field_product_product__message_attachment_count
 #: model:ir.model.fields,field_description:product.field_product_template__message_attachment_count
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_attachment_count
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_attachment_count
 msgid "Attachment Count"
 msgstr "Número de archivos adjuntos"
 
@@ -1607,6 +1612,8 @@ msgstr "Empresas que se refieren al contacto"
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_search
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_leaves_search
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_resource_search
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__company_id
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__company_id
 #, python-format
 msgid "Company"
 msgstr "Compañía"
@@ -1690,8 +1697,8 @@ msgstr "Completado"
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 #, python-format
-msgid "Configuration"
-msgstr "Configuración"
+msgid "Others"
+msgstr "Otros"
 
 #. modules: account, base, library_manager, mail, phone_validation, portal,
 #. product, spreadsheet, web, web_editor
@@ -1739,6 +1746,7 @@ msgstr "Confirmar reserva"
 #: model_terms:ir.ui.view,arch_db:portal.portal_layout
 #: model_terms:ir.ui.view,arch_db:portal.side_content
 #: model_terms:ir.ui.view,arch_db:sms.sms_tsms_view_form
+#: model:ir.model,name:library_manager.model_res_partner
 msgid "Contact"
 msgstr "Contacto"
 
@@ -1771,6 +1779,7 @@ msgstr "No se pudo buscar este autor en Open Library."
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__end_date
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__counted_until
 msgid "Counted Until"
 msgstr "Contado hasta"
 
@@ -1858,6 +1867,7 @@ msgstr "Miniatura de portada"
 #. modules: account, library_manager
 #: model:onboarding.onboarding.step,title:account.onboarding_onboarding_step_create_invoice
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_form
 msgid "Create Invoice"
 msgstr "Crear factura"
 
@@ -2114,6 +2124,8 @@ msgstr "Crear socio de la biblioteca"
 #: model:ir.model.fields,field_description:web.field_base_document_layout__create_uid
 #: model:ir.model.fields,field_description:web_editor.field_web_editor_converter_test_sub__create_uid
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__create_uid
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -2361,6 +2373,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:uom.field_uom_uom__create_date
 #: model:ir.model.fields,field_description:web.field_base_document_layout__create_date
 #: model:ir.model.fields,field_description:web_editor.field_web_editor_converter_test_sub__create_date
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__create_date
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -2436,6 +2450,8 @@ msgstr "Crédito concedido específico para este contacto."
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__currency_id
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__currency_id
 #, python-format
 msgid "Currency"
 msgstr "Moneda"
@@ -2535,6 +2551,7 @@ msgstr "Fecha"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__days_late
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__days_late
 msgid "Days Late"
 msgstr "Días de retraso"
 
@@ -2702,6 +2719,8 @@ msgstr "Registro eliminado"
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_message_subtype_form
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 #: model_terms:ir.ui.view,arch_db:web_editor.snippet_options
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__description
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_form
 #, python-format
 msgid "Description"
 msgstr "Descripción"
@@ -2982,6 +3001,8 @@ msgstr "clasificación decimal Dewey"
 #: model:ir.model.fields,field_description:web.field_base_document_layout__display_name
 #: model:ir.model.fields,field_description:web_editor.field_web_editor_converter_test_sub__display_name
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__display_name
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__display_name
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__display_name
 #, python-format
 msgid "Display Name"
 msgstr "Nombre para mostrar"
@@ -3059,6 +3080,7 @@ msgstr "Menú desplegable"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_payment_tree
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__due_date
 #, python-format
 msgid "Due Date"
 msgstr "Fecha de vencimiento"
@@ -3340,6 +3362,7 @@ msgstr "Seguimiento"
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_follower_ids
 #: model:ir.ui.menu,name:mail.menu_email_followers
 #: model_terms:ir.ui.view,arch_db:mail.view_followers_tree
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
 
@@ -3375,6 +3398,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:product.field_product_product__message_partner_ids
 #: model:ir.model.fields,field_description:product.field_product_template__message_partner_ids
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_partner_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidores (Contactos)"
 
@@ -3688,6 +3712,8 @@ msgstr "Periodo de gracia antes de suspender (días)"
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_leaves_search
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_resource_search
 #: model_terms:ir.ui.view,arch_db:uom.uom_uom_view_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_search
 #, python-format
 msgid "Group By"
 msgstr "Agrupar por"
@@ -3731,6 +3757,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:product.field_product_product__has_message
 #: model:ir.model.fields,field_description:product.field_product_template__has_message
 #: model:ir.model.fields,field_description:sms.field_res_partner__has_message
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__has_message
 msgid "Has Message"
 msgstr "Tiene un mensaje"
 
@@ -4040,6 +4067,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__id
 #: model_terms:ir.ui.view,arch_db:google_gmail.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:privacy_lookup.privacy_lookup_wizard_line_view_tree
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__id
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__id
 #, python-format
 msgid "ID"
 msgstr ""
@@ -4159,6 +4188,7 @@ msgstr "Icono para indicar una actividad de excepción."
 #: model:ir.model.fields,help:product.field_product_product__message_needaction
 #: model:ir.model.fields,help:product.field_product_template__message_needaction
 #: model:ir.model.fields,help:sms.field_res_partner__message_needaction
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si está marcada, hay nuevos mensajes que requieren su atención."
 
@@ -4224,6 +4254,8 @@ msgstr "Si está marcada, hay nuevos mensajes que requieren su atención."
 #: model:ir.model.fields,help:sms.field_res_partner__message_has_error
 #: model:ir.model.fields,help:sms.field_res_partner__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_res_users__message_has_sms_error
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__message_has_error
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcada, algunos mensajes tienen error de envío."
 
@@ -4403,18 +4435,21 @@ msgstr "Configuración del modelo de Gemini no válida."
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__invoice_id
 #, python-format
 msgid "Invoice"
 msgstr "Factura"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__invoice_state
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__invoice_payment_state
 msgid "Invoice Payment"
 msgstr "Pago de la factura"
 
 #. modules: account, library_manager
 #: model:ir.model.fields,field_description:account.field_account_invoice_report__state
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__invoice_move_state
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__invoice_state
 msgid "Invoice Status"
 msgstr "Estado de la factura"
 
@@ -4480,6 +4515,7 @@ msgstr "¿El plan contable está instalado?"
 #: model:ir.model.fields,field_description:product.field_product_product__message_is_follower
 #: model:ir.model.fields,field_description:product.field_product_template__message_is_follower
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_is_follower
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_is_follower
 msgid "Is Follower"
 msgstr "Es un seguidor"
 
@@ -4843,6 +4879,8 @@ msgstr "Idioma"
 #: model:ir.model.fields,field_description:uom.field_uom_uom__write_uid
 #: model:ir.model.fields,field_description:web.field_base_document_layout__write_uid
 #: model:ir.model.fields,field_description:web_editor.field_web_editor_converter_test_sub__write_uid
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__write_uid
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -5090,6 +5128,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:uom.field_uom_uom__write_date
 #: model:ir.model.fields,field_description:web.field_base_document_layout__write_date
 #: model:ir.model.fields,field_description:web_editor.field_web_editor_converter_test_sub__write_date
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__write_date
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
 
@@ -5544,6 +5584,12 @@ msgid "Manual"
 msgstr "Manual"
 
 #. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_tree
+msgid "Mark as Active"
+msgstr "Marcar como activo"
+
+#. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_form
 msgid "Mark as Lost"
 msgstr "Marcar como perdido"
@@ -5553,6 +5599,12 @@ msgstr "Marcar como perdido"
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_tree
 msgid "Mark as Paid"
 msgstr "Marcar como pagada"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_tree
+msgid "Mark as Suspended"
+msgstr "Marcar como suspendido"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_form
@@ -5593,6 +5645,8 @@ msgstr "Renovaciones máximas"
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_search
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_search
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__member_id
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
 msgid "Member"
 msgstr "Socio"
 
@@ -5636,6 +5690,9 @@ msgstr "Foto del socio"
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_search
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_tree
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
+#: code:addons/library_manager/models/membership_type.py:0
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__member_ids
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_form
 #, python-format
 msgid "Members"
 msgstr "Socios"
@@ -5700,6 +5757,7 @@ msgstr "Mensaje"
 #: model:ir.model.fields,field_description:product.field_product_product__message_has_error
 #: model:ir.model.fields,field_description:product.field_product_template__message_has_error
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_has_error
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de envío de mensaje"
 
@@ -5750,6 +5808,7 @@ msgstr "Mensaje para factura"
 #: model:ir.ui.menu,name:mail.menu_mail_message
 #: model_terms:ir.ui.view,arch_db:mail.view_message_tree
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_ids
 #, python-format
 msgid "Messages"
 msgstr "Mensajes"
@@ -5944,6 +6003,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:payment.payment_method_search
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details_fields
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__name
 #, python-format
 msgid "Name"
 msgstr "Nombre"
@@ -6065,6 +6125,7 @@ msgstr "Todavía no hay multas."
 #. module: library_manager
 #. odoo-python
 #: code:addons/library_manager/models/late_fee.py:0
+#: code:addons/library_manager/models/membership_payment.py:0
 #, python-format
 msgid "No sales journal is configured for this company."
 msgstr "No hay un diario de ventas configurado para esta empresa."
@@ -6135,6 +6196,7 @@ msgstr "Notificado el"
 #: model:ir.model.fields,field_description:product.field_product_product__message_needaction_counter
 #: model:ir.model.fields,field_description:product.field_product_template__message_needaction_counter
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_needaction_counter
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Número de acciones"
 
@@ -6170,6 +6232,7 @@ msgstr "Número de acciones"
 #: model:ir.model.fields,field_description:product.field_product_product__message_has_error_counter
 #: model:ir.model.fields,field_description:product.field_product_template__message_has_error_counter
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_has_error_counter
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_has_error_counter
 msgid "Number of errors"
 msgstr "Número de errores"
 
@@ -6205,6 +6268,7 @@ msgstr "Número de errores"
 #: model:ir.model.fields,help:product.field_product_product__message_needaction_counter
 #: model:ir.model.fields,help:product.field_product_template__message_needaction_counter
 #: model:ir.model.fields,help:sms.field_res_partner__message_needaction_counter
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Número de mensajes que requieren una acción"
 
@@ -6240,6 +6304,7 @@ msgstr "Número de mensajes que requieren una acción"
 #: model:ir.model.fields,help:product.field_product_product__message_has_error_counter
 #: model:ir.model.fields,help:product.field_product_template__message_has_error_counter
 #: model:ir.model.fields,help:sms.field_res_partner__message_has_error_counter
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Número de mensajes con error de envío"
 
@@ -6467,8 +6532,8 @@ msgstr "Actualización de Open Library"
 #: model:ir.ui.menu,name:library_manager.menu_library_metadata_refresh
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_metadata_refresh_search
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_metadata_refresh_tree
-msgid "Open Library Refreshes"
-msgstr "Actualizaciones de Open Library"
+msgid "Open Library Queue"
+msgstr "Cola de Open Library"
 
 #. module: library_manager
 #. odoo-python
@@ -6697,16 +6762,20 @@ msgstr "Páginas"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_search
+#: model:ir.model.fields.selection,name:library_manager.selection__library_membership_payment__state__paid
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
 msgid "Paid"
 msgstr "Pagada"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__paid_by
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__paid_by
 msgid "Paid By"
 msgstr "Pagada por"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__payment_date
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__payment_date
 msgid "Paid On"
 msgstr "Fecha de pago"
 
@@ -6766,6 +6835,8 @@ msgstr "Límite por pagar"
 #: model:ir.model.fields.selection,name:payment.selection__payment_transaction__state__pending
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_event_search
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_reservation_search
+#: model:ir.model.fields.selection,name:library_manager.selection__library_membership_payment__state__pending
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -6906,22 +6977,20 @@ msgstr "En cola"
 #: code:addons/library_manager/models/author.py:0
 #, python-format
 msgid ""
-"Queued %s author refreshes. Check Configuration > Open Library Refreshes for"
-" progress."
+"Queued %s author refreshes. Check Others > Open Library Queue for progress."
 msgstr ""
-"Se han encolado %s actualizaciones de autores. Consulta Configuración > "
-"Actualizaciones de Open Library para ver el progreso."
+"Se han encolado %s actualizaciones de autores. Consulta Otros > Cola de "
+"Open Library para ver el progreso."
 
 #. module: library_manager
 #. odoo-python
 #: code:addons/library_manager/models/book.py:0
 #, python-format
 msgid ""
-"Queued %s book refreshes. Check Configuration > Open Library Refreshes for "
-"progress."
+"Queued %s book refreshes. Check Others > Open Library Queue for progress."
 msgstr ""
-"Se han encolado %s actualizaciones de libros. Consulta Configuración > "
-"Actualizaciones de Open Library para ver el progreso."
+"Se han encolado %s actualizaciones de libros. Consulta Otros > Cola de Open "
+"Library para ver el progreso."
 
 #. modules: library_manager, web
 #. odoo-javascript
@@ -7198,6 +7267,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sms.field_phone_blacklist__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_res_partner__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_res_users__message_has_sms_error
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de envío del SMS"
 
@@ -7453,6 +7523,8 @@ msgstr "Estadísticas"
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_search
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_search
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__state
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
 #, python-format
 msgid "Status"
 msgstr "Estado"
@@ -7587,6 +7659,20 @@ msgstr ""
 #, python-format
 msgid "Tags"
 msgstr "Etiquetas"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__tax_id
+msgid "Tax"
+msgstr "Impuesto"
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_membership_type__tax_id
+msgid ""
+"Tax applied to the membership fee invoice, including late interest. Leave "
+"empty for no tax."
+msgstr ""
+"Impuesto aplicado a la factura de la cuota de membresía, incluidos los "
+"intereses de demora. Déjalo vacío para no aplicar impuestos."
 
 #. modules: account, base, library_manager, mail, web
 #: model:ir.model.fields,field_description:base.field_res_company__vat
@@ -8227,6 +8313,7 @@ msgstr "Condiciones de pago del proveedor"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_late_fee_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_form
 msgid "View Invoice"
 msgstr "Ver factura"
 
@@ -8277,6 +8364,12 @@ msgstr "Enlace del sitio web"
 #: model:ir.model.fields,field_description:portal.field_product_template__website_message_ids
 #: model:ir.model.fields,field_description:portal.field_res_partner__website_message_ids
 #: model:ir.model.fields,field_description:portal.field_res_users__website_message_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_author__website_message_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_book__website_message_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_loan__website_message_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_member__website_message_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__website_message_ids
+#: model:ir.model.fields,field_description:library_manager.field_library_reservation__website_message_ids
 msgid "Website Messages"
 msgstr "Mensajes del sitio web"
 
@@ -8311,6 +8404,12 @@ msgstr "Mensajes del sitio web"
 #: model:ir.model.fields,help:portal.field_product_template__website_message_ids
 #: model:ir.model.fields,help:portal.field_res_partner__website_message_ids
 #: model:ir.model.fields,help:portal.field_res_users__website_message_ids
+#: model:ir.model.fields,help:library_manager.field_library_author__website_message_ids
+#: model:ir.model.fields,help:library_manager.field_library_book__website_message_ids
+#: model:ir.model.fields,help:library_manager.field_library_loan__website_message_ids
+#: model:ir.model.fields,help:library_manager.field_library_member__website_message_ids
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__website_message_ids
+#: model:ir.model.fields,help:library_manager.field_library_reservation__website_message_ids
 msgid "Website communication history"
 msgstr "Historial de comunicación del sitio web"
 
@@ -8642,3 +8741,290 @@ msgstr "Libro siguiente"
 #, python-format
 msgid "Open book"
 msgstr "Abrir libro"
+
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_membership_type__monthly_fee
+msgid "Amount charged every month. Use 0 for a free membership."
+msgstr "Importe que se cobra cada mes. Use 0 para una membresía gratuita."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__interest_rate
+msgid "Daily Interest (%)"
+msgstr "Interés diario (%)"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__late_interest_rate
+msgid "Daily Late Interest (%)"
+msgstr "Interés diario por demora (%)"
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_membership_type__late_interest_rate
+msgid ""
+"Daily percentage applied to the unpaid fee for each day of delay. Use 0 to "
+"disable interest."
+msgstr "Porcentaje diario aplicado a la cuota impagada por cada día de retraso. Use 0 para desactivar el interés."
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_membership_type__suspension_grace_days
+msgid "Days after the fee due date before the membership is suspended."
+msgstr "Días transcurridos desde el vencimiento de la cuota antes de suspender la membresía."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__grace_days
+msgid "Grace Days"
+msgstr "Días de gracia"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__interest_amount
+msgid "Interest"
+msgstr "Intereses"
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_membership_payment__counted_until
+msgid "Last day included in the interest calculation."
+msgstr "Último día incluido en el cálculo de intereses."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_payment.py:0
+#, python-format
+msgid "Late payment interest (%(period)s)"
+msgstr "Intereses por pago tardío (%(period)s)"
+
+#. module: library_manager
+#: model:account.account,name:library_manager.account_library_membership
+msgid "Library Membership Fees"
+msgstr "Cuotas de membresía de la biblioteca"
+
+#. module: library_manager
+#: model:ir.model,name:library_manager.model_library_membership_payment
+msgid "Library Membership Payment"
+msgstr "Pago de membresía de la biblioteca"
+
+#. module: library_manager
+#: model:ir.model,name:library_manager.model_library_membership_type
+msgid "Library Membership Type"
+msgstr "Tipo de membresía de la biblioteca"
+
+#. module: library_manager
+#: model:ir.actions.server,name:library_manager.ir_cron_library_membership_payments_ir_actions_server
+msgid "Library: Update membership fees"
+msgstr "Biblioteca: actualizar cuotas de membresía"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__monthly_loan_count
+msgid "Loans This Month"
+msgstr "Préstamos este mes"
+
+#. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_member__monthly_loan_limit
+#: model:ir.model.fields,help:library_manager.field_library_membership_type__monthly_loan_limit
+msgid "Maximum number of loans per calendar month. Use 0 for no limit."
+msgstr "Número máximo de préstamos por mes natural. Use 0 para no limitar."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__member_count
+msgid "Member Count"
+msgstr "Número de socios"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+msgid "Membership"
+msgstr "Membresía"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_form
+msgid "Membership Fee"
+msgstr "Cuota de membresía"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/member.py:0
+#: model:ir.actions.act_window,name:library_manager.action_library_membership_payment
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_payment_ids
+#: model:ir.ui.menu,name:library_manager.menu_library_membership_payment
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_tree
+#, python-format
+msgid "Membership Fees"
+msgstr "Membresía"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_payment_count
+msgid "Membership Payment Count"
+msgstr "Número de cuotas de membresía"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_type_id
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__membership_type_id
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_form
+msgid "Membership Type"
+msgstr "Tipo de membresía"
+
+#. module: library_manager
+#: model:ir.actions.act_window,name:library_manager.action_library_membership_type
+#: model:ir.ui.menu,name:library_manager.menu_library_membership_type
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_search
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_tree
+msgid "Membership Types"
+msgstr "Tipos de membresía"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_payment.py:0
+#, python-format
+msgid "Membership fee - %(type)s (%(period)s)"
+msgstr "Cuota de membresía - %(type)s (%(period)s)"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_type_form
+msgid "Membership type"
+msgstr "Tipo de membresía"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__monthly_fee
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__monthly_fee
+msgid "Monthly Fee"
+msgstr "Cuota mensual"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__monthly_loan_limit
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__monthly_loan_limit
+msgid "Monthly Loan Limit"
+msgstr "Límite mensual de préstamos"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_next_due_date
+msgid "Next Membership Due Date"
+msgstr "Próximo vencimiento de la membresía"
+
+#. module: library_manager
+#: model_terms:ir.actions.act_window,help:library_manager.action_library_membership_payment
+msgid "No membership fees yet."
+msgstr "Todavía no hay cuotas de membresía."
+
+#. module: library_manager
+#: model_terms:ir.actions.act_window,help:library_manager.action_library_membership_type
+msgid "No membership types yet."
+msgstr "Todavía no hay tipos de membresía."
+
+#. module: library_manager
+#: model:ir.model.constraint,message:library_manager.constraint_library_membership_payment_member_period_unique
+msgid "Only one membership fee can exist per member and month."
+msgstr "Solo puede existir una cuota de membresía por socio y mes."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__name
+msgid "Payment Reference"
+msgstr "Referencia del pago"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__period_date
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
+msgid "Period"
+msgstr "Periodo"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_membership_payment_search
+msgid "Search Membership Fees"
+msgstr "Buscar cuotas de membresía"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_payment.py:0
+#, python-format
+msgid ""
+"Suspended automatically: the membership fee for %(period)s is overdue (due "
+"date %(date)s)."
+msgstr "Suspendido automáticamente: la cuota de membresía de %(period)s está vencida (fecha límite %(date)s)."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__suspension_grace_days
+msgid "Suspension Grace Days"
+msgstr "Días de gracia para la suspensión"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The daily late interest cannot be greater than 100%."
+msgstr "El interés diario por demora no puede ser superior al 100%."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The daily late interest cannot be negative."
+msgstr "El interés diario por demora no puede ser negativo."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+#, python-format
+msgid ""
+"The member has reached the monthly loan limit (%(limit)s) of their "
+"membership type."
+msgstr "El socio ha alcanzado el límite mensual de préstamos (%(limit)s) de su tipo de membresía."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The membership tax must be a sales tax."
+msgstr "El impuesto de la membresía debe ser un impuesto de venta."
+
+#. module: library_manager
+#: model:ir.model.constraint,message:library_manager.constraint_library_membership_type_name_unique
+msgid "The membership type name must be unique."
+msgstr "El nombre del tipo de membresía debe ser único."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The monthly fee cannot be negative."
+msgstr "La cuota mensual no puede ser negativa."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The monthly loan limit cannot be negative."
+msgstr "El límite mensual de préstamos no puede ser negativo."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The suspension grace days cannot be negative."
+msgstr "Los días de gracia para la suspensión no pueden ser negativos."
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_payment__total_amount
+msgid "Total"
+msgstr "Total"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_unpaid_amount
+msgid "Unpaid Membership Fees"
+msgstr "Cuotas de membresía impagadas"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_unpaid_count
+msgid "Unpaid Membership Payment Count"
+msgstr "Número de cuotas de membresía impagadas"
+
+#. module: library_manager
+#: model:ir.model.fields.selection,name:library_manager.selection__library_member__suspension_reason__membership
+msgid "Unpaid membership fee"
+msgstr "Cuota de membresía impagada"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_payment.py:0
+#, python-format
+msgid "You need invoicing rights to create a membership fee invoice."
+msgstr "Necesita permisos de facturación para crear una factura de cuota de membresía."

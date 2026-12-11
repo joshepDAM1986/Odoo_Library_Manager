@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="account_library_membership" model="account.account">
+        <!-- Cuenta contable de cuotas de membresía -->
+        <field name="name">Library Membership Fees</field>
+        <field name="code">LMMEMB</field>
+        <field name="account_type">income</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

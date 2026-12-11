@@ -17,4 +17,8 @@ access_library_loan_event_user,library.loan.event user,model_library_loan_event,
 access_library_loan_event_manager,library.loan.event manager,model_library_loan_event,library_manager.group_library_manager,1,0,0,0
 access_library_late_fee_user,library.late.fee user,model_library_late_fee,library_manager.group_library_user,1,0,0,0
 access_library_late_fee_manager,library.late.fee manager,model_library_late_fee,library_manager.group_library_manager,1,1,1,1
+access_library_membership_type_user,library.membership.type user,model_library_membership_type,library_manager.group_library_user,1,0,0,0
+access_library_membership_type_manager,library.membership.type manager,model_library_membership_type,library_manager.group_library_manager,1,1,1,1
+access_library_membership_payment_user,library.membership.payment user,model_library_membership_payment,library_manager.group_library_user,1,0,0,0
+access_library_membership_payment_manager,library.membership.payment manager,model_library_membership_payment,library_manager.group_library_manager,1,1,1,1
 access_library_metadata_refresh_manager,library.metadata.refresh manager,model_library_metadata_refresh,library_manager.group_library_manager,1,0,0,0

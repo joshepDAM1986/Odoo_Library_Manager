@@ -63,7 +63,13 @@
               name="Late Fees"
               parent="menu_library_root"
               action="action_library_late_fee"
-              sequence="45"/>
+              sequence="37"/>
+
+    <menuitem id="menu_library_membership_payment"
+              name="Membership Fees"
+              parent="menu_library_root"
+              action="action_library_membership_payment"
+              sequence="35"/>
 
     
     <menuitem id="menu_library_reports"
@@ -113,7 +119,7 @@
 
     
     <menuitem id="menu_library_config"
-              name="Configuration"
+              name="Others"
               parent="menu_library_root"
               sequence="90"/>
 
@@ -123,10 +129,17 @@
               action="action_library_category"
               sequence="10"/>
 
+    <menuitem id="menu_library_membership_type"
+              name="Membership Types"
+              parent="menu_library_config"
+              action="action_library_membership_type"
+              groups="library_manager.group_library_manager"
+              sequence="20"/>
+
     <menuitem id="menu_library_metadata_refresh"
-              name="Open Library Refreshes"
+              name="Open Library Queue"
               parent="menu_library_config"
               action="action_library_metadata_refresh"
               groups="library_manager.group_library_manager"
-              sequence="20"/>
+              sequence="30"/>
 </odoo>

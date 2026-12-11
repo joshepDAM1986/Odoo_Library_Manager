@@ -2,6 +2,8 @@ from . import author
 from . import book
 from . import category
 from . import member
+from . import membership_type
+from . import membership_payment
 from . import loan
 from . import late_fee
 from . import reservation

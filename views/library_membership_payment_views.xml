@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_library_membership_payment_tree" model="ir.ui.view">
+        <!-- Vista library.membership.payment.tree de library.membership.payment -->
+        <field name="name">library.membership.payment.tree</field>
+        <field name="model">library.membership.payment</field>
+        <field name="arch" type="xml">
+            <tree string="Membership Fees" class="o_library_list"
+                  create="false"
+                  decoration-warning="state == 'pending'"
+                  decoration-success="state == 'paid'">
+                <field name="name"/>
+                <field name="member_id"/>
+                <field name="membership_type_id"/>
+                <field name="period_date"/>
+                <field name="due_date"/>
+                <field name="monthly_fee"/>
+                <field name="days_late"/>
+                <field name="interest_amount"/>
+                <field name="total_amount"/>
+                <field name="invoice_id" optional="hide"/>
+                <field name="invoice_payment_state" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'pending'"
+                       decoration-success="state == 'paid'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_library_membership_payment_form" model="ir.ui.view">
+        <!-- Vista library.membership.payment.form de library.membership.payment -->
+        <field name="name">library.membership.payment.form</field>
+        <field name="model">library.membership.payment</field>
+        <field name="arch" type="xml">
+            <form string="Membership Fee" class="o_library_form">
+                <header>
+                    <button name="action_create_invoice" string="Create Invoice"
+                            type="object" class="btn-primary"
+                            invisible="invoice_id"
+                            groups="account.group_account_invoice"/>
+                    <button name="action_create_invoice" string="View Invoice"
+                            type="object"
+                            invisible="not invoice_id"
+                            groups="account.group_account_invoice"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="member_id" readonly="1"/>
+                            <field name="membership_type_id" readonly="1"/>
+                            <field name="period_date" readonly="1"/>
+                            <field name="due_date" readonly="1"/>
+                            <field name="grace_days" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="monthly_fee" readonly="1"/>
+                            <field name="interest_rate" readonly="1"/>
+                            <field name="counted_until" readonly="1"/>
+                            <field name="days_late" readonly="1"/>
+                            <field name="interest_amount" readonly="1"/>
+                            <field name="total_amount" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="payment_date" readonly="1"/>
+                            <field name="paid_by" readonly="1"/>
+                            <field name="invoice_id" readonly="1"/>
+                            <field name="invoice_payment_state"/>
+                            <field name="invoice_state"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_library_membership_payment_search" model="ir.ui.view">
+        <!-- Vista library.membership.payment.search de library.membership.payment -->
+        <field name="name">library.membership.payment.search</field>
+        <field name="model">library.membership.payment</field>
+        <field name="arch" type="xml">
+            <search string="Search Membership Fees">
+                <field name="name"/>
+                <field name="member_id"/>
+                <field name="membership_type_id"/>
+                <separator/>
+                <filter name="pending" string="Pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter name="paid" string="Paid"
+                        domain="[('state', '=', 'paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_member" string="Member"
+                            context="{'group_by': 'member_id'}"/>
+                    <filter name="by_type" string="Membership Type"
+                            context="{'group_by': 'membership_type_id'}"/>
+                    <filter name="by_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="by_period" string="Period"
+                            context="{'group_by': 'period_date'}"/>
+                </group>
+
+                <searchpanel>
+                    <field name="state" string="Status" icon="fa-flag"
+                           enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_library_membership_payment" model="ir.actions.act_window">
+        <!-- Acción de ventana action_library_membership_payment -->
+        <field name="name">Membership Fees</field>
+        <field name="res_model">library.membership.payment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_library_membership_payment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No membership fees yet.</p>
+        </field>
+    </record>
+</odoo>

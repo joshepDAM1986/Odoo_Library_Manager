@@ -5,7 +5,7 @@
         <field name="name">library.metadata.refresh.tree</field>
         <field name="model">library.metadata.refresh</field>
         <field name="arch" type="xml">
-            <tree string="Open Library Refreshes" create="0" edit="0" delete="0"
+            <tree string="Open Library Queue" create="0" edit="0" delete="0"
                   decoration-success="state == 'done'"
                   decoration-danger="state == 'failed'"
                   decoration-warning="state in ('queued', 'processing')">
@@ -25,7 +25,7 @@
         <field name="name">library.metadata.refresh.search</field>
         <field name="model">library.metadata.refresh</field>
         <field name="arch" type="xml">
-            <search string="Open Library Refreshes">
+            <search string="Open Library Queue">
                 <field name="name"/>
                 <field name="requested_by"/>
                 <filter name="queued" string="Queued" domain="[('state', '=', 'queued')]"/>
@@ -38,7 +38,7 @@
 
     <record id="action_library_metadata_refresh" model="ir.actions.act_window">
         <!-- Acción de ventana action_library_metadata_refresh -->
-        <field name="name">Open Library Refreshes</field>
+        <field name="name">Open Library Queue</field>
         <field name="res_model">library.metadata.refresh</field>
         <field name="view_mode">tree</field>
         <field name="search_view_id" ref="view_library_metadata_refresh_search"/>

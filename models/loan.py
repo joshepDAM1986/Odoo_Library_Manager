@@ -154,8 +154,31 @@ class LibraryLoan(models.Model):
                 raise UserError(_("Only draft loans can be confirmed."))
             if loan.member_id.state != 'active':
                 raise UserError(_("The member must be active to confirm the loan."))
+            loan._check_monthly_loan_limit()
             loan.book_id.action_borrow()
             loan.state = 'ongoing'
+
+    def _check_monthly_loan_limit(self):
+        """ Valida el límite mensual de préstamos del tipo de socio. """
+        self.ensure_one()
+        membership_type = self.member_id.membership_type_id
+        limit = membership_type.monthly_loan_limit if membership_type else 0
+        if limit <= 0:
+            return
+        today = fields.Date.context_today(self)
+        first_day = today.replace(day=1)
+        next_month = (first_day + timedelta(days=32)).replace(day=1)
+        count = self.search_count([
+            ('member_id', '=', self.member_id.id),
+            ('state', 'in', ('ongoing', 'returned', 'lost')),
+            ('loan_date', '>=', first_day),
+            ('loan_date', '<', next_month),
+            ('id', '!=', self.id),
+        ])
+        if count >= limit:
+            raise UserError(_(
+                "The member has reached the monthly loan limit (%(limit)s) "
+                "of their membership type.") % {'limit': limit})
 
     def action_return(self):
         """ Ejecuta la acción devolver. """
