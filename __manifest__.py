@@ -1,6 +1,6 @@
 {
     'name': 'Library Manager',
-    'version': '17.0.3.8.0',
+    'version': '17.0.3.9.0',
     'category': 'Services/Library',
     'summary': 'Books, authors, categories, members and loans',
     'description': 'Books, authors, categories, members, loans, statistics and a PDF report.',
@@ -21,6 +21,7 @@
         'data/library_late_fee_account.xml',
         'data/library_late_fee_cron.xml',
         'data/library_membership_sequence.xml',
+        'data/library_membership_type_free.xml',
         'data/library_membership_account.xml',
         'data/library_membership_cron.xml',
         'views/library_author_views.xml',

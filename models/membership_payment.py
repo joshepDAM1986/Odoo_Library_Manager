@@ -162,6 +162,23 @@ class LibraryMembershipPayment(models.Model):
         self.invoice_id = invoice
         return invoice
 
+    def _send_renewal_email(self):
+        """Queue the monthly membership renewal email."""
+        template = self.env.ref(
+            'library_manager.mail_template_library_membership_renewed',
+            raise_if_not_found=False,
+        )
+        if not template:
+            return
+        for payment in self:
+            if not payment.member_id.email:
+                continue
+            template.send_mail(
+                payment.id,
+                force_send=False,
+                raise_exception=False,
+            )
+
     def _update_invoice_lines(self):
         """ Mantiene sincronizadas las líneas de la factura borrador. """
         for payment in self:
@@ -231,10 +248,11 @@ class LibraryMembershipPayment(models.Model):
     @api.model
 
     def _generate_current_period_payments(self, today):
-        """ Genera las cuotas del mes actual para los socios activos. """
+        """Genera y devuelve las cuotas nuevas del periodo actual."""
         period = today.replace(day=1)
         next_month = (period + timedelta(days=32)).replace(day=1)
         due_date = next_month - timedelta(days=1)
+        new_payments = self.browse()
         members = self.env['library.member'].search([
             ('active', '=', True),
             ('membership_type_id', '!=', False),
@@ -266,6 +284,8 @@ class LibraryMembershipPayment(models.Model):
                 _logger.warning(
                     'Could not create the invoice for membership payment %s: %s',
                     payment.name, error)
+            new_payments |= payment
+        return new_payments
 
     @api.model
 
@@ -304,8 +324,9 @@ class LibraryMembershipPayment(models.Model):
     @api.model
 
     def _cron_process_membership_payments(self):
-        """ Ejecuta la tarea programada de cuotas de membresía. """
+        """Process membership fees and their related notifications."""
         today = fields.Date.context_today(self)
-        self._generate_current_period_payments(today)
+        new_payments = self._generate_current_period_payments(today)
+        new_payments._send_renewal_email()
         self._update_pending_payments(today)
         self._suspend_unpaid_members(today)

@@ -87,6 +87,49 @@
         <field name="auto_delete" eval="False"/>
     </record>
 
+    <record id="mail_template_library_membership_cancelled" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_membership_cancelled -->
+        <field name="name">Library: Membership cancelled notice</field>
+        <field name="model_id" ref="model_library_member"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
+        <field name="subject">Library membership cancelled</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="lang">{{ object.lang }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello <t t-out="object.name or ''"/>,</p>
+                <p>Your library membership (<t t-out="object.membership_type_id.name or ''"/>) has been cancelled. No new monthly fees will be generated from now on.</p>
+                <p>Any pending fees remain payable. Please contact the library for more information.</p>
+                <p>Thank you,<br/>The Library</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+    <record id="mail_template_library_membership_renewed" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_membership_renewed -->
+        <field name="name">Library: Membership renewed notice</field>
+        <field name="model_id" ref="model_library_membership_payment"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
+        <field name="subject">Library membership renewed - {{ object.period_date.strftime('%m/%Y') }}</field>
+        <field name="email_to">{{ object.member_id.email }}</field>
+        <field name="lang">{{ object.member_id.lang }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello <t t-out="object.member_id.name or ''"/>,</p>
+                <p>Your library membership has been renewed for <t t-out="object.period_date.strftime('%m/%Y')"/>.</p>
+                <ul>
+                    <li><strong>Membership type:</strong> <t t-out="object.membership_type_id.name or ''"/></li>
+                    <li><strong>Monthly fee:</strong> <t t-out="object.monthly_fee"/> <t t-out="object.currency_id.name"/></li>
+                    <li><strong>Due date:</strong> <t t-out="object.due_date"/></li>
+                </ul>
+                <p>You can ignore this message if the fee has already been paid.</p>
+                <p>Thank you,<br/>The Library</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
     <record id="mail_template_library_reservation_available" model="mail.template">
         <!-- Plantilla de correo mail_template_library_reservation_available -->
         <field name="name">Library: Reservation available notice</field>

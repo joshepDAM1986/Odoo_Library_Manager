@@ -126,6 +126,16 @@ msgstr ""
 "        "
 
 #. module: library_manager
+#: model:library.membership.type,name:library_manager.membership_type_free
+msgid "Free"
+msgstr "Gratuita"
+
+#. module: library_manager
+#: model:library.membership.type,description:library_manager.membership_type_free
+msgid "Free membership: one loan per month, with no fees or interest."
+msgstr "Membresía gratuita: un préstamo al mes, sin cuotas ni intereses."
+
+#. module: library_manager
 #: model:mail.template,body_html:library_manager.mail_template_library_loan_overdue
 msgid ""
 "<div>\n"
@@ -9028,3 +9038,93 @@ msgstr "Cuota de membresía impagada"
 #, python-format
 msgid "You need invoicing rights to create a membership fee invoice."
 msgstr "Necesita permisos de facturación para crear una factura de cuota de membresía."
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+msgid "Cancel Membership"
+msgstr "Dar de baja"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+msgid "The membership type will be removed and a cancellation email will be sent. Pending fees are kept. Continue?"
+msgstr "Se eliminará el tipo de membresía y se enviará un correo de baja. Las cuotas pendientes se mantienen. ¿Continuar?"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_end_date
+msgid "Membership End Date"
+msgstr "Fecha de baja de la membresía"
+
+#. module: library_manager
+#: model:mail.template,name:library_manager.mail_template_library_membership_cancelled
+msgid "Library: Membership cancelled notice"
+msgstr "Biblioteca: Aviso de baja de socio"
+
+#. module: library_manager
+#: model:mail.template,name:library_manager.mail_template_library_membership_renewed
+msgid "Library: Membership renewed notice"
+msgstr "Biblioteca: Aviso de renovación de socio"
+
+#. module: library_manager
+#: model:mail.template,subject:library_manager.mail_template_library_membership_cancelled
+msgid "Library membership cancelled"
+msgstr "Baja de socio de biblioteca"
+
+#. module: library_manager
+#: model:mail.template,subject:library_manager.mail_template_library_membership_renewed
+msgid "Library membership renewed - {{ object.period_date.strftime('%m/%Y') }}"
+msgstr "Renovación de socio de biblioteca - {{ object.period_date.strftime('%m/%Y') }}"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/member.py:0
+#, python-format
+msgid "Membership cancelled by %(user)s."
+msgstr "Membresía dada de baja por %(user)s."
+
+#. module: library_manager
+#: model:mail.template,body_html:library_manager.mail_template_library_membership_cancelled
+msgid ""
+"<div>\n"
+"                <p>Hello <t t-out=\"object.name or ''\"></t>,</p>\n"
+"                <p>Your library membership (<t t-out=\"object.membership_type_id.name or ''\"></t>) has been cancelled. No new monthly fees will be generated from now on.</p>\n"
+"                <p>Any pending fees remain payable. Please contact the library for more information.</p>\n"
+"                <p>Thank you,<br>The Library</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"                <p>Hola <t t-out=\"object.name or ''\"></t>,</p>\n"
+"                <p>Tu membresía de la biblioteca (<t t-out=\"object.membership_type_id.name or ''\"></t>) ha sido dada de baja. A partir de ahora no se generarán nuevas cuotas mensuales.</p>\n"
+"                <p>Las cuotas pendientes siguen siendo abonables. Contacta con la biblioteca para más información.</p>\n"
+"                <p>Gracias,<br>La Biblioteca</p>\n"
+"            </div>\n"
+"        "
+
+#. module: library_manager
+#: model:mail.template,body_html:library_manager.mail_template_library_membership_renewed
+msgid ""
+"<div>\n"
+"                <p>Hello <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>Your library membership has been renewed for <t t-out=\"object.period_date.strftime('%m/%Y')\"></t>.</p>\n"
+"                <ul>\n"
+"                    <li><strong>Membership type:</strong> <t t-out=\"object.membership_type_id.name or ''\"></t></li>\n"
+"                    <li><strong>Monthly fee:</strong> <t t-out=\"object.monthly_fee\"></t> <t t-out=\"object.currency_id.name\"></t></li>\n"
+"                    <li><strong>Due date:</strong> <t t-out=\"object.due_date\"></t></li>\n"
+"                </ul>\n"
+"                <p>You can ignore this message if the fee has already been paid.</p>\n"
+"                <p>Thank you,<br>The Library</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"                <p>Hola <t t-out=\"object.member_id.name or ''\"></t>,</p>\n"
+"                <p>Tu membresía de la biblioteca se ha renovado para <t t-out=\"object.period_date.strftime('%m/%Y')\"></t>.</p>\n"
+"                <ul>\n"
+"                    <li><strong>Tipo de membresía:</strong> <t t-out=\"object.membership_type_id.name or ''\"></t></li>\n"
+"                    <li><strong>Cuota mensual:</strong> <t t-out=\"object.monthly_fee\"></t> <t t-out=\"object.currency_id.name\"></t></li>\n"
+"                    <li><strong>Vencimiento:</strong> <t t-out=\"object.due_date\"></t></li>\n"
+"                </ul>\n"
+"                <p>Puedes ignorar este mensaje si ya has pagado la cuota.</p>\n"
+"                <p>Gracias,<br>La Biblioteca</p>\n"
+"            </div>\n"
+"        "

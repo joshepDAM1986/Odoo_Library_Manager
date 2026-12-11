@@ -54,7 +54,11 @@ class LibraryMember(models.Model):
         currency_field='currency_id')
     membership_type_id = fields.Many2one(
         'library.membership.type', string='Membership Type',
-        ondelete='restrict', index=True)
+        ondelete='restrict', index=True,
+        default=lambda self: self.env.ref(
+            'library_manager.membership_type_free').id)
+    membership_end_date = fields.Date(
+        string='Membership End Date', readonly=True, copy=False)
     monthly_loan_limit = fields.Integer(
         string='Monthly Loan Limit',
         related='membership_type_id.monthly_loan_limit', readonly=True)
@@ -185,10 +189,13 @@ class LibraryMember(models.Model):
     @api.model_create_multi
 
     def create(self, vals_list):
-        """ Crea registros aplicando la lógica del modelo. """
+        """Create members and apply model defaults."""
         for vals in vals_list:
             if not vals.get('member_number'):
                 vals['member_number'] = self.env['ir.sequence'].next_by_code('library.member')
+            if not vals.get('membership_type_id'):
+                vals['membership_type_id'] = self.env.ref(
+                    'library_manager.membership_type_free').id
         return super().create(vals_list)
 
     def _send_suspension_email(self):
@@ -246,6 +253,38 @@ class LibraryMember(models.Model):
             'suspension_reason': False,
         })
         to_notify._send_activation_email()
+
+    def _send_membership_cancelled_email(self):
+        """Queue the membership cancellation email."""
+        template = self.env.ref(
+            'library_manager.mail_template_library_membership_cancelled',
+            raise_if_not_found=False,
+        )
+        if not template:
+            return
+        for member in self:
+            if not member.email:
+                continue
+            template.send_mail(
+                member.id,
+                force_send=False,
+                raise_exception=False,
+            )
+
+    def action_cancel_membership(self):
+        """Cancel the member's membership and notify them by email."""
+        for member in self:
+            if not member.membership_type_id:
+                continue
+            member._send_membership_cancelled_email()
+            member.write({
+                'membership_type_id': False,
+                'membership_end_date': fields.Date.context_today(member),
+            })
+            member.message_post(body=_(
+                "Membership cancelled by %(user)s.") % {
+                    'user': self.env.user.name,
+                })
 
     def action_view_late_fees(self):
         """ Abre la vista de las multas. """

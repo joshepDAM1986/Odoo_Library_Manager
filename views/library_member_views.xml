@@ -126,6 +126,11 @@
                             type="object" class="btn-primary"
                             invisible="state != 'suspended'"
                             groups="library_manager.group_library_manager"/>
+                    <button name="action_cancel_membership"
+                            string="Cancel Membership" type="object"
+                            confirm="The membership type will be removed and a cancellation email will be sent. Pending fees are kept. Continue?"
+                            invisible="not membership_type_id"
+                            groups="library_manager.group_library_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -158,7 +163,7 @@
                         <group>
                             <field name="email" widget="email"/>
                             <field name="phone" widget="phone"/>
-                            <field name="membership_type_id"/>
+                            <field name="membership_type_id" required="not id"/>
                         </group>
                     </group>
                     <notebook>
@@ -168,6 +173,7 @@
                                 <group>
                                     <field name="monthly_loan_limit"/>
                                     <field name="membership_payment_count"/>
+                                    <field name="membership_end_date"/>
                                 </group>
                                 <group>
                                     <field name="monthly_loan_count"/>

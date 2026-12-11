@@ -143,6 +143,41 @@ class TestMembership(TransactionCase):
         self.assertEqual(self.Payment.search_count([
             ('member_id', '=', member.id)]), 1)
 
+    def test_cancel_membership_removes_type_and_stops_fees(self):
+        """ Ejecuta test cancel membership removes type and stops fees. """
+        membership_type = self._type(monthly_fee=20.0)
+        member = self._member(
+            membership_type, email='cancel-membership@example.com')
+        member.action_cancel_membership()
+        self.assertFalse(member.membership_type_id)
+        self.assertEqual(member.membership_end_date, self.today)
+        mails = self.env['mail.mail'].search([
+            ('model', '=', 'library.member'),
+            ('res_id', '=', member.id),
+        ])
+        self.assertTrue(mails)
+        self.Payment._cron_process_membership_payments()
+        self.assertFalse(self.Payment.search([('member_id', '=', member.id)]))
+
+    def test_cron_sends_one_renewal_email_per_month(self):
+        """ Ejecuta test cron sends one renewal email per month. """
+        membership_type = self._type(monthly_fee=20.0)
+        member = self._member(
+            membership_type, email='renewal-membership@example.com')
+        self.Payment._cron_process_membership_payments()
+        payment = self.Payment.search([('member_id', '=', member.id)])
+        mails = self.env['mail.mail'].search([
+            ('model', '=', 'library.membership.payment'),
+            ('res_id', '=', payment.id),
+        ])
+        self.assertEqual(len(mails), 1)
+        self.Payment._cron_process_membership_payments()
+        mails = self.env['mail.mail'].search([
+            ('model', '=', 'library.membership.payment'),
+            ('res_id', '=', payment.id),
+        ])
+        self.assertEqual(len(mails), 1)
+
     def test_invoice_applies_the_membership_type_tax(self):
         """ Ejecuta test invoice applies the membership type tax. """
         tax = self._sale_tax('Membership VAT test', 21.0)
@@ -178,6 +213,7 @@ class TestMembership(TransactionCase):
         """ Ejecuta test members without type or free fee are not charged. """
         free_type = self._type(name='Free', monthly_fee=0.0)
         no_type_member = self._member()
+        no_type_member.membership_type_id = False
         free_member = self._member(free_type)
         self.Payment._cron_process_membership_payments()
         self.assertFalse(self.Payment.search([

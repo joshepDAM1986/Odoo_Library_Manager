@@ -5,7 +5,7 @@ class LibraryMembershipType(models.Model):
     _name = 'library.membership.type'
     _description = 'Library Membership Type'
     _order = 'name'
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Name', required=True, translate=True)
     active = fields.Boolean(string='Active', default=True)
     monthly_fee = fields.Monetary(
         string='Monthly Fee', currency_field='currency_id', default=0.0,
@@ -25,7 +25,7 @@ class LibraryMembershipType(models.Model):
         string='Daily Late Interest (%)', digits=(16, 4), default=0.0,
         help='Daily percentage applied to the unpaid fee for each day of '
              'delay. Use 0 to disable interest.')
-    description = fields.Text(string='Description')
+    description = fields.Text(string='Description', translate=True)
     company_id = fields.Many2one(
         'res.company', string='Company',
         default=lambda self: self.env.company, readonly=True)

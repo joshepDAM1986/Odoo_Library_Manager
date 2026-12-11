@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="membership_type_free" model="library.membership.type">
+        <field name="name">Free</field>
+        <field name="monthly_fee">0.0</field>
+        <field name="monthly_loan_limit">1</field>
+        <field name="suspension_grace_days">0</field>
+        <field name="late_interest_rate">0.0</field>
+        <field name="description">Free membership: one loan per month, with no fees or interest.</field>
+    </record>
+</odoo>
