@@ -42,7 +42,6 @@ class LibraryMembershipType(models.Model):
     ]
 
     @api.depends('member_ids')
-
     def _compute_member_count(self):
         """ Calcula el número de socios del tipo. """
         counts = dict(self.env['library.member']._read_group(

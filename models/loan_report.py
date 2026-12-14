@@ -22,9 +22,13 @@ class LibraryLoanReport(models.Model):
     overdue_count = fields.Integer(string='Overdue Loans', readonly=True)
     days_late = fields.Float(
         string='Avg Days Late', readonly=True, digits=(16, 1), group_operator='avg')
-    book_top_rank = fields.Integer(string='Book Rank (most borrowed)', readonly=True, group_operator='min')
-    author_rank = fields.Integer(string='Author Rank', readonly=True, group_operator='min')
-    member_rank = fields.Integer(string='Member Rank', readonly=True, group_operator='min')
+    book_top_rank = fields.Integer(
+        string='Book Rank (most borrowed)', readonly=True,
+        group_operator='min')
+    author_rank = fields.Integer(
+        string='Author Rank', readonly=True, group_operator='min')
+    member_rank = fields.Integer(
+        string='Member Rank', readonly=True, group_operator='min')
 
     def _query(self):
         """ Define la consulta SQL de la vista. """
@@ -43,14 +47,18 @@ class LibraryLoanReport(models.Model):
             ),
             author_ranks AS (
                 SELECT author_id,
-                       ROW_NUMBER() OVER (ORDER BY SUM(total) DESC, author_id) AS author_rank
+                       ROW_NUMBER() OVER (
+                           ORDER BY SUM(total) DESC, author_id
+                       ) AS author_rank
                   FROM book_totals
                  WHERE author_id IS NOT NULL
               GROUP BY author_id
             ),
             member_ranks AS (
                 SELECT member_id,
-                       ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, member_id) AS member_rank
+                       ROW_NUMBER() OVER (
+                           ORDER BY COUNT(*) DESC, member_id
+                       ) AS member_rank
                   FROM library_loan
                  WHERE state IN ('ongoing', 'returned', 'lost')
               GROUP BY member_id
@@ -69,7 +77,9 @@ class LibraryLoanReport(models.Model):
                 CASE WHEN l.state = 'ongoing' AND l.due_date < CURRENT_DATE
                      THEN 1 ELSE 0 END AS overdue_count,
                 CASE WHEN l.id IS NULL OR l.state = 'lost' THEN NULL
-                     ELSE GREATEST(COALESCE(l.return_date, CURRENT_DATE) - l.due_date, 0)
+                     ELSE GREATEST(
+                         COALESCE(l.return_date, CURRENT_DATE) - l.due_date, 0
+                     )
                 END AS days_late,
                 br.top_rank AS book_top_rank,
                 ar.author_rank AS author_rank,

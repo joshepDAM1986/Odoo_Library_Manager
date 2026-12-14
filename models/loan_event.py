@@ -37,7 +37,6 @@ class LibraryLoanEvent(models.Model):
     is_hatched = fields.Boolean(string='Pending', compute='_compute_is_hatched')
 
     @api.depends('event_type', 'loan_state', 'is_overdue', 'return_date')
-
     def _compute_event_status(self):
         """ Calcula el estado del evento. """
         for event in self:
@@ -56,7 +55,6 @@ class LibraryLoanEvent(models.Model):
                 event.event_status = False
 
     @api.depends('loan_id', 'loan_id.calendar_display_name')
-
     def _compute_event_label(self):
         """ Calcula la etiqueta del evento. """
         for event in self:
@@ -64,7 +62,6 @@ class LibraryLoanEvent(models.Model):
                 event.loan_id.calendar_display_name or event.loan_id.name or '')
 
     @api.depends('event_type', 'loan_state', 'is_overdue', 'return_date')
-
     def _compute_color_index(self):
         """ Calcula el color del evento. """
         for event in self:
@@ -83,7 +80,6 @@ class LibraryLoanEvent(models.Model):
                 event.color_index = 0
 
     @api.depends('event_type', 'return_date')
-
     def _compute_is_hatched(self):
         """ Calcula si el evento se muestra rayado. """
         for event in self:
@@ -91,7 +87,6 @@ class LibraryLoanEvent(models.Model):
                 event.event_type == 'due' and not event.return_date)
 
     def action_open_loan(self):
-        """ Ejecuta la acción abrir el préstamo. """
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',

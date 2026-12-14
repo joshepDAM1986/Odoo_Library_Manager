@@ -14,7 +14,6 @@ PNG_BASE64 = (
 PNG_BYTES = base64.b64decode(PNG_BASE64)
 
 def open_library_response(isbn=ISBN_13, **overrides):
-    """ Ejecuta open library response. """
     data = {
         'title': 'Fantastic Mr. Fox',
         'authors': [{'name': 'Roald Dahl'}],
@@ -30,7 +29,6 @@ def open_library_response(isbn=ISBN_13, **overrides):
     return response
 
 def cover_response(content=PNG_BYTES, content_type='image/gif'):
-    """ Ejecuta cover response. """
     response = MagicMock()
     response.ok = True
     response.status_code = 200
@@ -40,9 +38,7 @@ def cover_response(content=PNG_BYTES, content_type='image/gif'):
 
 class TestIsbnAutofill(TransactionCase):
     @classmethod
-
     def setUpClass(cls):
-        """ Ejecuta setUpClass. """
         super().setUpClass()
         cls.Book = cls.env['library.book']
         cls.Author = cls.env['library.author']
@@ -52,31 +48,25 @@ class TestIsbnAutofill(TransactionCase):
         })
 
     def test_isbn_is_normalized(self):
-        """ Ejecuta test isbn is normalized. """
         self.assertEqual(
             self.book._normalize_isbn(' 978-0-14 032872-1 '), ISBN_13)
 
     def test_valid_isbn_13(self):
-        """ Ejecuta test valid isbn 13. """
         self.assertTrue(self.book._is_valid_isbn(ISBN_13))
 
     def test_valid_isbn_10(self):
-        """ Ejecuta test valid isbn 10. """
         self.assertTrue(self.book._is_valid_isbn(ISBN_10))
         self.assertTrue(self.book._is_valid_isbn('097522980X'))
 
     def test_invalid_isbn_check_digit(self):
-        """ Ejecuta test invalid isbn check digit. """
         self.assertFalse(self.book._is_valid_isbn('9780140328722'))
         self.assertFalse(self.book._is_valid_isbn('0306406153'))
 
     def test_invalid_isbn_length_or_prefix(self):
-        """ Ejecuta test invalid isbn length or prefix. """
         self.assertFalse(self.book._is_valid_isbn('12345'))
         self.assertFalse(self.book._is_valid_isbn('1234567890123'))
 
     def test_fills_empty_fields(self):
-        """ Ejecuta test fills empty fields. """
         with patch(GET, side_effect=[
             open_library_response(), cover_response(),
         ]):
@@ -90,7 +80,6 @@ class TestIsbnAutofill(TransactionCase):
         self.assertEqual(action['params']['type'], 'success')
 
     def test_overwrites_existing_values_with_openlibrary_data(self):
-        """ Ejecuta test overwrites existing values with openlibrary data. """
         book = self.Book.create({
             'name': 'My own title',
             'isbn': ISBN_13,
@@ -112,7 +101,6 @@ class TestIsbnAutofill(TransactionCase):
         self.assertEqual(action['params']['type'], 'success')
 
     def test_creates_the_author_when_it_does_not_exist(self):
-        """ Ejecuta test creates the author when it does not exist. """
         with patch(GET, side_effect=[
             open_library_response(), cover_response(),
         ]):
@@ -121,7 +109,6 @@ class TestIsbnAutofill(TransactionCase):
             self.Author.search_count([('name', '=', 'Roald Dahl')]), 1)
 
     def test_reuses_an_existing_author_ignoring_case(self):
-        """ Ejecuta test reuses an existing author ignoring case. """
         author = self.Author.create({'name': 'roald dahl'})
         with patch(GET, side_effect=[
             open_library_response(), cover_response(),
@@ -133,7 +120,6 @@ class TestIsbnAutofill(TransactionCase):
                 [('name', '=ilike', 'Roald Dahl')]), 1)
 
     def test_book_without_cover_in_the_response(self):
-        """ Ejecuta test book without cover in the response. """
         with patch(GET, return_value=open_library_response(
             cover=None)) as mock_get:
             action = self.book.action_fill_from_isbn()
@@ -142,7 +128,6 @@ class TestIsbnAutofill(TransactionCase):
         self.assertEqual(action['params']['type'], 'success')
 
     def test_cover_failure_does_not_block_the_metadata(self):
-        """ Ejecuta test cover failure does not block the metadata. """
         with patch(GET, side_effect=[
             open_library_response(),
             requests.exceptions.ConnectionError(),
@@ -155,7 +140,6 @@ class TestIsbnAutofill(TransactionCase):
         self.assertEqual(action['params']['type'], 'warning')
 
     def test_new_record_is_created_with_the_title(self):
-        """ Ejecuta test new record is created with the title. """
         book = self.Book.new({'isbn': '978-0-14-032872-1'})
         with patch(GET, side_effect=[
             open_library_response(), cover_response(),
@@ -171,7 +155,6 @@ class TestIsbnAutofill(TransactionCase):
         self.assertTrue(created.cover_image)
 
     def test_missing_isbn_is_rejected_without_calling_the_api(self):
-        """ Ejecuta test missing isbn is rejected without calling the api. """
         book = self.Book.create({'name': 'No ISBN'})
         with patch(GET) as mock_get:
             with self.assertRaises(UserError):
@@ -179,9 +162,7 @@ class TestIsbnAutofill(TransactionCase):
         mock_get.assert_not_called()
 
     @mute_logger('odoo.addons.library_manager.models.book')
-
     def test_invalid_isbn_is_rejected_without_calling_the_api(self):
-        """ Ejecuta test invalid isbn is rejected without calling the api. """
         book = self.Book.create({
             'name': 'Bad ISBN', 'isbn': '9780140328722'})
         with patch(GET) as mock_get:
@@ -190,15 +171,12 @@ class TestIsbnAutofill(TransactionCase):
         mock_get.assert_not_called()
 
     def _assert_lookup_warning(self, action):
-        """ Gestiona assert lookup warning. """
         self.assertEqual(action.get('tag'), 'display_notification')
         self.assertEqual(action['params']['type'], 'warning')
         self.assertTrue(action['params']['sticky'])
 
     @mute_logger('odoo.addons.library_manager.models.book')
-
     def test_duplicate_isbn_is_rejected_without_calling_the_api(self):
-        """ Ejecuta test duplicate isbn is rejected without calling the api. """
         self.Book.create({'name': 'Another copy', 'isbn': ISBN_13})
         with patch(GET) as mock_get:
             with self.assertRaises(UserError):
@@ -206,9 +184,7 @@ class TestIsbnAutofill(TransactionCase):
         mock_get.assert_not_called()
 
     @mute_logger('odoo.addons.library_manager.models.book')
-
     def test_unknown_isbn_is_reported(self):
-        """ Ejecuta test unknown isbn is reported. """
         response = MagicMock()
         response.ok = True
         response.status_code = 200
@@ -218,9 +194,7 @@ class TestIsbnAutofill(TransactionCase):
         self._assert_lookup_warning(action)
 
     @mute_logger('odoo.addons.library_manager.models.book')
-
     def test_http_error_is_reported(self):
-        """ Ejecuta test http error is reported. """
         response = MagicMock()
         response.ok = False
         response.status_code = 500
@@ -229,9 +203,7 @@ class TestIsbnAutofill(TransactionCase):
         self._assert_lookup_warning(action)
 
     @mute_logger('odoo.addons.library_manager.models.book')
-
     def test_not_found_is_reported(self):
-        """ Ejecuta test not found is reported. """
         response = MagicMock()
         response.ok = False
         response.status_code = 404
@@ -240,22 +212,18 @@ class TestIsbnAutofill(TransactionCase):
         self._assert_lookup_warning(action)
 
     def test_timeout_is_reported(self):
-        """ Ejecuta test timeout is reported. """
         with patch(GET, side_effect=requests.exceptions.Timeout()):
             action = self.book.action_fill_from_isbn()
         self._assert_lookup_warning(action)
 
     @mute_logger('odoo.addons.library_manager.models.book')
-
     def test_network_error_is_reported(self):
-        """ Ejecuta test network error is reported. """
         with patch(GET,
                    side_effect=requests.exceptions.ConnectionError()):
             action = self.book.action_fill_from_isbn()
         self._assert_lookup_warning(action)
 
     def _user_in_group(self, login, group_xmlid):
-        """ Gestiona user in group. """
         return self.env['res.users'].create({
             'name': login,
             'login': login,
@@ -266,7 +234,6 @@ class TestIsbnAutofill(TransactionCase):
         })
 
     def test_reader_cannot_use_isbn_autofill(self):
-        """ Ejecuta test reader cannot use isbn autofill. """
         reader = self._user_in_group(
             'reader_isbn_test', 'library_manager.group_library_user')
         with patch(GET) as mock_get:
@@ -276,7 +243,6 @@ class TestIsbnAutofill(TransactionCase):
         mock_get.assert_not_called()
 
     def test_librarian_can_use_isbn_autofill(self):
-        """ Ejecuta test librarian can use isbn autofill. """
         librarian = self._user_in_group(
             'librarian_isbn_test',
             'library_manager.group_library_manager')

@@ -131,6 +131,11 @@
                             confirm="The membership type will be removed and a cancellation email will be sent. Pending fees are kept. Continue?"
                             invisible="not membership_type_id"
                             groups="library_manager.group_library_manager"/>
+                    <button name="action_renew_membership"
+                            string="Renew Membership" type="object"
+                            confirm="The previous membership type will be restored and a renewal email will be sent. Continue?"
+                            invisible="membership_type_id"
+                            groups="library_manager.group_library_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -174,6 +179,8 @@
                                     <field name="monthly_loan_limit"/>
                                     <field name="membership_payment_count"/>
                                     <field name="membership_end_date"/>
+                                    <field name="membership_previous_type_id"
+                                           invisible="not membership_previous_type_id"/>
                                 </group>
                                 <group>
                                     <field name="monthly_loan_count"/>

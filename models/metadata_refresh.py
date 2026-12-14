@@ -43,7 +43,6 @@ class LibraryMetadataRefresh(models.Model):
     ]
 
     @api.depends('book_id.display_name', 'author_id.display_name')
-
     def _compute_name(self):
         """ Calcula name. """
         for job in self:
@@ -55,7 +54,6 @@ class LibraryMetadataRefresh(models.Model):
                 job.name = _('Deleted record')
 
     @api.depends('state', 'create_date', 'started_at', 'processed_at')
-
     def _compute_estimated_at(self):
         """ Calcula la fecha estimada. """
         queued_jobs = self.filtered(lambda job: job.state == 'queued')
@@ -99,9 +97,7 @@ class LibraryMetadataRefresh(models.Model):
             )
 
     @api.model
-
     def _cron_process_pending(self):
-        """ Ejecuta la tarea programada los trabajos pendientes. """
         stale_cutoff = fields.Datetime.now() - timedelta(minutes=10)
         stale_jobs = self.sudo().search([
             ('state', '=', 'processing'),
@@ -120,7 +116,6 @@ class LibraryMetadataRefresh(models.Model):
             self._process_refresh_job(job_id)
 
     @api.model
-
     def _process_refresh_job(self, job_id):
         """ Procesa el trabajo de actualización. """
         with self.env.registry.cursor() as cr:
@@ -153,7 +148,9 @@ class LibraryMetadataRefresh(models.Model):
                         ).action_fill_from_openlibrary()
                         message = result.get('params', {}).get(
                             'message', _('Author metadata refreshed.')
-                        ) if isinstance(result, dict) else _('Author metadata refreshed.')
+                        ) if isinstance(result, dict) else _(
+                            'Author metadata refreshed.'
+                        )
                     else:
                         raise ValueError('Refresh target was deleted.')
             except Exception as exc:

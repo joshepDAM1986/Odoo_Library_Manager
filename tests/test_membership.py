@@ -5,9 +5,7 @@ from odoo.tests.common import TransactionCase
 
 class TestMembership(TransactionCase):
     @classmethod
-
     def setUpClass(cls):
-        """ Ejecuta setUpClass. """
         super().setUpClass()
         cls.Type = cls.env['library.membership.type']
         cls.Member = cls.env['library.member']
@@ -57,7 +55,6 @@ class TestMembership(TransactionCase):
         })
 
     def test_type_values_cannot_be_negative(self):
-        """ Ejecuta test type values cannot be negative. """
         with self.assertRaises(ValidationError):
             self._type(monthly_fee=-1)
         with self.assertRaises(ValidationError):
@@ -70,7 +67,6 @@ class TestMembership(TransactionCase):
             self._type(late_interest_rate=101)
 
     def test_membership_tax_must_be_a_sales_tax(self):
-        """ Ejecuta test membership tax must be a sales tax. """
         purchase_tax = self.env['account.tax'].create({
             'name': 'Purchase tax test',
             'amount': 15.0,
@@ -81,7 +77,6 @@ class TestMembership(TransactionCase):
             self._type(tax_id=purchase_tax.id)
 
     def test_monthly_loan_limit_is_enforced(self):
-        """ Ejecuta test monthly loan limit is enforced. """
         membership_type = self._type(monthly_loan_limit=2)
         member = self._member(membership_type)
         first = self._loan(member, self._book('Limit book 1'))
@@ -94,7 +89,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(third.state, 'draft')
 
     def test_unlimited_membership_allows_more_loans(self):
-        """ Ejecuta test unlimited membership allows more loans. """
         membership_type = self._type(monthly_loan_limit=0)
         member = self._member(membership_type)
         for index in range(3):
@@ -103,7 +97,6 @@ class TestMembership(TransactionCase):
             self.assertEqual(loan.state, 'ongoing')
 
     def test_monthly_limit_ignores_previous_months(self):
-        """ Ejecuta test monthly limit ignores previous months. """
         membership_type = self._type(monthly_loan_limit=1)
         member = self._member(membership_type)
         previous_month = self.today.replace(day=1) - timedelta(days=1)
@@ -118,7 +111,6 @@ class TestMembership(TransactionCase):
             extra_loan.action_confirm()
 
     def test_monthly_limit_ignores_drafts_and_cancelled_loans(self):
-        """ Ejecuta test monthly limit ignores drafts and cancelled loans. """
         membership_type = self._type(monthly_loan_limit=1)
         member = self._member(membership_type)
         cancelled = self._loan(member, self._book('Cancelled book'))
@@ -129,7 +121,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(valid.state, 'ongoing')
 
     def test_cron_generates_one_payment_per_month(self):
-        """ Ejecuta test cron generates one payment per month. """
         membership_type = self._type(monthly_fee=25.0)
         member = self._member(membership_type)
         self.Payment._cron_process_membership_payments()
@@ -144,13 +135,13 @@ class TestMembership(TransactionCase):
             ('member_id', '=', member.id)]), 1)
 
     def test_cancel_membership_removes_type_and_stops_fees(self):
-        """ Ejecuta test cancel membership removes type and stops fees. """
         membership_type = self._type(monthly_fee=20.0)
         member = self._member(
             membership_type, email='cancel-membership@example.com')
         member.action_cancel_membership()
         self.assertFalse(member.membership_type_id)
         self.assertEqual(member.membership_end_date, self.today)
+        self.assertEqual(member.membership_previous_type_id, membership_type)
         mails = self.env['mail.mail'].search([
             ('model', '=', 'library.member'),
             ('res_id', '=', member.id),
@@ -159,8 +150,49 @@ class TestMembership(TransactionCase):
         self.Payment._cron_process_membership_payments()
         self.assertFalse(self.Payment.search([('member_id', '=', member.id)]))
 
+    def test_renew_membership_restores_type_and_stops_fees(self):
+        membership_type = self._type(
+            name='Renewable', monthly_fee=20.0)
+        member = self._member(
+            membership_type, email='renew-membership@example.com')
+        member.action_cancel_membership()
+        member.action_renew_membership()
+        self.assertEqual(member.membership_type_id, membership_type)
+        self.assertFalse(member.membership_end_date)
+        self.assertFalse(member.membership_previous_type_id)
+        mails = self.env['mail.mail'].search([
+            ('model', '=', 'library.member'),
+            ('res_id', '=', member.id),
+        ])
+        self.assertEqual(len(mails), 2)
+        self.assertTrue(member.message_ids.filtered(
+            lambda message: membership_type.name in message.body))
+        self.Payment._cron_process_membership_payments()
+        self.assertTrue(self.Payment.search([('member_id', '=', member.id)]))
+
+    def test_renew_membership_without_previous_type_uses_free(self):
+        member = self._member(email='renew-free@example.com')
+        member.membership_type_id = False
+        member.action_renew_membership()
+        self.assertEqual(
+            member.membership_type_id,
+            self.env.ref('library_manager.membership_type_free'))
+
+    def test_renew_membership_does_nothing_for_active_member(self):
+        membership_type = self._type(name='Still active')
+        member = self._member(membership_type)
+        mails_before = self.env['mail.mail'].search_count([
+            ('model', '=', 'library.member'),
+            ('res_id', '=', member.id),
+        ])
+        member.action_renew_membership()
+        self.assertEqual(member.membership_type_id, membership_type)
+        self.assertEqual(self.env['mail.mail'].search_count([
+            ('model', '=', 'library.member'),
+            ('res_id', '=', member.id),
+        ]), mails_before)
+
     def test_cron_sends_one_renewal_email_per_month(self):
-        """ Ejecuta test cron sends one renewal email per month. """
         membership_type = self._type(monthly_fee=20.0)
         member = self._member(
             membership_type, email='renewal-membership@example.com')
@@ -179,7 +211,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(len(mails), 1)
 
     def test_invoice_applies_the_membership_type_tax(self):
-        """ Ejecuta test invoice applies the membership type tax. """
         tax = self._sale_tax('Membership VAT test', 21.0)
         membership_type = self._type(monthly_fee=100.0, tax_id=tax.id)
         member = self._member(membership_type)
@@ -192,7 +223,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(invoice.invoice_line_ids.tax_ids, tax)
 
     def test_invoice_taxes_the_late_interest(self):
-        """ Ejecuta test invoice taxes the late interest. """
         tax = self._sale_tax('Membership VAT interest test', 21.0)
         membership_type = self._type(
             monthly_fee=100.0, late_interest_rate=10.0, tax_id=tax.id)
@@ -210,7 +240,6 @@ class TestMembership(TransactionCase):
         self.assertAlmostEqual(invoice.amount_total, 145.2, places=2)
 
     def test_members_without_type_or_free_fee_are_not_charged(self):
-        """ Ejecuta test members without type or free fee are not charged. """
         free_type = self._type(name='Free', monthly_fee=0.0)
         no_type_member = self._member()
         no_type_member.membership_type_id = False
@@ -220,7 +249,6 @@ class TestMembership(TransactionCase):
             ('member_id', 'in', (no_type_member | free_member).ids)]))
 
     def test_interest_is_computed_per_late_day(self):
-        """ Ejecuta test interest is computed per late day. """
         membership_type = self._type(
             monthly_fee=10.0, late_interest_rate=10.0)
         member = self._member(membership_type)
@@ -238,7 +266,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(payment.total_amount, 12.0)
 
     def test_cron_updates_draft_invoice_with_interest(self):
-        """ Ejecuta test cron updates draft invoice with interest. """
         membership_type = self._type(
             monthly_fee=10.0, late_interest_rate=10.0)
         member = self._member(membership_type)
@@ -253,7 +280,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(payment.invoice_id.amount_total, 12.0)
 
     def test_paid_invoice_marks_payment_and_reactivates_member(self):
-        """ Ejecuta test paid invoice marks payment and reactivates member. """
         membership_type = self._type(monthly_fee=20.0)
         member = self._member(membership_type)
         self.Payment._cron_process_membership_payments()
@@ -270,7 +296,6 @@ class TestMembership(TransactionCase):
         self.assertFalse(member.suspension_reason)
 
     def test_no_suspension_during_the_grace_period(self):
-        """ Ejecuta test no suspension during the grace period. """
         membership_type = self._type(
             monthly_fee=20.0, suspension_grace_days=5)
         member = self._member(membership_type)
@@ -281,7 +306,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(member.state, 'active')
 
     def test_suspension_after_the_grace_period(self):
-        """ Ejecuta test suspension after the grace period. """
         membership_type = self._type(
             monthly_fee=20.0, suspension_grace_days=2)
         member = self._member(membership_type)
@@ -292,7 +316,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(member.state, 'suspended')
 
     def test_member_membership_counters(self):
-        """ Ejecuta test member membership counters. """
         membership_type = self._type(monthly_fee=20.0, late_interest_rate=5.0)
         member = self._member(membership_type)
         self.Payment._cron_process_membership_payments()
@@ -303,7 +326,6 @@ class TestMembership(TransactionCase):
         self.assertEqual(member.membership_next_due_date, payment.due_date)
 
     def test_monthly_loan_count_counts_current_month(self):
-        """ Ejecuta test monthly loan count counts current month. """
         membership_type = self._type(monthly_loan_limit=5)
         member = self._member(membership_type)
         previous_month = self.today.replace(day=1) - timedelta(days=1)

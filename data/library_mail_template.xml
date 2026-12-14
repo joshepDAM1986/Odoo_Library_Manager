@@ -106,6 +106,25 @@
         <field name="auto_delete" eval="False"/>
     </record>
 
+    <record id="mail_template_library_membership_resubscribed" model="mail.template">
+        <!-- Plantilla de correo mail_template_library_membership_resubscribed -->
+        <field name="name">Library: Membership re-subscribed notice</field>
+        <field name="model_id" ref="model_library_member"/>
+        <field name="email_from">{{ object.env.ref('base.user_admin').name }} &lt;{{ object.env.ref('base.user_admin').email }}&gt;</field>
+        <field name="subject">Library membership renewed</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="lang">{{ object.lang }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello <t t-out="object.name or ''"/>,</p>
+                <p>Your library membership has been renewed with type <t t-out="object.membership_type_id.name or ''"/>.</p>
+                <p>New monthly fees will be generated from now on. Any pending fees remain payable.</p>
+                <p>Thank you,<br/>The Library</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
     <record id="mail_template_library_membership_renewed" model="mail.template">
         <!-- Plantilla de correo mail_template_library_membership_renewed -->
         <field name="name">Library: Membership renewed notice</field>

@@ -135,14 +135,12 @@ class LibraryBook(models.Model):
     ]
 
     @api.depends("name")
-
     def _compute_name_initial(self):
         """ Calcula la inicial del nombre. """
         for book in self:
             book.name_initial = name_initial(book.name)
 
     @api.depends("loan_ids")
-
     def _compute_loan_count(self):
         """ Calcula el número de préstamos. """
         data = self.env["library.loan"]._read_group(
@@ -153,7 +151,6 @@ class LibraryBook(models.Model):
             book.loan_count = counts.get(book.id, 0)
 
     @api.depends("reservation_ids.state")
-
     def _compute_reservation_count(self):
         """ Calcula el número de reservas. """
         data = self.env["library.reservation"]._read_group(
@@ -166,7 +163,6 @@ class LibraryBook(models.Model):
             book.reservation_count = counts.get(book.id, 0)
 
     @api.constrains("publication_year")
-
     def _check_publication_year(self):
         """ Valida el año de publicación. """
         current_year = date.today().year
@@ -180,7 +176,6 @@ class LibraryBook(models.Model):
                 )
 
     def action_borrow(self):
-        """ Ejecuta la acción prestar. """
         if any(
             book.state != "available"
             for book in self
@@ -191,7 +186,6 @@ class LibraryBook(models.Model):
         self.write({"state": "borrowed"})
 
     def action_return(self):
-        """ Ejecuta la acción devolver. """
         if any(
             book.state != "borrowed"
             for book in self
@@ -202,7 +196,6 @@ class LibraryBook(models.Model):
         self.write({"state": "available"})
 
     def action_mark_lost(self):
-        """ Ejecuta la acción marcar como perdido. """
         if any(
             book.state == "lost"
             for book in self
@@ -229,7 +222,6 @@ class LibraryBook(models.Model):
             self.env["library.reservation"]._cancel_waiting_for_lost_book(book)
 
     def action_recover(self):
-        """ Ejecuta la acción recuperar. """
         if any(
             book.state != "lost"
             for book in self
@@ -272,7 +264,6 @@ class LibraryBook(models.Model):
         }
 
     @api.model
-
     def _normalize_isbn(self, value):
         """ Normaliza el ISBN. """
         return "".join(
@@ -282,7 +273,6 @@ class LibraryBook(models.Model):
         )
 
     @api.model
-
     def _normalize_openlibrary_book_key(self, value):
         """ Normaliza openlibrary book key. """
         value = (value or "").strip().upper()
@@ -295,7 +285,6 @@ class LibraryBook(models.Model):
         return match.group(1) if match else False
 
     @api.model
-
     def _is_valid_isbn(self, isbn):
         """ Comprueba si si el ISBN es válido. """
         if len(isbn) == 10:
@@ -320,7 +309,6 @@ class LibraryBook(models.Model):
         return False
 
     @api.model
-
     def _extract_publication_year(self, value):
         """ Extrae el año de publicación. """
         match = re.search(r"\b(\d{4})\b", value or "")
@@ -340,7 +328,6 @@ class LibraryBook(models.Model):
             )
 
     @api.model
-
     def _get_or_create_author(self, name, author_key=False, author_data=None):
         """ Obtiene or create author. """
         name = (name or "").strip()
@@ -363,7 +350,9 @@ class LibraryBook(models.Model):
         if not author and aliases:
             candidates = Author.search_fetch([], ['name'])
             matching = candidates.filtered(
-                lambda record: Author._normalize_openlibrary_name(record.name) in aliases
+                lambda record: (
+                    Author._normalize_openlibrary_name(record.name) in aliases
+                )
             )
             if len(matching) > 1:
                 raise UserError(_(
@@ -475,7 +464,8 @@ class LibraryBook(models.Model):
         except requests.exceptions.RequestException:
             _logger.exception("Network error fetching Open Library ID %s", key)
             raise UserError(_(
-                "Could not connect to Open Library. Check the server internet connection."
+                "Could not connect to Open Library. Check the server "
+                "internet connection."
             ))
         if response.status_code == 404:
             raise UserError(_("Open Library has no data for ID %s.") % key)
@@ -492,7 +482,6 @@ class LibraryBook(models.Model):
         return data
 
     @api.model
-
     def _merge_openlibrary_book_data(self, primary, supplement):
         """ Combina los datos del libro de Open Library. """
         merged = dict(primary)
@@ -523,7 +512,6 @@ class LibraryBook(models.Model):
         return merged
 
     @api.model
-
     def _prepare_openlibrary_key_data(self, key):
         """ Prepara los datos por clave de Open Library. """
         is_work = key.endswith("W")
@@ -565,7 +553,6 @@ class LibraryBook(models.Model):
             })
 
         def first_cover_id(cover_ids):
-            """ Ejecuta first cover id. """
             if not isinstance(cover_ids, (list, tuple)):
                 cover_ids = [cover_ids]
             return next((value for value in cover_ids
@@ -738,7 +725,6 @@ class LibraryBook(models.Model):
             values["first_publication_year"] = first_year
 
         def metadata_text(value):
-            """ Ejecuta metadata text. """
             if isinstance(value, str):
                 text = value.strip()
                 if text.startswith('/languages/'):
@@ -803,7 +789,6 @@ class LibraryBook(models.Model):
             categories = self.env['library.category'].search([])
 
             def normalize_category(value):
-                """ Ejecuta normalize category. """
                 return ''.join(
                     char for char in unicodedata.normalize(
                         'NFKD', value or ''
@@ -850,7 +835,6 @@ class LibraryBook(models.Model):
         return values, cover_failed, isbn_conflict, available
 
     def _openlibrary_changed_values(self, values):
-        """ Gestiona changed values de Open Library. """
         self.ensure_one()
         changed = {}
         for field_name, value in values.items():
@@ -877,9 +861,7 @@ class LibraryBook(models.Model):
         return changed
 
     @api.model
-
     def _openlibrary_field_labels(self):
-        """ Gestiona field labels de Open Library. """
         return {
             'name': _('title'),
             'isbn': _('ISBN'),
@@ -900,7 +882,6 @@ class LibraryBook(models.Model):
         }
 
     def _openlibrary_local_fields_without_source(self, available):
-        """ Gestiona local fields without source de Open Library. """
         self.ensure_one()
         labels = self._openlibrary_field_labels()
         local_values = {
@@ -941,16 +922,21 @@ class LibraryBook(models.Model):
             ))
         if retained_fields:
             messages.append(_(
-                'Kept existing local values because Open Library did not provide usable data: %s'
+                'Kept existing local values because Open Library did not '
+                'provide usable data: %s'
             ) % ', '.join(retained_fields))
         elif not changed_fields and not lookup_error:
-            messages.append(_('All available values already matched; no changes were needed.'))
+            messages.append(_(
+                'All available values already matched; no changes were needed.'
+            ))
         if isbn_conflict:
             messages.append(_(
                 'ISBN %(isbn)s was not added because another book already uses it.'
             ) % {'isbn': isbn_conflict})
         if cover_failed:
-            messages.append(_('The cover could not be downloaded; the existing cover was kept.'))
+            messages.append(_(
+                'The cover could not be downloaded; the existing cover was kept.'
+            ))
         if lookup_error:
             messages.append(_('Open Library lookup failed: %s') % lookup_error)
         body = ''.join(
@@ -966,7 +952,6 @@ class LibraryBook(models.Model):
         return ' '.join(messages)
 
     def action_fill_from_isbn(self):
-        """ Ejecuta la acción rellenar desde ISBN. """
         self.ensure_one()
         self._check_isbn_access()
         raw_key = (self.openlibrary_key or "").strip()
@@ -1108,7 +1093,6 @@ class LibraryBook(models.Model):
         }
 
     def _openlibrary_lookup_failure(self, error):
-        """ Gestiona lookup failure de Open Library. """
         self.ensure_one()
         retained = self._openlibrary_local_fields_without_source(set())
         message = _('Open Library lookup failed: %s') % str(error)
@@ -1118,7 +1102,8 @@ class LibraryBook(models.Model):
             )
         elif retained:
             message += ' ' + _(
-                'Kept existing local values because Open Library did not provide usable data: %s'
+                'Kept existing local values because Open Library did not '
+                'provide usable data: %s'
             ) % ', '.join(retained)
         return {
             'type': 'ir.actions.client',
@@ -1132,7 +1117,6 @@ class LibraryBook(models.Model):
         }
 
     def action_queue_openlibrary_refresh(self):
-        """ Ejecuta la acción encolar la actualización de Open Library. """
         self._check_isbn_access()
         if not self:
             raise UserError(_("Select at least one book to refresh."))
@@ -1154,7 +1138,8 @@ class LibraryBook(models.Model):
             message = _("The selected books already have queued refreshes.")
         else:
             message = _(
-                "Queued %s book refreshes. Check Others > Open Library Queue for progress."
+                "Queued %s book refreshes. Check Others > "
+                "Open Library Queue for progress."
             ) % len(to_queue)
         if skipped:
             message += " " + _(
@@ -1172,7 +1157,6 @@ class LibraryBook(models.Model):
         }
 
     def action_suggest_categories(self):
-        """ Ejecuta la acción sugerir categorías. """
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group(
             "library_manager.group_library_manager"

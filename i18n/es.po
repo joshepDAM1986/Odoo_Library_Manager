@@ -9055,6 +9055,28 @@ msgid "Membership End Date"
 msgstr "Fecha de baja de la membresía"
 
 #. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__membership_previous_type_id
+msgid "Previous Membership Type"
+msgstr "Tipo de membresía anterior"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+msgid "Renew Membership"
+msgstr "Renovar membresía"
+
+#. module: library_manager
+#: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
+msgid "The previous membership type will be restored and a renewal email will be sent. Continue?"
+msgstr "Se restaurará el tipo de membresía anterior y se enviará un correo de renovación. ¿Continuar?"
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/member.py:0
+#, python-format
+msgid "Membership renewed by %(user)s: %(type)s."
+msgstr "Membresía renovada por %(user)s: %(type)s."
+
+#. module: library_manager
 #: model:mail.template,name:library_manager.mail_template_library_membership_cancelled
 msgid "Library: Membership cancelled notice"
 msgstr "Biblioteca: Aviso de baja de socio"
@@ -9068,6 +9090,35 @@ msgstr "Biblioteca: Aviso de renovación de socio"
 #: model:mail.template,subject:library_manager.mail_template_library_membership_cancelled
 msgid "Library membership cancelled"
 msgstr "Baja de socio de biblioteca"
+
+#. module: library_manager
+#: model:mail.template,name:library_manager.mail_template_library_membership_resubscribed
+msgid "Library: Membership re-subscribed notice"
+msgstr "Biblioteca: Aviso de renovación de socio"
+
+#. module: library_manager
+#: model:mail.template,subject:library_manager.mail_template_library_membership_resubscribed
+msgid "Library membership renewed"
+msgstr "Renovación de socio de biblioteca"
+
+#. module: library_manager
+#: model:mail.template,body_html:library_manager.mail_template_library_membership_resubscribed
+msgid ""
+"<div>\n"
+"                <p>Hello <t t-out=\"object.name or ''\"></t>,</p>\n"
+"                <p>Your library membership has been renewed with type <t t-out=\"object.membership_type_id.name or ''\"></t>.</p>\n"
+"                <p>New monthly fees will be generated from now on. Any pending fees remain payable.</p>\n"
+"                <p>Thank you,<br>The Library</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"                <p>Hola <t t-out=\"object.name or ''\"></t>,</p>\n"
+"                <p>Tu membresía de la biblioteca ha sido renovada con el tipo <t t-out=\"object.membership_type_id.name or ''\"></t>.</p>\n"
+"                <p>A partir de ahora se generarán nuevas cuotas mensuales. Las cuotas pendientes siguen siendo abonables.</p>\n"
+"                <p>Gracias,<br>La Biblioteca</p>\n"
+"            </div>\n"
+"        "
 
 #. module: library_manager
 #: model:mail.template,subject:library_manager.mail_template_library_membership_renewed

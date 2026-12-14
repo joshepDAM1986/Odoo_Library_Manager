@@ -83,7 +83,6 @@ class LibraryMembershipPayment(models.Model):
                 payment.monthly_fee + payment.interest_amount)
 
     @api.model_create_multi
-
     def create(self, vals_list):
         """ Crea registros aplicando la lógica del modelo. """
         for vals in vals_list:
@@ -246,7 +245,6 @@ class LibraryMembershipPayment(models.Model):
             member.action_activate()
 
     @api.model
-
     def _generate_current_period_payments(self, today):
         """Genera y devuelve las cuotas nuevas del periodo actual."""
         period = today.replace(day=1)
@@ -288,7 +286,6 @@ class LibraryMembershipPayment(models.Model):
         return new_payments
 
     @api.model
-
     def _update_pending_payments(self, today):
         """ Actualiza intereses y sincroniza facturas de cuotas pendientes. """
         for payment in self.search([('state', '=', 'pending')]):
@@ -302,7 +299,6 @@ class LibraryMembershipPayment(models.Model):
                 payment._update_invoice_lines()
 
     @api.model
-
     def _suspend_unpaid_members(self, today):
         """ Suspende socios con cuotas vencidas fuera del periodo de gracia. """
         for payment in self.search([('state', '=', 'pending')]):
@@ -322,7 +318,6 @@ class LibraryMembershipPayment(models.Model):
                 })
 
     @api.model
-
     def _cron_process_membership_payments(self):
         """Process membership fees and their related notifications."""
         today = fields.Date.context_today(self)

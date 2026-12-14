@@ -1,9 +1,12 @@
 {
     'name': 'Library Manager',
-    'version': '17.0.3.9.0',
+    'version': '17.0.3.10.0',
     'category': 'Services/Library',
     'summary': 'Books, authors, categories, members and loans',
-    'description': 'Books, authors, categories, members, loans, statistics and a PDF report.',
+    'description': (
+        'Books, authors, categories, members, loans, statistics '
+        'and a PDF report.'
+    ),
     'author': 'Jose Miguel',
     'sequence': -100,
     'depends': ['base', 'mail', 'contacts', 'account'],
@@ -59,8 +62,10 @@
             'library_manager/static/src/dashboard/dashboard.xml',
             'library_manager/static/src/dashboard/dashboard.scss',
             'library_manager/static/src/scss/library_theme.scss',
-            'library_manager/static/src/views/loan_event_calendar/loan_event_calendar.js',
-            'library_manager/static/src/views/loan_event_calendar/loan_event_calendar.xml',
+            'library_manager/static/src/views/loan_event_calendar/'
+            'loan_event_calendar.js',
+            'library_manager/static/src/views/loan_event_calendar/'
+            'loan_event_calendar.xml',
             'library_manager/static/src/scss/library_loan_calendar.scss',
         ],
     },

@@ -55,12 +55,12 @@ class LibraryLoan(models.Model):
         ('lost', 'Lost'),
     ], string='Status', default='draft', tracking=True, index=True)
     member_state = fields.Selection(related='member_id.state', string='Member Status')
-    days_overdue = fields.Integer(string='Days Overdue', compute='_compute_days_overdue')
+    days_overdue = fields.Integer(
+        string='Days Overdue', compute='_compute_days_overdue')
     calendar_display_name = fields.Char(
         string='Calendar Label', compute='_compute_calendar_display_name')
 
     @api.depends('name', 'book_id.name', 'member_id.name')
-
     def _compute_calendar_display_name(self):
         """ Calcula el nombre para calendario. """
         for loan in self:
@@ -70,7 +70,6 @@ class LibraryLoan(models.Model):
             }
 
     @api.depends('late_fee_ids')
-
     def _compute_late_fee_count(self):
         """ Calcula el número de multas. """
         counts = dict(self.env['library.late.fee']._read_group(
@@ -79,7 +78,6 @@ class LibraryLoan(models.Model):
             loan.late_fee_count = counts.get(loan, 0)
 
     @api.depends('due_date', 'return_date', 'state')
-
     def _compute_days_overdue(self):
         """ Calcula los días de retraso. """
         today = fields.Date.context_today(self)
@@ -96,7 +94,6 @@ class LibraryLoan(models.Model):
             loan.days_overdue = max((end_date - loan.due_date).days, 0)
 
     @api.model
-
     def _get_int_setting(self, key, default):
         """ Obtiene un ajuste entero. """
         value = self.env['ir.config_parameter'].sudo().get_param(key, default)
@@ -112,26 +109,28 @@ class LibraryLoan(models.Model):
         return fields.Date.context_today(self) + timedelta(days=max(days, 1))
 
     @api.constrains('loan_date', 'due_date', 'return_date')
-
     def _check_dates(self):
         """ Valida las fechas. """
         for loan in self:
             if loan.due_date < loan.loan_date:
-                raise ValidationError(_("The due date cannot be earlier than the loan date."))
+                raise ValidationError(_(
+                    "The due date cannot be earlier than the loan date."
+                ))
             if loan.return_date and loan.return_date < loan.loan_date:
-                raise ValidationError(_("The return date cannot be earlier than the loan date."))
+                raise ValidationError(_(
+                    "The return date cannot be earlier than the loan date."
+                ))
 
     @api.ondelete(at_uninstall=False)
-
     def _unlink_only_draft(self):
-        """ Gestiona el borrado solo en borrador. """
         for loan in self:
             if loan.state != 'draft':
                 raise UserError(_(
-                    "Only draft loans can be deleted. Return or cancel the loan instead."))
+                    "Only draft loans can be deleted. "
+                    "Return or cancel the loan instead."
+                ))
 
     @api.model_create_multi
-
     def create(self, vals_list):
         """ Crea registros aplicando la lógica del modelo. """
         for vals in vals_list:
@@ -148,7 +147,6 @@ class LibraryLoan(models.Model):
         return super().write(vals)
 
     def action_confirm(self):
-        """ Ejecuta la acción confirmar. """
         for loan in self:
             if loan.state != 'draft':
                 raise UserError(_("Only draft loans can be confirmed."))
@@ -181,7 +179,6 @@ class LibraryLoan(models.Model):
                 "of their membership type.") % {'limit': limit})
 
     def action_return(self):
-        """ Ejecuta la acción devolver. """
         for loan in self:
             if loan.state != 'ongoing':
                 raise UserError(_("Only ongoing loans can be returned."))
@@ -195,7 +192,6 @@ class LibraryLoan(models.Model):
                 loan, loan.return_date)
 
     def action_renew(self):
-        """ Ejecuta la acción renovar. """
         for loan in self:
             if loan.state != 'ongoing':
                 raise UserError(_("Only ongoing loans can be renewed."))
@@ -211,7 +207,9 @@ class LibraryLoan(models.Model):
             max_renewals = max(self._get_int_setting(
                 'library_manager.max_renewals', DEFAULT_MAX_RENEWALS), 0)
             if loan.renewal_count >= max_renewals:
-                raise UserError(_("This loan has reached the maximum number of renewals."))
+                raise UserError(_(
+                    "This loan has reached the maximum number of renewals."
+                ))
             days = max(self._get_int_setting(
                 'library_manager.renewal_days', DEFAULT_RENEWAL_DAYS), 1)
             today = fields.Date.context_today(self)
@@ -229,7 +227,6 @@ class LibraryLoan(models.Model):
                 })
 
     def action_cancel(self):
-        """ Ejecuta la acción cancelar. """
         for loan in self:
             if loan.state not in ('draft', 'ongoing'):
                 raise UserError(_("Only draft or ongoing loans can be cancelled."))
@@ -253,9 +250,7 @@ class LibraryLoan(models.Model):
         }
 
     @api.model
-
     def _cron_send_overdue_emails(self):
-        """ Ejecuta la tarea programada enviar correos de retraso. """
         today = fields.Date.context_today(self)
         loans = self.search([
             ('state', '=', 'ongoing'),
@@ -280,9 +275,7 @@ class LibraryLoan(models.Model):
                 loan.overdue_email_sent_at = fields.Datetime.now()
 
     @api.model
-
     def _cron_send_due_soon_emails(self):
-        """ Ejecuta la tarea programada enviar recordatorios próximos. """
         reminder_days = max(self._get_int_setting(
             'library_manager.reminder_days', DEFAULT_REMINDER_DAYS), 0)
         target_date = fields.Date.context_today(self) + timedelta(days=reminder_days)
@@ -319,9 +312,7 @@ class LibraryLoan(models.Model):
         return True
 
     @api.model
-
     def _cron_suspend_overdue_members(self):
-        """ Ejecuta la tarea programada suspender socios con retraso. """
         grace_days = max(self._get_int_setting(
             'library_manager.grace_days', DEFAULT_GRACE_DAYS), 0)
         cutoff = fields.Date.context_today(self) - timedelta(days=grace_days)

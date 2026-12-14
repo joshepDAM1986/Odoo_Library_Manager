@@ -59,6 +59,9 @@ class LibraryMember(models.Model):
             'library_manager.membership_type_free').id)
     membership_end_date = fields.Date(
         string='Membership End Date', readonly=True, copy=False)
+    membership_previous_type_id = fields.Many2one(
+        'library.membership.type', string='Previous Membership Type',
+        readonly=True, copy=False, ondelete='restrict')
     monthly_loan_limit = fields.Integer(
         string='Monthly Loan Limit',
         related='membership_type_id.monthly_loan_limit', readonly=True)
@@ -88,20 +91,17 @@ class LibraryMember(models.Model):
     ]
 
     @api.constrains('partner_id')
-
     def _check_unique_member_vat(self):
         """ Valida la unicidad del NIF del socio. """
         self.mapped('partner_id')._check_library_member_vat_unique()
 
     @api.depends('partner_id.name')
-
     def _compute_name_initial(self):
         """ Calcula la inicial del nombre. """
         for member in self:
             member.name_initial = name_initial(member.partner_id.name)
 
     @api.depends('loan_ids')
-
     def _compute_loan_count(self):
         """ Calcula el número de préstamos. """
         data = self.env['library.loan']._read_group(
@@ -111,7 +111,6 @@ class LibraryMember(models.Model):
             member.loan_count = counts.get(member.id, 0)
 
     @api.depends('late_fee_ids.state', 'late_fee_ids.amount')
-
     def _compute_late_fee_counts(self):
         """ Calcula los contadores de multas. """
         unpaid = self.env['library.late.fee']._read_group(
@@ -159,7 +158,6 @@ class LibraryMember(models.Model):
             member.membership_next_due_date = next_dates.get(member.id)
 
     @api.depends('loan_ids.state', 'loan_ids.loan_date')
-
     def _compute_monthly_loan_count(self):
         """ Calcula los préstamos del mes natural actual. """
         today = fields.Date.context_today(self)
@@ -177,7 +175,6 @@ class LibraryMember(models.Model):
 
     @api.depends('name', 'state')
     @api.depends_context('lang')
-
     def _compute_display_name(self):
         """ Calcula el nombre a mostrar. """
         for member in self:
@@ -187,12 +184,12 @@ class LibraryMember(models.Model):
             member.display_name = name
 
     @api.model_create_multi
-
     def create(self, vals_list):
         """Create members and apply model defaults."""
         for vals in vals_list:
             if not vals.get('member_number'):
-                vals['member_number'] = self.env['ir.sequence'].next_by_code('library.member')
+                vals['member_number'] = self.env['ir.sequence'].next_by_code(
+                    'library.member')
             if not vals.get('membership_type_id'):
                 vals['membership_type_id'] = self.env.ref(
                     'library_manager.membership_type_free').id
@@ -233,7 +230,6 @@ class LibraryMember(models.Model):
             )
 
     def action_suspend(self, reason='manual'):
-        """ Ejecuta la acción suspender. """
         to_notify = self.filtered(lambda member: member.state != 'suspended')
         if not to_notify:
             return
@@ -244,7 +240,6 @@ class LibraryMember(models.Model):
         to_notify._send_suspension_email()
 
     def action_activate(self):
-        """ Ejecuta la acción activar. """
         to_notify = self.filtered(lambda member: member.state != 'active')
         if not to_notify:
             return
@@ -278,12 +273,49 @@ class LibraryMember(models.Model):
                 continue
             member._send_membership_cancelled_email()
             member.write({
+                'membership_previous_type_id': member.membership_type_id.id,
                 'membership_type_id': False,
                 'membership_end_date': fields.Date.context_today(member),
             })
             member.message_post(body=_(
                 "Membership cancelled by %(user)s.") % {
                     'user': self.env.user.name,
+                })
+
+    def _send_membership_resubscribed_email(self):
+        """Queue the membership re-subscription notice."""
+        template = self.env.ref(
+            'library_manager.mail_template_library_membership_resubscribed',
+            raise_if_not_found=False,
+        )
+        if not template:
+            return
+        for member in self:
+            if not member.email:
+                continue
+            template.send_mail(
+                member.id,
+                force_send=False,
+                raise_exception=False,
+            )
+
+    def action_renew_membership(self):
+        """Restore the member's membership type and notify them by email."""
+        free_type = self.env.ref('library_manager.membership_type_free')
+        for member in self:
+            if member.membership_type_id:
+                continue
+            membership_type = member.membership_previous_type_id or free_type
+            member.write({
+                'membership_type_id': membership_type.id,
+                'membership_end_date': False,
+                'membership_previous_type_id': False,
+            })
+            member._send_membership_resubscribed_email()
+            member.message_post(body=_(
+                "Membership renewed by %(user)s: %(type)s.") % {
+                    'user': self.env.user.name,
+                    'type': membership_type.name,
                 })
 
     def action_view_late_fees(self):

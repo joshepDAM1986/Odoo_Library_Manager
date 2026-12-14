@@ -64,14 +64,12 @@ class LibraryAuthor(models.Model):
     ]
 
     @api.depends('name')
-
     def _compute_name_initial(self):
         """ Calcula la inicial del nombre. """
         for author in self:
             author.name_initial = name_initial(author.name)
 
     @api.depends('book_ids')
-
     def _compute_book_count(self):
         """ Calcula el número de libros. """
         data = self.env['library.book']._read_group(
@@ -81,14 +79,12 @@ class LibraryAuthor(models.Model):
             author.book_count = counts.get(author.id, 0)
 
     @api.depends('book_ids.pages')
-
     def _compute_total_pages(self):
         """ Calcula el total de páginas. """
         for author in self:
             author.total_pages = sum(author.book_ids.mapped('pages'))
 
     @api.model
-
     def _normalize_openlibrary_name(self, name):
         """ Normaliza el nombre para Open Library. """
         decomposed = unicodedata.normalize('NFKD', name or '')
@@ -101,9 +97,7 @@ class LibraryAuthor(models.Model):
         )
 
     @api.model
-
     def _openlibrary_author_key(self, reference):
-        """ Gestiona author key de Open Library. """
         match = re.search(
             r'(?:/authors/)?(OL\d+A)(?:\.json)?(?:/.*)?$',
             reference or '',
@@ -111,7 +105,6 @@ class LibraryAuthor(models.Model):
         return match.group(1) if match else False
 
     @api.model
-
     def _fetch_open_library_author(self, author_key):
         """ Obtiene el autor en Open Library desde el servicio externo. """
         try:
@@ -139,7 +132,6 @@ class LibraryAuthor(models.Model):
             return {}
 
     @api.model
-
     def _fetch_open_library_author_photo(self, author_key):
         """ Obtiene la foto del autor en Open Library desde el servicio externo. """
         if not author_key:
@@ -172,9 +164,7 @@ class LibraryAuthor(models.Model):
         return base64.b64encode(content).decode('ascii')
 
     @api.model
-
     def _search_open_library_author_key(self, name):
-        """ Gestiona search open library author key. """
         try:
             if self.env.context.get('openlibrary_bulk_refresh'):
                 time.sleep(1)
@@ -220,9 +210,7 @@ class LibraryAuthor(models.Model):
         return matches[0]
 
     @api.model
-
     def _openlibrary_date(self, value):
-        """ Gestiona date de Open Library. """
         if not isinstance(value, str):
             return False
         value = value.strip()
@@ -237,9 +225,7 @@ class LibraryAuthor(models.Model):
         return False
 
     @api.model
-
     def _openlibrary_bio(self, value):
-        """ Gestiona bio de Open Library. """
         if isinstance(value, dict):
             value = value.get('value')
         return value.strip() if isinstance(value, str) and value.strip() else False
@@ -274,7 +260,8 @@ class LibraryAuthor(models.Model):
             ], limit=1)
             if collision:
                 raise UserError(_(
-                    "This Open Library author ID is already assigned to another local author."
+                    "This Open Library author ID is already assigned "
+                    "to another local author."
                 ))
             if self.openlibrary_key != author_key:
                 values['openlibrary_key'] = author_key
@@ -357,10 +344,13 @@ class LibraryAuthor(models.Model):
             messages.append(_('Updated fields: %s') % ', '.join(changed))
         if retained:
             messages.append(_(
-                'Kept existing local values because Open Library did not provide usable data: %s'
+                'Kept existing local values because Open Library did not '
+                'provide usable data: %s'
             ) % ', '.join(retained))
         elif not changed and not source_error:
-            messages.append(_('All available values already matched; no changes were needed.'))
+            messages.append(_(
+                'All available values already matched; no changes were needed.'
+            ))
         if source_error:
             messages.append(_('Open Library lookup failed: %s') % source_error)
         body = ''.join(
@@ -376,7 +366,6 @@ class LibraryAuthor(models.Model):
         return changed, retained, ' '.join(messages)
 
     def action_fill_from_openlibrary(self):
-        """ Ejecuta la acción rellenar desde Open Library. """
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group(
             'library_manager.group_library_manager'
@@ -425,7 +414,6 @@ class LibraryAuthor(models.Model):
         }
 
     def action_queue_openlibrary_refresh(self):
-        """ Ejecuta la acción encolar la actualización de Open Library. """
         if not self:
             raise UserError(_('Select at least one author to refresh.'))
         if not self.env.su and not self.env.user.has_group(
@@ -444,7 +432,8 @@ class LibraryAuthor(models.Model):
             message = _('The selected authors already have queued refreshes.')
         else:
             message = _(
-                'Queued %s author refreshes. Check Others > Open Library Queue for progress.'
+                'Queued %s author refreshes. Check Others > '
+                'Open Library Queue for progress.'
             ) % len(to_queue)
         return {
             'type': 'ir.actions.client',
@@ -472,10 +461,10 @@ class LibraryAuthor(models.Model):
     def action_print_report(self):
         """ Imprime report. """
         self.ensure_one()
-        return self.env.ref('library_manager.action_report_library_author').report_action(self)
+        action = self.env.ref('library_manager.action_report_library_author')
+        return action.report_action(self)
 
     @api.constrains('birth_date')
-
     def _check_birth_date(self):
         """ Valida la fecha de nacimiento. """
         today = fields.Date.today()

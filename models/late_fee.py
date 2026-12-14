@@ -61,7 +61,6 @@ class LibraryLateFee(models.Model):
     ]
 
     @api.model
-
     def _get_number_setting(self, key, default, cast=float):
         """ Obtiene un ajuste numérico. """
         value = self.env['ir.config_parameter'].sudo().get_param(key, default)
@@ -71,9 +70,7 @@ class LibraryLateFee(models.Model):
             return default
 
     @api.model
-
     def _current_settings(self):
-        """ Gestiona la configuración actual. """
         return {
             'rate': max(self._get_number_setting(
                 'library_manager.late_fee_per_day', DEFAULT_LATE_FEE_PER_DAY), 0),
@@ -86,7 +83,6 @@ class LibraryLateFee(models.Model):
         }
 
     @api.depends('due_date', 'end_date', 'grace_days', 'rate_per_day', 'max_amount')
-
     def _compute_amounts(self):
         """ Calcula los importes. """
         for fee in self:
@@ -100,7 +96,6 @@ class LibraryLateFee(models.Model):
             fee.amount = amount
 
     @api.model_create_multi
-
     def create(self, vals_list):
         """ Crea registros aplicando la lógica del modelo. """
         for vals in vals_list:
@@ -114,7 +109,6 @@ class LibraryLateFee(models.Model):
         raise UserError(_("Late fees cannot be deleted."))
 
     @api.model
-
     def _create_for_loan(self, loan, end_date):
         """ Crea la multa para el préstamo. """
         settings = self._current_settings()
@@ -130,9 +124,7 @@ class LibraryLateFee(models.Model):
         })
 
     @api.model
-
     def _finalize_for_loans(self, loans, end_date=None):
-        """ Gestiona las multas al finalizar préstamos. """
         end_date = end_date or fields.Date.context_today(self)
         for loan in loans:
             fee = self.search([('loan_id', '=', loan.id)], limit=1)
@@ -143,9 +135,7 @@ class LibraryLateFee(models.Model):
                 self._create_for_loan(loan, end_date)
 
     @api.model
-
     def _cron_update_fees(self):
-        """ Ejecuta la tarea programada actualizar multas. """
         today = fields.Date.context_today(self)
         settings = self._current_settings()
         if settings['rate'] <= 0:
@@ -172,7 +162,6 @@ class LibraryLateFee(models.Model):
                 self._create_for_loan(loan, loan.return_date)
 
     def action_mark_paid(self):
-        """ Ejecuta la acción marcar como pagada. """
         for fee in self:
             if fee.state != 'unpaid':
                 raise UserError(_("Only unpaid late fees can be paid."))
@@ -184,7 +173,6 @@ class LibraryLateFee(models.Model):
         self._maybe_reactivate_members(self.mapped('member_id'))
 
     def action_reset_unpaid(self):
-        """ Ejecuta la acción restablecer como no pagada. """
         for fee in self:
             if fee.state != 'paid':
                 raise UserError(_("Only paid late fees can be reset."))
@@ -200,9 +188,7 @@ class LibraryLateFee(models.Model):
             })
 
     @api.model
-
     def _maybe_reactivate_members(self, members):
-        """ Ejecuta condicionalmente la reactivación de socios. """
         today = fields.Date.context_today(self)
         for member in members:
             if member.state != 'suspended':
@@ -233,7 +219,6 @@ class LibraryLateFee(models.Model):
         })
 
     def action_create_invoice(self):
-        """ Ejecuta la acción crear la factura. """
         self.ensure_one()
         if not self.env.user.has_group('account.group_account_invoice'):
             raise UserError(_(

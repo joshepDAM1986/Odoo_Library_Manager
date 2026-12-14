@@ -6,7 +6,6 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     @api.constrains('vat')
-
     def _check_library_member_vat_unique(self):
         """ Valida la unicidad del NIF del socio. """
         Member = self.env['library.member'].sudo()
@@ -42,7 +41,6 @@ class ResPartner(models.Model):
         groups='library_manager.group_library_user')
 
     @api.depends('member_ids')
-
     def _compute_library_member_count(self):
         """ Calcula el número de socios de biblioteca. """
         data = self.env['library.member']._read_group(
@@ -63,7 +61,6 @@ class ResPartner(models.Model):
         }
 
     def action_create_library_member(self):
-        """ Ejecuta la acción create library member. """
         Member = self.env['library.member']
         existing = Member.with_context(active_test=False).search(
             [('partner_id', 'in', self.ids)]).mapped('partner_id')
