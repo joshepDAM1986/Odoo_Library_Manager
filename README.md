@@ -24,7 +24,7 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
     <td align="center"><strong>Member form</strong><br><img src="static/description/library_manager_members_form.png" alt="Member form" width="480" height="240"></td>
   </tr>
   <tr>
-    <td align="center"><strong>Memberships</strong><br><img src="static/description/library_manager_memberships.png" alt="Memberships" width="480" height="240"></td>
+    <td align="center"><strong>Memberships and Fines</strong><br><img src="static/description/library_manager_memberships_fines.png" alt="Memberships and Fines" width="480" height="240"></td>
     <td align="center"><strong>Calendar</strong><br><img src="static/description/library_manager_calendar.png" alt="Loan calendar" width="480" height="240"></td>
   </tr>
   <tr>
