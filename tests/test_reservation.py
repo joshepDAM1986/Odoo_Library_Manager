@@ -112,6 +112,21 @@ class TestReservation(TransactionCase):
         with self.assertRaises(ValidationError):
             self._reserve(member=suspended)
 
+    def test_cancelled_member_cannot_reserve(self):
+        cancelled = self.env['library.member'].create({
+            'name': 'Cancelled member',
+            'membership_type_id': self.membership_type.id,
+            'state': 'cancelled',
+        })
+        with self.assertRaises(ValidationError):
+            self._reserve(member=cancelled)
+
+    def test_member_without_membership_cannot_reserve(self):
+        no_type = self.env['library.member'].create({'name': 'No type member'})
+        no_type.membership_type_id = False
+        with self.assertRaises(ValidationError):
+            self._reserve(member=no_type)
+
     def test_member_cannot_be_twice_in_the_same_queue(self):
         self._reserve()
         with self.assertRaises(ValidationError):

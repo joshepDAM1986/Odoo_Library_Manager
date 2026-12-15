@@ -111,12 +111,13 @@ class LibraryReservation(models.Model):
 
     @api.constrains('member_id')
     def _check_member_is_active(self):
-        """ Valida que el socio esté activo. """
+        """ Valida que el socio tenga una membresía activa. """
         for reservation in self:
             if (reservation.member_id
-                    and reservation.member_id.state != 'active'):
+                    and not reservation.member_id._has_active_membership()):
                 raise ValidationError(_(
-                    "Only active members can be put on a waiting list."))
+                    "Only members with an active membership can be put "
+                    "on a waiting list."))
 
     @api.constrains('book_id', 'member_id', 'state')
     def _check_one_active_reservation_per_member(self):

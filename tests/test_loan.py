@@ -45,6 +45,20 @@ class TestLoan(TransactionCase):
         loan = self._new_loan(member_id=self.suspended.id)
         with self.assertRaises(UserError):
             loan.action_confirm()
+
+    def test_cannot_confirm_for_cancelled_member(self):
+        cancelled = self.env['library.member'].create({
+            'name': 'Cancelled Member', 'state': 'cancelled'})
+        loan = self._new_loan(member_id=cancelled.id)
+        with self.assertRaises(UserError):
+            loan.action_confirm()
+
+    def test_cannot_confirm_for_member_without_membership(self):
+        no_type = self.env['library.member'].create({'name': 'No Type Member'})
+        no_type.membership_type_id = False
+        loan = self._new_loan(member_id=no_type.id)
+        with self.assertRaises(UserError):
+            loan.action_confirm()
         self.assertEqual(loan.state, 'draft')
         self.assertEqual(self.book.state, 'available')
 

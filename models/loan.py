@@ -55,6 +55,9 @@ class LibraryLoan(models.Model):
         ('lost', 'Lost'),
     ], string='Status', default='draft', tracking=True, index=True)
     member_state = fields.Selection(related='member_id.state', string='Member Status')
+    member_membership_type_id = fields.Many2one(
+        'library.membership.type', related='member_id.membership_type_id',
+        string='Member Membership Type')
     days_overdue = fields.Integer(
         string='Days Overdue', compute='_compute_days_overdue')
     calendar_display_name = fields.Char(
@@ -150,8 +153,10 @@ class LibraryLoan(models.Model):
         for loan in self:
             if loan.state != 'draft':
                 raise UserError(_("Only draft loans can be confirmed."))
-            if loan.member_id.state != 'active':
-                raise UserError(_("The member must be active to confirm the loan."))
+            if not loan.member_id._has_active_membership():
+                raise UserError(_(
+                    "The member must have an active membership "
+                    "to confirm the loan."))
             loan._check_monthly_loan_limit()
             loan.book_id.action_borrow()
             loan.state = 'ongoing'
@@ -202,8 +207,10 @@ class LibraryLoan(models.Model):
                 raise UserError(_(
                     "This loan cannot be renewed because there are pending "
                     "reservations for this book."))
-            if loan.member_id.state != 'active':
-                raise UserError(_("The member must be active to renew the loan."))
+            if not loan.member_id._has_active_membership():
+                raise UserError(_(
+                    "The member must have an active membership "
+                    "to renew the loan."))
             max_renewals = max(self._get_int_setting(
                 'library_manager.max_renewals', DEFAULT_MAX_RENEWALS), 0)
             if loan.renewal_count >= max_renewals:

@@ -1333,6 +1333,7 @@ msgstr "Cancelar reserva"
 #: model:ir.model.fields.selection,name:account.selection__account_invoice_report__state__cancel
 #: model:ir.model.fields.selection,name:account.selection__account_move__state__cancel
 #: model:ir.model.fields.selection,name:library_manager.selection__library_loan__state__cancelled
+#: model:ir.model.fields.selection,name:library_manager.selection__library_member__state__cancelled
 #: model:ir.model.fields.selection,name:library_manager.selection__library_loan_event__loan_state__cancelled
 #: model:ir.model.fields.selection,name:library_manager.selection__library_reservation__state__cancelled
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__state__cancel
@@ -5676,6 +5677,11 @@ msgid "Member Rank"
 msgstr "Posición del socio"
 
 #. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_loan__member_membership_type_id
+msgid "Member Membership Type"
+msgstr "Tipo de membresía del socio"
+
+#. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_loan__member_state
 msgid "Member Status"
 msgstr "Estado del socio"
@@ -6358,8 +6364,8 @@ msgstr "En curso"
 #. odoo-python
 #: code:addons/library_manager/models/reservation.py:0
 #, python-format
-msgid "Only active members can be put on a waiting list."
-msgstr "Solo los socios activos pueden entrar en la lista de espera."
+msgid "Only members with an active membership can be put on a waiting list."
+msgstr "Solo los socios con una membresía activa pueden entrar en la lista de espera."
 
 #. module: library_manager
 #. odoo-python
@@ -7859,15 +7865,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/library_manager/models/loan.py:0
 #, python-format
-msgid "The member must be active to confirm the loan."
-msgstr "El socio debe estar activo para confirmar el préstamo."
+msgid "The member must have an active membership to confirm the loan."
+msgstr "El socio debe tener una membresía activa para confirmar el préstamo."
 
 #. module: library_manager
 #. odoo-python
 #: code:addons/library_manager/models/loan.py:0
 #, python-format
-msgid "The member must be active to renew the loan."
-msgstr "El socio debe estar activo para renovar el préstamo."
+msgid "The member must have an active membership to renew the loan."
+msgstr "El socio debe tener una membresía activa para renovar el préstamo."
 
 #. module: library_manager
 #: model:ir.model.constraint,message:library_manager.constraint_library_member_member_number_unique
@@ -8046,8 +8052,8 @@ msgstr "Este socio ya tiene una reserva activa para este libro."
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_loan_form
-msgid "This member is suspended and cannot borrow books."
-msgstr "Este socio está suspendido y no puede tomar libros prestados."
+msgid "This member has no active membership and cannot borrow books."
+msgstr "Este socio no tiene una membresía activa y no puede tomar libros prestados."
 
 #. modules: account, library_manager
 #: model:ir.model.fields,help:account.field_res_partner__property_supplier_payment_term_id
@@ -9046,8 +9052,8 @@ msgstr "Dar de baja"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
-msgid "The membership type will be removed and a cancellation email will be sent. Pending fees are kept. Continue?"
-msgstr "Se eliminará el tipo de membresía y se enviará un correo de baja. Las cuotas pendientes se mantienen. ¿Continuar?"
+msgid "The membership type will be removed, the member will be marked as Cancelled and a cancellation email will be sent. Pending fees are kept. Continue?"
+msgstr "Se eliminará el tipo de membresía, el socio se marcará como dado de baja y se enviará un correo de baja. Las cuotas pendientes se mantienen. ¿Continuar?"
 
 #. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_member__membership_end_date
@@ -9066,8 +9072,8 @@ msgstr "Renovar membresía"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_form
-msgid "The previous membership type will be restored and a renewal email will be sent. Continue?"
-msgstr "Se restaurará el tipo de membresía anterior y se enviará un correo de renovación. ¿Continuar?"
+msgid "The previous membership type will be restored, the member will be reactivated and a renewal email will be sent. Continue?"
+msgstr "Se restaurará el tipo de membresía anterior, se reactivará al socio y se enviará un correo de renovación. ¿Continuar?"
 
 #. module: library_manager
 #. odoo-python

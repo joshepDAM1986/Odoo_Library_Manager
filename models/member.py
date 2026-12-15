@@ -28,6 +28,7 @@ class LibraryMember(models.Model):
     state = fields.Selection([
         ('active', 'Active'),
         ('suspended', 'Suspended'),
+        ('cancelled', 'Cancelled'),
     ], string='Status', default='active', tracking=True)
     suspension_reason = fields.Selection([
         ('overdue', 'Overdue loan'),
@@ -229,6 +230,10 @@ class LibraryMember(models.Model):
                 raise_exception=False,
             )
 
+    def _has_active_membership(self):
+        self.ensure_one()
+        return self.state == 'active' and bool(self.membership_type_id)
+
     def action_suspend(self, reason='manual'):
         to_notify = self.filtered(lambda member: member.state != 'suspended')
         if not to_notify:
@@ -240,7 +245,7 @@ class LibraryMember(models.Model):
         to_notify._send_suspension_email()
 
     def action_activate(self):
-        to_notify = self.filtered(lambda member: member.state != 'active')
+        to_notify = self.filtered(lambda member: member.state == 'suspended')
         if not to_notify:
             return
         to_notify.write({
@@ -273,6 +278,8 @@ class LibraryMember(models.Model):
                 continue
             member._send_membership_cancelled_email()
             member.write({
+                'state': 'cancelled',
+                'suspension_reason': False,
                 'membership_previous_type_id': member.membership_type_id.id,
                 'membership_type_id': False,
                 'membership_end_date': fields.Date.context_today(member),
@@ -307,6 +314,7 @@ class LibraryMember(models.Model):
                 continue
             membership_type = member.membership_previous_type_id or free_type
             member.write({
+                'state': 'active',
                 'membership_type_id': membership_type.id,
                 'membership_end_date': False,
                 'membership_previous_type_id': False,

@@ -139,6 +139,7 @@ class TestMembership(TransactionCase):
         member = self._member(
             membership_type, email='cancel-membership@example.com')
         member.action_cancel_membership()
+        self.assertEqual(member.state, 'cancelled')
         self.assertFalse(member.membership_type_id)
         self.assertEqual(member.membership_end_date, self.today)
         self.assertEqual(member.membership_previous_type_id, membership_type)
@@ -157,6 +158,7 @@ class TestMembership(TransactionCase):
             membership_type, email='renew-membership@example.com')
         member.action_cancel_membership()
         member.action_renew_membership()
+        self.assertEqual(member.state, 'active')
         self.assertEqual(member.membership_type_id, membership_type)
         self.assertFalse(member.membership_end_date)
         self.assertFalse(member.membership_previous_type_id)
@@ -191,6 +193,37 @@ class TestMembership(TransactionCase):
             ('model', '=', 'library.member'),
             ('res_id', '=', member.id),
         ]), mails_before)
+
+    def test_cancel_membership_clears_suspension_reason(self):
+        member = self._member(suspension_reason='manual')
+        member.state = 'suspended'
+        member.action_cancel_membership()
+        self.assertEqual(member.state, 'cancelled')
+        self.assertFalse(member.suspension_reason)
+
+    def test_activate_does_not_reactivate_a_cancelled_member(self):
+        member = self._member()
+        member.action_cancel_membership()
+        member.action_activate()
+        self.assertEqual(member.state, 'cancelled')
+
+    def test_paid_fee_does_not_reactivate_a_cancelled_member(self):
+        membership_type = self._type(monthly_fee=20.0)
+        member = self._member(membership_type, email='cancelled-fee@example.com')
+        member.action_cancel_membership()
+        payment = self.Payment.create({
+            'member_id': member.id,
+            'membership_type_id': membership_type.id,
+            'period_date': self.today.replace(day=1),
+            'due_date': self.today - timedelta(days=3),
+            'monthly_fee': 20.0,
+            'grace_days': 0,
+            'interest_rate': 0.0,
+            'counted_until': self.today,
+        })
+        payment.invoice_id.payment_state = 'paid'
+        self.Payment._update_pending_payments(self.today)
+        self.assertEqual(member.state, 'cancelled')
 
     def test_cron_sends_one_renewal_email_per_month(self):
         membership_type = self._type(monthly_fee=20.0)

@@ -54,7 +54,8 @@
                             <field name="waiting_count"/>
                             <field name="expected_available_date"
                                    widget="library_na_date" placeholder="NA"/>
-                            <field name="member_id" options="{'no_create': True}"/>
+                            <field name="member_id" options="{'no_create': True}"
+                                   domain="[('state', '=', 'active'), ('membership_type_id', '!=', False)]"/>
                             <field name="reservation_date"/>
                             <field name="queue_position"/>
                         </group>

@@ -7,7 +7,7 @@
         <field name="model">library.member</field>
         <field name="arch" type="xml">
             <tree string="Members" class="o_library_list"
-                  decoration-muted="state == 'suspended'">
+                  decoration-muted="state in ('suspended', 'cancelled')">
                 <field name="member_number"/>
                 <field name="name"/>
                 <field name="email"/>
@@ -17,7 +17,7 @@
                 <field name="join_date"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'active'"
-                       decoration-danger="state == 'suspended'"/>
+                       decoration-danger="state in ('suspended', 'cancelled')"/>
                 <button name="action_suspend" type="object"
                         string="Mark as Suspended" icon="fa-ban"
                         class="text-warning"
@@ -99,7 +99,7 @@
                                     <div class="mt-1">
                                         <field name="state" widget="badge"
                                                decoration-success="state == 'active'"
-                                               decoration-danger="state == 'suspended'"/>
+                                               decoration-danger="state in ('suspended', 'cancelled')"/>
                                     </div>
                                 </div>
                             </div>
@@ -128,13 +128,13 @@
                             groups="library_manager.group_library_manager"/>
                     <button name="action_cancel_membership"
                             string="Cancel Membership" type="object"
-                            confirm="The membership type will be removed and a cancellation email will be sent. Pending fees are kept. Continue?"
-                            invisible="not membership_type_id"
+                            confirm="The membership type will be removed, the member will be marked as Cancelled and a cancellation email will be sent. Pending fees are kept. Continue?"
+                            invisible="state == 'cancelled' or not membership_type_id"
                             groups="library_manager.group_library_manager"/>
                     <button name="action_renew_membership"
                             string="Renew Membership" type="object"
-                            confirm="The previous membership type will be restored and a renewal email will be sent. Continue?"
-                            invisible="membership_type_id"
+                            confirm="The previous membership type will be restored, the member will be reactivated and a renewal email will be sent. Continue?"
+                            invisible="state != 'cancelled'"
                             groups="library_manager.group_library_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -229,6 +229,7 @@
                 <separator/>
                 <filter name="filter_active" string="Active" domain="[('state', '=', 'active')]"/>
                 <filter name="filter_suspended" string="Suspended" domain="[('state', '=', 'suspended')]"/>
+                <filter name="filter_cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
                 <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group By">
