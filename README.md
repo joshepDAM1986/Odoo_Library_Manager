@@ -4,6 +4,35 @@ Odoo 17 module to manage a small library: books, authors, categories, members an
 
 Built as a learning project to practise Odoo development (ORM, views, security, inheritance, OWL, QWeb and testing).
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><strong>Apps</strong><br><img src="static/description/library_manager_apps.png" alt="Apps" width="480" height="240"></td>
+    <td align="center"><strong>Dashboard</strong><br><img src="static/description/library_manager_dashboard.png" alt="Dashboard" width="480" height="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Books</strong><br><img src="static/description/library_manager_books.png" alt="Books list" width="480" height="240"></td>
+    <td align="center"><strong>Book form</strong><br><img src="static/description/library_manager_books_form.png" alt="Book form" width="480" height="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Authors</strong><br><img src="static/description/library_manager_authors.png" alt="Authors" width="480" height="240"></td>
+    <td align="center"><strong>Author form</strong><br><img src="static/description/library_manager_authors_form.png" alt="Author form" width="480" height="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Members</strong><br><img src="static/description/library_manager_members.png" alt="Members list" width="480" height="240"></td>
+    <td align="center"><strong>Member form</strong><br><img src="static/description/library_manager_members_form.png" alt="Member form" width="480" height="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Memberships</strong><br><img src="static/description/library_manager_memberships.png" alt="Memberships" width="480" height="240"></td>
+    <td align="center"><strong>Calendar</strong><br><img src="static/description/library_manager_calendar.png" alt="Loan calendar" width="480" height="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Statistics</strong><br><img src="static/description/library_manager_statistics.png" alt="Statistics" width="480" height="240"></td>
+    <td align="center"><strong>Settings</strong><br><img src="static/description/library_manager_configs.png" alt="Settings" width="480" height="240"></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Books**: title, ISBN, optional Open Library work/edition ID, publication year and first publication year, publisher, publication place, language, physical format, Dewey / Library of Congress classification, pages, author, categories, cover image and status (available / borrowed / lost).
@@ -39,35 +68,6 @@ Built as a learning project to practise Odoo development (ORM, views, security, 
 - **Settings screen** (*Settings > Library*): Gemini API key and model, default loan period, days of grace before suspending, days ahead for the due-soon reminder, renewal period and maximum renewals, late fee per day, late fee grace days and maximum late fee per loan. The key and model keep the same system-parameter names, so existing installations need no migration.
 - **Security**: two groups, *Library: Reader* (read only) and *Library: Librarian* (full access, includes contact management and invoicing).
 - **Demo data**: 46 authors and 67 books from the supplied Open Library export (all with Open Library IDs; ISBNs where available), plus 54 demo members, all with `@example.com` email addresses so test notices never reach real mailboxes, three demo membership types (*Básica*, *Estándar* and *Premium*) with different interest rates randomly assigned to the demo members, and 270 demo loans dated 1 January–26 November 2026 (198 returned, 54 cancelled, 18 ongoing, 9 of them overdue) covering every book and member so the statistics have data. It is only loaded in databases created with demo data.
-
-## Screenshots
-
-<table>
-  <tr>
-    <td align="center"><strong>Apps</strong><br><img src="static/description/library_manager_apps.png" alt="Apps" width="480" height="240"></td>
-    <td align="center"><strong>Dashboard</strong><br><img src="static/description/library_manager_dashboard.png" alt="Dashboard" width="480" height="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Books</strong><br><img src="static/description/library_manager_books.png" alt="Books list" width="480" height="240"></td>
-    <td align="center"><strong>Book form</strong><br><img src="static/description/library_manager_books_form.png" alt="Book form" width="480" height="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Authors</strong><br><img src="static/description/library_manager_authors.png" alt="Authors" width="480" height="240"></td>
-    <td align="center"><strong>Author form</strong><br><img src="static/description/library_manager_authors_form.png" alt="Author form" width="480" height="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Members</strong><br><img src="static/description/library_manager_members.png" alt="Members list" width="480" height="240"></td>
-    <td align="center"><strong>Member form</strong><br><img src="static/description/library_manager_members_form.png" alt="Member form" width="480" height="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Memberships</strong><br><img src="static/description/library_manager_memberships.png" alt="Memberships" width="480" height="240"></td>
-    <td align="center"><strong>Calendar</strong><br><img src="static/description/library_manager_calendar.png" alt="Loan calendar" width="480" height="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Statistics</strong><br><img src="static/description/library_manager_statistics.png" alt="Statistics" width="480" height="240"></td>
-    <td align="center"><strong>Settings</strong><br><img src="static/description/library_manager_configs.png" alt="Settings" width="480" height="240"></td>
-  </tr>
-</table>
 
 ## Email notifications
 
