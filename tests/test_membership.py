@@ -311,7 +311,7 @@ class TestMembership(TransactionCase):
         self.assertAlmostEqual(invoice.amount_total, 145.2, places=2)
 
     def test_members_without_type_or_free_fee_are_not_charged(self):
-        free_type = self._type(name='Free', monthly_fee=0.0)
+        free_type = self.env.ref('library_manager.membership_type_free')
         no_type_member = self._member()
         no_type_member.membership_type_id = False
         free_member = self._member(free_type)
