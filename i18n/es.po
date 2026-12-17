@@ -232,22 +232,22 @@ msgstr ""
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_kanban
 msgid "<i class=\"fa fa-book fa-2x\" title=\"Cover\"/>"
-msgstr "<i class=\\"fa fa-book fa-2x\\" title=\\"Portada\\"/>"
+msgstr "<i class=\"fa fa-book fa-2x\" title=\"Portada\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_author_kanban
 msgid "<i class=\"fa fa-book me-1\" title=\"Books\"/>"
-msgstr "<i class=\\"fa fa-book me-1\\" title=\\"Libros\\"/>"
+msgstr "<i class=\"fa fa-book me-1\" title=\"Libros\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_kanban
 msgid "<i class=\"fa fa-building me-1\" title=\"Publisher\"/>"
-msgstr "<i class=\\"fa fa-building me-1\\" title=\\"Editorial\\"/>"
+msgstr "<i class=\"fa fa-building me-1\" title=\"Editorial\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_author_kanban
 msgid "<i class=\"fa fa-calendar me-1\" title=\"Birth Date\"/>"
-msgstr "<i class=\\"fa fa-calendar me-1\\" title=\\"Fecha de nacimiento\\"/>"
+msgstr "<i class=\"fa fa-calendar me-1\" title=\"Fecha de nacimiento\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_kanban
@@ -257,47 +257,47 @@ msgstr "<i class=\"fa fa-calendar me-1\" title=\"Año\"/>"
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_author_kanban
 msgid "<i class=\"fa fa-calendar-times-o me-1\" title=\"Death Date\"/>"
-msgstr "<i class=\\"fa fa-calendar-times-o me-1\\" title=\\"Fecha de fallecimiento\\"/>"
+msgstr "<i class=\"fa fa-calendar-times-o me-1\" title=\"Fecha de fallecimiento\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_kanban
 msgid "<i class=\"fa fa-envelope me-1\" title=\"Email\"/>"
-msgstr "<i class=\\"fa fa-envelope me-1\\" title=\\"Correo electrónico\\"/>"
+msgstr "<i class=\"fa fa-envelope me-1\" title=\"Correo electrónico\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_kanban
 msgid "<i class=\"fa fa-exchange me-1\" title=\"Loans\"/>"
-msgstr "<i class=\\"fa fa-exchange me-1\\" title=\\"Préstamos\\"/>"
+msgstr "<i class=\"fa fa-exchange me-1\" title=\"Préstamos\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_author_kanban
 msgid "<i class=\"fa fa-hashtag me-1\" title=\"Open Library ID\"/>"
-msgstr "<i class=\\"fa fa-hashtag me-1\\" title=\\"Identificador de Open Library\\"/>"
+msgstr "<i class=\"fa fa-hashtag me-1\" title=\"Identificador de Open Library\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_kanban
 msgid "<i class=\"fa fa-id-card-o me-1\" title=\"Member number\"/>"
-msgstr "<i class=\\"fa fa-id-card-o me-1\\" title=\\"Número de socio\\"/>"
+msgstr "<i class=\"fa fa-id-card-o me-1\" title=\"Número de socio\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_kanban
 msgid "<i class=\"fa fa-language me-1\" title=\"Language\"/>"
-msgstr "<i class=\\"fa fa-language me-1\\" title=\\"Idioma\\"/>"
+msgstr "<i class=\"fa fa-language me-1\" title=\"Idioma\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_kanban
 msgid "<i class=\"fa fa-phone me-1\" title=\"Phone\"/>"
-msgstr "<i class=\\"fa fa-phone me-1\\" title=\\"Teléfono\\"/>"
+msgstr "<i class=\"fa fa-phone me-1\" title=\"Teléfono\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_author_kanban
 msgid "<i class=\"fa fa-user fa-2x\" title=\"Author\"/>"
-msgstr "<i class=\\"fa fa-user fa-2x\\" title=\\"Autor\\"/>"
+msgstr "<i class=\"fa fa-user fa-2x\" title=\"Autor\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_member_kanban
 msgid "<i class=\"fa fa-user fa-2x\" title=\"Member\"/>"
-msgstr "<i class=\\"fa fa-user fa-2x\\" title=\\"Socio\\"/>"
+msgstr "<i class=\"fa fa-user fa-2x\" title=\"Socio\"/>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.view_library_book_kanban
@@ -307,12 +307,12 @@ msgstr "<i class=\"fa fa-user me-1\" title=\"Autor\"/>"
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
 msgid "<span class=\"text-muted ms-1\">days before</span>"
-msgstr "<span class=\\"text-muted ms-1\\">días antes</span>"
+msgstr "<span class=\"text-muted ms-1\">días antes</span>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.res_config_settings_view_form
 msgid "<span class=\"text-muted ms-1\">days</span>"
-msgstr "<span class=\\"text-muted ms-1\\">días</span>"
+msgstr "<span class=\"text-muted ms-1\">días</span>"
 
 #. module: library_manager
 #: model_terms:ir.ui.view,arch_db:library_manager.report_library_author_document
