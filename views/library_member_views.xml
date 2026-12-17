@@ -176,6 +176,7 @@
                         <page string="Membership" name="membership">
                             <group>
                                 <group>
+                                    <field name="max_ongoing_loans"/>
                                     <field name="monthly_loan_limit"/>
                                     <field name="membership_payment_count"/>
                                     <field name="membership_end_date"/>
@@ -183,6 +184,7 @@
                                            invisible="not membership_previous_type_id"/>
                                 </group>
                                 <group>
+                                    <field name="ongoing_loan_count"/>
                                     <field name="monthly_loan_count"/>
                                     <field name="membership_next_due_date"/>
                                     <field name="membership_unpaid_amount"/>

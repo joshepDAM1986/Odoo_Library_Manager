@@ -66,8 +66,13 @@ class LibraryMember(models.Model):
     monthly_loan_limit = fields.Integer(
         string='Monthly Loan Limit',
         related='membership_type_id.monthly_loan_limit', readonly=True)
+    max_ongoing_loans = fields.Integer(
+        string='Maximum Ongoing Loans',
+        related='membership_type_id.max_ongoing_loans', readonly=True)
     monthly_loan_count = fields.Integer(
         string='Loans This Month', compute='_compute_monthly_loan_count')
+    ongoing_loan_count = fields.Integer(
+        string='Ongoing Loans', compute='_compute_ongoing_loan_count')
     membership_payment_ids = fields.One2many(
         'library.membership.payment', 'member_id', string='Membership Fees')
     membership_payment_count = fields.Integer(
@@ -173,6 +178,16 @@ class LibraryMember(models.Model):
         counts = {member.id: count for member, count in data}
         for member in self:
             member.monthly_loan_count = counts.get(member.id, 0)
+
+    @api.depends('loan_ids.state')
+    def _compute_ongoing_loan_count(self):
+        """ Calcula los préstamos actualmente en curso. """
+        data = self.env['library.loan']._read_group(
+            [('member_id', 'in', self.ids), ('state', '=', 'ongoing')],
+            ['member_id'], ['__count'])
+        counts = {member.id: count for member, count in data}
+        for member in self:
+            member.ongoing_loan_count = counts.get(member.id, 0)
 
     @api.depends('name', 'state')
     @api.depends_context('lang')

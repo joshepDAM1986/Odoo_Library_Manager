@@ -18,6 +18,10 @@ class LibraryMembershipType(models.Model):
     monthly_loan_limit = fields.Integer(
         string='Monthly Loan Limit', default=0,
         help='Maximum number of loans per calendar month. Use 0 for no limit.')
+    max_ongoing_loans = fields.Integer(
+        string='Maximum Ongoing Loans', default=0,
+        help='Maximum number of loans the member can have ongoing at the '
+             'same time. Use 0 for no limit.')
     suspension_grace_days = fields.Integer(
         string='Suspension Grace Days', default=0,
         help='Days after the fee due date before the membership is suspended.')
@@ -51,8 +55,8 @@ class LibraryMembershipType(models.Model):
             membership_type.member_count = counts.get(membership_type, 0)
 
     @api.constrains(
-        'monthly_fee', 'monthly_loan_limit', 'suspension_grace_days',
-        'late_interest_rate', 'tax_id')
+        'monthly_fee', 'monthly_loan_limit', 'max_ongoing_loans',
+        'suspension_grace_days', 'late_interest_rate', 'tax_id')
 
     def _check_membership_type_values(self):
         """ Valida los valores del tipo de membresía. """
@@ -67,6 +71,9 @@ class LibraryMembershipType(models.Model):
             if membership_type.monthly_loan_limit < 0:
                 raise ValidationError(
                     _('The monthly loan limit cannot be negative.'))
+            if membership_type.max_ongoing_loans < 0:
+                raise ValidationError(
+                    _('The maximum ongoing loans cannot be negative.'))
             if membership_type.suspension_grace_days < 0:
                 raise ValidationError(
                     _('The suspension grace days cannot be negative.'))

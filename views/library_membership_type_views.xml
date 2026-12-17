@@ -11,6 +11,7 @@
                 <field name="monthly_fee"/>
                 <field name="tax_id" optional="hide"/>
                 <field name="monthly_loan_limit"/>
+                <field name="max_ongoing_loans"/>
                 <field name="suspension_grace_days"/>
                 <field name="late_interest_rate"/>
                 <field name="member_count"/>
@@ -45,6 +46,7 @@
                                    domain="[('type_tax_use', '=', 'sale'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
                                    options="{'no_create': True}"/>
                             <field name="monthly_loan_limit"/>
+                            <field name="max_ongoing_loans"/>
                             <field name="suspension_grace_days"/>
                         </group>
                         <group>

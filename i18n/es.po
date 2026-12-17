@@ -5642,6 +5642,17 @@ msgid "Maximum Renewals"
 msgstr "Renovaciones máximas"
 
 #. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__max_ongoing_loans
+#: model:ir.model.fields,field_description:library_manager.field_library_membership_type__max_ongoing_loans
+msgid "Maximum Ongoing Loans"
+msgstr "Préstamos simultáneos máximos"
+
+#. module: library_manager
+#: model:ir.model.fields,field_description:library_manager.field_library_member__ongoing_loan_count
+msgid "Ongoing Loans"
+msgstr "Préstamos en curso"
+
+#. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_late_fee__member_id
 #: model:ir.model.fields,field_description:library_manager.field_library_loan__member_id
 #: model:ir.model.fields,field_description:library_manager.field_library_loan_event__member_id
@@ -7645,6 +7656,27 @@ msgstr ""
 #. module: library_manager
 #. odoo-javascript
 #: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+msgid "Cancelled members"
+msgstr "Cancelados"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Pending membership fees"
+msgstr "Cuotas pendientes"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Paid membership fees"
+msgstr "Cuotas pagadas"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+#, python-format
 msgid "Suspended members"
 msgstr "Suspendidos"
 
@@ -8840,6 +8872,12 @@ msgid "Maximum number of loans per calendar month. Use 0 for no limit."
 msgstr "Número máximo de préstamos por mes natural. Use 0 para no limitar."
 
 #. module: library_manager
+#: model:ir.model.fields,help:library_manager.field_library_member__max_ongoing_loans
+#: model:ir.model.fields,help:library_manager.field_library_membership_type__max_ongoing_loans
+msgid "Maximum number of loans the member can have ongoing at the same time. Use 0 for no limit."
+msgstr "Número máximo de préstamos que el socio puede tener en curso a la vez. Use 0 para no limitar."
+
+#. module: library_manager
 #: model:ir.model.fields,field_description:library_manager.field_library_membership_type__member_count
 msgid "Member Count"
 msgstr "Número de socios"
@@ -8984,6 +9022,22 @@ msgid ""
 "The member has reached the monthly loan limit (%(limit)s) of their "
 "membership type."
 msgstr "El socio ha alcanzado el límite mensual de préstamos (%(limit)s) de su tipo de membresía."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/loan.py:0
+#, python-format
+msgid ""
+"The member has reached the ongoing loan limit (%(limit)s) of their "
+"membership type."
+msgstr "El socio ha alcanzado el límite de préstamos en curso (%(limit)s) de su tipo de membresía."
+
+#. module: library_manager
+#. odoo-python
+#: code:addons/library_manager/models/membership_type.py:0
+#, python-format
+msgid "The maximum ongoing loans cannot be negative."
+msgstr "El número máximo de préstamos en curso no puede ser negativo."
 
 #. module: library_manager
 #. odoo-python

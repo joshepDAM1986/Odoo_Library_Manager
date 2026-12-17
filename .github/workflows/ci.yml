@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate XML and translations
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2-utils gettext
+          find . -name '*.xml' -print0 | xargs -0 -n1 xmllint --noout
+          msgfmt --check -o /dev/null i18n/es.po
+
+      - name: Start PostgreSQL
+        run: |
+          docker network inspect odoo-ci >/dev/null 2>&1 || docker network create odoo-ci
+          docker run -d --name odoo-ci-db --network odoo-ci \
+            -e POSTGRES_USER=odoo \
+            -e POSTGRES_PASSWORD=odoo \
+            -e POSTGRES_DB=postgres \
+            postgres:15
+
+      - name: Wait for PostgreSQL
+        run: |
+          for i in {1..30}; do
+            docker exec odoo-ci-db pg_isready -U odoo && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Run Odoo tests
+        env:
+          HOST: odoo-ci-db
+          USER: odoo
+          PASSWORD: odoo
+          PGDATABASE: test_library_manager
+        run: |
+          set -o pipefail
+          docker run --rm --network odoo-ci \
+            -v "$GITHUB_WORKSPACE:/mnt/extra-addons/library_manager:ro" \
+            odoo:17.0 \
+            odoo -d test_library_manager \
+              -i library_manager \
+              --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+              --db_host=odoo-ci-db \
+              --db_user=odoo \
+              --db_password=odoo \
+              --i18n-overwrite \
+              --test-enable \
+              --test-tags /library_manager \
+              --stop-after-init 2>&1 | tee odoo-tests.log
+
+      - name: Upload log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: odoo-tests
+          path: odoo-tests.log
+          retention-days: 7

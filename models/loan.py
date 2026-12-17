@@ -150,6 +150,7 @@ class LibraryLoan(models.Model):
         return super().write(vals)
 
     def action_confirm(self):
+        """ Confirma los préstamos en borrador aplicando los límites del tipo. """
         for loan in self:
             if loan.state != 'draft':
                 raise UserError(_("Only draft loans can be confirmed."))
@@ -158,6 +159,7 @@ class LibraryLoan(models.Model):
                     "The member must have an active membership "
                     "to confirm the loan."))
             loan._check_monthly_loan_limit()
+            loan._check_ongoing_loan_limit()
             loan.book_id.action_borrow()
             loan.state = 'ongoing'
 
@@ -181,6 +183,23 @@ class LibraryLoan(models.Model):
         if count >= limit:
             raise UserError(_(
                 "The member has reached the monthly loan limit (%(limit)s) "
+                "of their membership type.") % {'limit': limit})
+
+    def _check_ongoing_loan_limit(self):
+        """ Valida el límite de préstamos simultáneos del tipo de socio. """
+        self.ensure_one()
+        membership_type = self.member_id.membership_type_id
+        limit = membership_type.max_ongoing_loans if membership_type else 0
+        if limit <= 0:
+            return
+        count = self.search_count([
+            ('member_id', '=', self.member_id.id),
+            ('state', '=', 'ongoing'),
+            ('id', '!=', self.id),
+        ])
+        if count >= limit:
+            raise UserError(_(
+                "The member has reached the ongoing loan limit (%(limit)s) "
                 "of their membership type.") % {'limit': limit})
 
     def action_return(self):

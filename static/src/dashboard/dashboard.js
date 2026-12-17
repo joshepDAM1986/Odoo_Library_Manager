@@ -87,6 +87,7 @@ export class LibraryDashboard extends Component {
                 cards: [
                     { label: _t("Active members"), model: "library.member", domain: [["state", "=", "active"]], state: "active", color: "success", icon: "fa-user" },
                     { label: _t("Suspended members"), model: "library.member", domain: [["state", "=", "suspended"]], state: "suspended", color: "danger", icon: "fa-ban" },
+                    { label: _t("Cancelled members"), model: "library.member", domain: [["state", "=", "cancelled"]], state: "cancelled", color: "secondary", icon: "fa-user-times" },
                 ],
             },
             {
@@ -117,6 +118,14 @@ export class LibraryDashboard extends Component {
                 cards: [
                     { label: _t("Unpaid late fees"), model: "library.late.fee", domain: [["state", "=", "unpaid"]], state: "unpaid", color: "danger", icon: "fa-exclamation-circle" },
                     { label: _t("Paid late fees"), model: "library.late.fee", domain: [["state", "=", "paid"]], state: "paid", color: "success", icon: "fa-check-circle" },
+                ],
+            },
+            {
+                title: _t("Membership Fees"),
+                icon: "fa-id-card",
+                cards: [
+                    { label: _t("Pending membership fees"), model: "library.membership.payment", domain: [["state", "=", "unpaid"]], state: "unpaid", color: "danger", icon: "fa-exclamation-circle" },
+                    { label: _t("Paid membership fees"), model: "library.membership.payment", domain: [["state", "=", "paid"]], state: "paid", color: "success", icon: "fa-check-circle" },
                 ],
             },
         ];

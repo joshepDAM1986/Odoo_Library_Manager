@@ -60,6 +60,8 @@ class TestMembership(TransactionCase):
         with self.assertRaises(ValidationError):
             self._type(monthly_loan_limit=-1)
         with self.assertRaises(ValidationError):
+            self._type(max_ongoing_loans=-1)
+        with self.assertRaises(ValidationError):
             self._type(suspension_grace_days=-1)
         with self.assertRaises(ValidationError):
             self._type(late_interest_rate=-1)
@@ -119,6 +121,42 @@ class TestMembership(TransactionCase):
         valid = self._loan(member, self._book('Valid book'))
         valid.action_confirm()
         self.assertEqual(valid.state, 'ongoing')
+
+    def test_ongoing_loan_limit_is_enforced(self):
+        membership_type = self._type(
+            monthly_loan_limit=0, max_ongoing_loans=1)
+        member = self._member(membership_type)
+        first = self._loan(member, self._book('Ongoing limit book 1'))
+        second = self._loan(member, self._book('Ongoing limit book 2'))
+        first.action_confirm()
+        with self.assertRaises(UserError):
+            second.action_confirm()
+        self.assertEqual(second.state, 'draft')
+        first.action_return()
+        second.action_confirm()
+        self.assertEqual(second.state, 'ongoing')
+
+    def test_unlimited_ongoing_loans_allows_more_loans(self):
+        membership_type = self._type(
+            monthly_loan_limit=0, max_ongoing_loans=0)
+        member = self._member(membership_type)
+        for index in range(3):
+            loan = self._loan(
+                member, self._book('Unlimited ongoing book %s' % index))
+            loan.action_confirm()
+            self.assertEqual(loan.state, 'ongoing')
+
+    def test_ongoing_limit_ignores_drafts_and_cancelled_loans(self):
+        membership_type = self._type(
+            monthly_loan_limit=0, max_ongoing_loans=1)
+        member = self._member(membership_type)
+        cancelled = self._loan(member, self._book('Cancelled ongoing book'))
+        cancelled.action_cancel()
+        self._loan(member, self._book('Draft ongoing book'))
+        valid = self._loan(member, self._book('Valid ongoing book'))
+        valid.action_confirm()
+        self.assertEqual(valid.state, 'ongoing')
+        self.assertEqual(member.ongoing_loan_count, 1)
 
     def test_cron_generates_one_payment_per_month(self):
         membership_type = self._type(monthly_fee=25.0)
