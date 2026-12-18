@@ -58,10 +58,12 @@
             'library_manager/static/src/fields/na_field.js',
             'library_manager/static/src/fields/na_field.xml',
             'library_manager/static/src/js/library_theme_service.js',
+            'library_manager/static/src/js/library_music_service.js',
             'library_manager/static/src/dashboard/dashboard.js',
             'library_manager/static/src/dashboard/dashboard.xml',
             'library_manager/static/src/dashboard/dashboard.scss',
             'library_manager/static/src/scss/library_theme.scss',
+            'library_manager/static/src/scss/library_music.scss',
             'library_manager/static/src/views/loan_event_calendar/'
             'loan_event_calendar.js',
             'library_manager/static/src/views/loan_event_calendar/'

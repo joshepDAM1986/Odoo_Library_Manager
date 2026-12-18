@@ -9241,3 +9241,27 @@ msgstr ""
 "                <p>Gracias,<br>La Biblioteca</p>\n"
 "            </div>\n"
 "        "
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/js/library_music_service.js:0
+msgid "Library background music"
+msgstr "Música de fondo de la biblioteca"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/js/library_music_service.js:0
+msgid "Unmute background music"
+msgstr "Activar sonido"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/js/library_music_service.js:0
+msgid "Mute background music"
+msgstr "Silenciar música"
+
+#. module: library_manager
+#. odoo-javascript
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:0
+msgid "Music? Turn it on at the bottom right, use your wheel hover the button to adjust the volume."
+msgstr "¿Música? Actívala abajo a la derecha; usa la rueda sobre el botón para ajustar el volumen."

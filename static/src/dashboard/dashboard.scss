@@ -65,6 +65,32 @@
         color: var(--lm-muted) !important;
     }
 
+    .o_library_music_hint {
+        display: inline-block;
+        vertical-align: baseline;
+        color: #9a7634;
+        font-size: 1.25rem;
+        margin-left: 4.5rem;
+        line-height: 1;
+        font-weight: 600;
+        animation: o_library_music_hint_nudge 2.6s ease-in-out 3;
+
+        i {
+            line-height: 1;
+            vertical-align: baseline;
+        }
+    }
+
+    @keyframes o_library_music_hint_nudge {
+        0%,
+        100% {
+            opacity: 0.75;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
     .o_library_dashboard_actions .btn-primary {
         --bs-btn-bg: #244a3e;
         --bs-btn-border-color: #244a3e;
@@ -472,7 +498,8 @@
         .o_library_card,
         .o_library_discover_nav,
         .o_library_discover_cover,
-        .o_library_discover_slide {
+        .o_library_discover_slide,
+        .o_library_music_hint {
             transition: none;
             animation: none;
         }

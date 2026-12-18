@@ -29,6 +29,7 @@ export class LibraryDashboard extends Component {
         this.themes = LIBRARY_THEMES.map((theme) => ({ ...theme, label: _t(theme.label) }));
         this.themesAriaLabel = _t("Library themes");
         this.refreshLabel = _t("Refresh");
+        this.musicHint = _t("Music? Turn it on at the bottom right, use your wheel hover the button to adjust the volume.");
         this.state = useState({
             sections: [],
             theme: getStoredLibraryTheme(),

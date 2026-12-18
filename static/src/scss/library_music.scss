@@ -1,0 +1,61 @@
+.o_library_music_iframe {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: 200px;
+    height: 112px;
+    border: 0;
+    opacity: 0.01;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.o_library_music_widget {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1050;
+    display: none;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+
+    &.o_library_music_visible {
+        display: flex;
+    }
+
+    .o_library_music_button {
+        --lm-music-fill: 50%;
+
+        width: 32px;
+        height: 32px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 50%;
+        color: #333;
+        cursor: pointer;
+        background: radial-gradient(
+            circle closest-side,
+            #244a3e 0 var(--lm-music-fill),
+            rgba(0, 0, 0, 0.08) var(--lm-music-fill) 100%
+        );
+        transition: color 120ms ease, box-shadow 140ms ease, transform 140ms ease;
+
+        &.o_library_music_filled {
+            color: #fff;
+        }
+
+        &:hover,
+        &:focus {
+            box-shadow: 0 0 0 3px rgba(36, 74, 62, 0.14);
+            transform: scale(1.04);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_library_music_button {
+        transition: none;
+    }
+}
