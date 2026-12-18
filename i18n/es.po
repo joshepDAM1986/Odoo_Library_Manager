@@ -9264,4 +9264,4 @@ msgstr "Silenciar música"
 #. odoo-javascript
 #: code:addons/library_manager/static/src/dashboard/dashboard.js:0
 msgid "Music? Turn it on at the bottom right, use your wheel hover the button to adjust the volume."
-msgstr "¿Música? Actívala abajo a la derecha; usa la rueda sobre el botón para ajustar el volumen."
+msgstr "¿Música? Actívala abajo a la derecha, usa la rueda sobre el botón para ajustar el volumen."
