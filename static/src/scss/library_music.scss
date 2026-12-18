@@ -28,27 +28,25 @@
 
     .o_library_music_button {
         --lm-music-fill: 50%;
+        --lm-music-accent: var(--lm-theme-accent, #714b67);
 
         width: 32px;
         height: 32px;
         border: 1px solid rgba(0, 0, 0, 0.12);
         border-radius: 50%;
-        color: #333;
+        color: color-mix(in srgb, #333 calc(100% - var(--lm-music-fill)), #fff var(--lm-music-fill));
         cursor: pointer;
         background: radial-gradient(
             circle closest-side,
-            #244a3e 0 var(--lm-music-fill),
-            rgba(0, 0, 0, 0.08) var(--lm-music-fill) 100%
+            var(--lm-music-accent) 0 calc(var(--lm-music-fill) - 4%),
+            color-mix(in srgb, var(--lm-music-accent) 50%, rgba(0, 0, 0, 0.08)) var(--lm-music-fill),
+            rgba(0, 0, 0, 0.08) calc(var(--lm-music-fill) + 4%) 100%
         );
         transition: color 120ms ease, box-shadow 140ms ease, transform 140ms ease;
 
-        &.o_library_music_filled {
-            color: #fff;
-        }
-
         &:hover,
         &:focus {
-            box-shadow: 0 0 0 3px rgba(36, 74, 62, 0.14);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--lm-music-accent) 14%, transparent);
             transform: scale(1.04);
         }
     }

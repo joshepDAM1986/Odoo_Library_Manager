@@ -82,7 +82,7 @@ export const libraryMusicService = {
 
         const muteButton = document.createElement("button");
         muteButton.type = "button";
-        muteButton.className = "o_library_music_button fa";
+        muteButton.className = "o_library_music_button fa fa-volume-up";
 
         widget.append(muteButton);
         document.body.append(iframe, widget);
@@ -90,7 +90,6 @@ export const libraryMusicService = {
         // Refleja el volumen en el relleno circular del botón.
         function updateVolumeDisplay() {
             muteButton.style.setProperty("--lm-music-fill", `${volume}%`);
-            muteButton.classList.toggle("o_library_music_filled", volume >= 60);
         }
 
         // Actualiza iconos, títulos y accesibilidad del botón.
@@ -99,8 +98,6 @@ export const libraryMusicService = {
             const actionLabel = silent
                 ? _t("Unmute background music")
                 : _t("Mute background music");
-            muteButton.classList.toggle("fa-volume-off", silent);
-            muteButton.classList.toggle("fa-volume-up", !silent);
             muteButton.title = `${actionLabel} · ${volume}%`;
             muteButton.setAttribute("aria-label", actionLabel);
         }
