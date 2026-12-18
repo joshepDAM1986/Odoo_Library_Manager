@@ -8893,8 +8893,10 @@ msgid "Membership Fee"
 msgstr "Cuota de membresía"
 
 #. module: library_manager
+#. odoo-javascript
 #. odoo-python
 #: code:addons/library_manager/models/member.py:0
+#: code:addons/library_manager/static/src/dashboard/dashboard.js:124
 #: model:ir.actions.act_window,name:library_manager.action_library_membership_payment
 #: model:ir.model.fields,field_description:library_manager.field_library_member__membership_payment_ids
 #: model:ir.ui.menu,name:library_manager.menu_library_membership_payment
