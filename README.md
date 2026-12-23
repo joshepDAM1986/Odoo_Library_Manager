@@ -50,7 +50,7 @@ Built as a learning project for Odoo development (ORM, views, security, inherita
 - **Reservations**: FIFO queue per borrowed book (`draft → pending → available → fulfilled/cancelled`). Only active members with a membership type can reserve; first waiting member is notified on return/cancel promotion; fulfil creates/reuses the loan.
 - **Late fees**: one fee per overdue loan (`MF00001`), daily amount update, cap/grace from settings, paid/unpaid control and draft invoice creation (`LMFINE`).
 - **Dashboard / calendar / statistics**: OWL home dashboard with themed cards, calendar view for loan events, and SQL-report graph/pivot statistics.
-- **Background music**: optional Lofi Girl YouTube live player with a mute/unmute quarter-circle corner button whose fill grows from the bottom-right corner with the volume (adjustable with the mouse wheel), plus a subtle hint on the dashboard; active only while Library Manager is the current app.
+- **Background music**: optional Lofi Girl YouTube live player with a mute/unmute quarter-circle corner button whose fill grows from the bottom-right corner with the volume (adjustable with the mouse wheel) and pulses gently while sound is on (halo intensity follows the volume), plus a subtle hint on the dashboard; active only while Library Manager is the current app.
 - **Settings**: Gemini key/model, loan period, grace/reminder/renewal rules, and late-fee parameters.
 - **Security**: `Library: Reader` (read) and `Library: Librarian` (full access).
 - **Demo data**: sample authors/books/members/types/loans for testing.

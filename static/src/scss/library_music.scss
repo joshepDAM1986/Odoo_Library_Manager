@@ -1,3 +1,4 @@
+// Youtube iframe para reproducir música en segundo plano.
 .o_library_music_iframe {
     position: fixed;
     right: 16px;
@@ -5,12 +6,12 @@
     width: 200px;
     height: 112px;
     border: 0;
-    // Opacidad > 0 y por encima del contenido para que YouTube no lo trate como oculto.
     opacity: 0.01;
     pointer-events: none;
     z-index: 1040;
 }
 
+// Widget de control de música en la esquina inferior derecha.
 .o_library_music_widget {
     position: fixed;
     right: 0;
@@ -20,21 +21,24 @@
     opacity: 0.5;
     transition: opacity 160ms ease;
 
+    // Se muestra el widget cuando se activa la música.
     &.o_library_music_visible {
         display: block;
     }
-
+    // Se reduce la opacidad del widget cuando se activa la música.
     &.o_library_music_active {
         opacity: 0.5;
     }
-
+    // Se aumenta la opacidad del widget cuando se pasa el ratón por encima o se enfoca.
     &:hover,
     &:focus-within {
         opacity: 0.75;
     }
 
+    // Botón de reproducción de música.
     .o_library_music_button {
         --lm-music-fill: 50%;
+        --lm-music-level: 0.5;
         --lm-music-accent: var(--lm-theme-accent, #714b67);
         --lm-music-soft: color-mix(in srgb, var(--lm-music-accent) 32%, var(--lm-theme-surface, #fffdf8));
 
@@ -42,7 +46,7 @@
         width: 42px;
         height: 42px;
         padding: 0;
-        border: 1px solid color-mix(in srgb, var(--lm-music-accent) 30%, transparent);
+        border: 1px solid transparent;
         border-right: 0;
         border-bottom: 0;
         border-radius: 100% 0 0 0;
@@ -50,7 +54,6 @@
         cursor: pointer;
         transform-origin: 100% 100%;
         box-shadow: -2px -2px 10px rgba(0, 0, 0, 0.1);
-        // farthest-side desde la esquina equivale al radio del cono (closest-side sería 0).
         background: radial-gradient(
             circle farthest-side at 100% 100%,
             var(--lm-music-accent) 0 var(--lm-music-fill),
@@ -62,20 +65,77 @@
             position: absolute;
             top: 24px;
             left: 24px;
+            z-index: 1;
             transform: translate(-50%, -50%);
         }
-
+        // Se aumenta el tamaño del botón de reproducción cuando se pasa el ratón por encima o se enfoca.
         &:hover,
         &:focus {
             box-shadow: -3px -3px 16px color-mix(in srgb, var(--lm-music-accent) 22%, transparent);
             transform: scale(1.04);
         }
     }
+
+    // Animación del cono (radial-gradient) que sale del botón de reproducción.
+    &.o_library_music_playing .o_library_music_button::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        transform-origin: 100% 100%;
+        background: radial-gradient(
+            circle farthest-side at 100% 100%,
+            var(--lm-music-accent) 0 var(--lm-music-fill),
+            var(--lm-music-soft) var(--lm-music-fill) 72%,
+            transparent 100%
+        );
+        box-shadow: none;
+        animation: o_library_music_heartbeat 2.0s ease-in-out infinite;
+    }
+}
+// Tiempos de la animación del cono (radial-gradient) que sale del botón de reproducción.
+@keyframes o_library_music_heartbeat {
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+    10% {
+        opacity: calc(0.06 + var(--lm-music-level) * 0.82);
+        transform: scale(calc(1.01 + var(--lm-music-level) * 0.11));
+    }
+    15% {
+        opacity: calc(0.05 + var(--lm-music-level) * 0.73);
+        transform: scale(calc(1.008 + var(--lm-music-level) * 0.092));
+    }
+    26% {
+        opacity: 0;
+        transform: scale(1);
+    }
+    36% {
+        opacity: calc(0.04 + var(--lm-music-level) * 0.59);
+        transform: scale(calc(1.006 + var(--lm-music-level) * 0.064));
+    }
+    41% {
+        opacity: calc(0.03 + var(--lm-music-level) * 0.50);
+        transform: scale(calc(1.004 + var(--lm-music-level) * 0.046));
+    }
+    52% {
+        opacity: 0;
+        transform: scale(1);
+    }
 }
 
+// Desactivar animaciones si el usuario prefiere reducir el movimiento.
 @media (prefers-reduced-motion: reduce) {
     .o_library_music_widget,
     .o_library_music_button {
         transition: none;
+    }
+    .o_library_music_playing .o_library_music_button::after {
+        display: none;
+        animation: none;
     }
 }

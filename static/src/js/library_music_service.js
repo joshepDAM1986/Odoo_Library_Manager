@@ -135,12 +135,16 @@ export const libraryMusicService = {
         // Refleja el volumen exacto en el cono: 0% vacío y 100% completo.
         function updateVolumeDisplay() {
             muteButton.style.setProperty("--lm-music-fill", `${volume}%`);
+            // Curva suave: muy bajos casi imperceptibles, 100% a tope.
+            muteButton.style.setProperty("--lm-music-level", String(Math.pow(volume / 100, 1.35)));
         }
 
         // Actualiza iconos, títulos y accesibilidad del botón.
         function updateButtons() {
             const silent = muted || volume === 0;
+            const audible = !silent && playing && isLibraryApp(env);
             widget.classList.toggle("o_library_music_active", !silent);
+            widget.classList.toggle("o_library_music_playing", audible);
             const actionLabel = silent
                 ? _t("Unmute background music")
                 : _t("Mute background music");

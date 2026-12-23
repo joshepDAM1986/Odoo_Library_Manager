@@ -7,7 +7,7 @@
         'Books, authors, categories, members, loans, statistics '
         'and a PDF report.'
     ),
-    'author': 'Jose Miguel',
+    'author': 'Jose Miguel García Navarro',
     'sequence': -100,
     'depends': ['base', 'mail', 'contacts', 'account'],
     'external_dependencies': {'python': ['requests']},
